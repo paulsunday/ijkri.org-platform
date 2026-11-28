@@ -1,3 +1,4 @@
+import { DefaultIssueCover } from "@/components/issues/DefaultIssueCover";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import Link from "next/link";
 
@@ -222,9 +223,11 @@ export default async function ArchivesPage() {
                             />
                           </a>
                         ) : (
-                          <div className="flex aspect-[3/4] items-center justify-center rounded-lg border bg-gray-100 p-4 text-center text-sm font-medium text-gray-500">
-                            Issue cover unavailable
-                          </div>
+                          <DefaultIssueCover
+                            volumeNumber={volume.number}
+                            issueNumber={issue.number}
+                            year={volume.year}
+                          />
                         )}
                       </div>
 

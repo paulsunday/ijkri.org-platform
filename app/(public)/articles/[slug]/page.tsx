@@ -54,7 +54,7 @@ function formatDoiStatus(status: string | undefined) {
       return "Incoming";
 
     default:
-      return "Not Available";
+      return "Pending";
   }
 }
 
@@ -976,10 +976,12 @@ export default async function PublicArticlePage({
                   <strong>Published:</strong> {formatDate(article.publishedAt)}
                 </p>
 
-                <p>
-                  <strong>DOI status:</strong>{" "}
-                  {formatDoiStatus(article.doiRecord?.status)}
-                </p>
+                {article.doi && article.doiRecord && (
+                  <p>
+                    <strong>DOI status:</strong>{" "}
+                    {formatDoiStatus(article.doiRecord.status)}
+                  </p>
+                )}
 
                 {article.category && (
                   <p>

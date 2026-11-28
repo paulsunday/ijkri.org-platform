@@ -1,3 +1,4 @@
+import { DefaultIssueCover } from "@/components/issues/DefaultIssueCover";
 import type { Metadata } from "next";
 
 import { JsonLd, breadcrumbJsonLd } from "@/components/seo/JsonLd";
@@ -217,9 +218,12 @@ export default async function PublicIssuePage({
                 />
               </a>
             ) : (
-              <div className="flex aspect-[3/4] items-center justify-center rounded-xl border bg-gray-100 p-5 text-center text-sm font-medium text-gray-500">
-                Issue cover unavailable
-              </div>
+              <DefaultIssueCover
+                volumeNumber={issue.volume.number}
+                issueNumber={issue.number}
+                year={issue.volume.year}
+                large
+              />
             )}
           </div>
 

@@ -11,6 +11,7 @@ import {
 } from "@/lib/auth/permissions";
 import { EDITORIAL_ROLES } from "@/lib/auth/role-groups";
 import { prisma } from "@/lib/prisma";
+import { normalizeDoi } from "@/lib/doi";
 
 function slugify(value: string) {
     return value
@@ -34,9 +35,9 @@ export async function publishSubmission(
         formData.get("issueId") || "",
     ).trim();
 
-    const doi = String(
-        formData.get("doi") || "",
-    ).trim();
+    // Rejects placeholders like "10.xxxxxx"; blank means no DOI yet.
+    const doi =
+        normalizeDoi(String(formData.get("doi") || "")) ?? "";
 
     const publicationDateValue = String(
         formData.get("publicationDate") || "",

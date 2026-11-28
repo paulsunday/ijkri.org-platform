@@ -1,4 +1,4 @@
-﻿"use server";
+"use server";
 
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
@@ -14,6 +14,7 @@ import { prisma } from "@/lib/prisma";
 import { processAmbassadorPublicationEvent } from "@/lib/ambassador/process-publication-event";
 import { notifyArticlePublished } from "@/lib/notifications/notify-article-published";
 import { uploadJournalFile } from "@/lib/storage/blob";
+import { normalizeDoi } from "@/lib/doi";
 import {
     runFormAction,
     type FormActionState,
@@ -142,9 +143,9 @@ export async function updateArticle(
         formData.get("issueId") || "",
     ).trim();
 
-    const doi = String(
-        formData.get("doi") || "",
-    ).trim();
+    // Rejects placeholders like "10.xxxxxx"; blank means no DOI yet.
+    const doi =
+        normalizeDoi(String(formData.get("doi") || "")) ?? "";
 
     const issn = String(
         formData.get("issn") || "",
