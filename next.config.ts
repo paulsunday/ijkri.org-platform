@@ -55,6 +55,16 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactCompiler: true,
 
+  /*
+   * Search engines, Google Scholar, academic indexers and link previewers
+   * get the page title and citation_* tags in <head> on the first byte.
+   * Google Scholar only reads citation tags from <head>, and by default
+   * Next.js streams metadata later for crawlers that run JavaScript
+   * (including Googlebot). Ordinary visitors keep streaming metadata.
+   */
+  htmlLimitedBots:
+    /Googlebot|Google-InspectionTool|Storebot-Google|AdsBot-Google|Mediapartners-Google|bingbot|BingPreview|Slurp|DuckDuckBot|Baiduspider|YandexBot|Applebot|Yeti|Sogou|Exabot|scholar|CiteSeerX|SemanticScholar|Zotero|Mendeley|crossref|ia_archiver|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|Slackbot|Discordbot|TelegramBot|WhatsApp|Pinterest|redditbot|Embedly|Bytespider|GPTBot|ClaudeBot|PerplexityBot/i,
+
   poweredByHeader: false,
 
   /*
