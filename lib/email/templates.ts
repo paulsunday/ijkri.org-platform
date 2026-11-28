@@ -2340,3 +2340,67 @@ export function agreementFullySignedEmail({
     }),
   };
 }
+export function adminActivityAlertEmail({
+  eventLabel,
+  actor,
+  entity,
+  occurredAt,
+  details,
+  adminUrl,
+}: {
+  eventLabel: string;
+  actor: string;
+  entity: string;
+  occurredAt: string;
+  details: Array<[string, string]>;
+  adminUrl: string | null;
+}) {
+  const detailRows = details
+    .map(
+      ([key, value]) =>
+        `<tr><td style="padding:4px 12px 4px 0;color:#475569;vertical-align:top;white-space:nowrap;">${escapeHtml(key)}</td><td style="padding:4px 0;word-break:break-word;">${escapeHtml(value)}</td></tr>`,
+    )
+    .join("");
+
+  return {
+    subject: `${journalShortName} activity: ${eventLabel}`,
+
+    text: [
+      `${eventLabel}`,
+      "",
+      `By: ${actor}`,
+      `Record: ${entity}`,
+      `When: ${occurredAt}`,
+      ...(details.length
+        ? ["", ...details.map(([key, value]) => `${key}: ${value}`)]
+        : []),
+      ...(adminUrl ? ["", `Open: ${adminUrl}`] : []),
+    ].join("\n"),
+
+    html: emailLayout({
+      heading: eventLabel,
+      content: `
+        <p style="margin:0 0 4px;"><strong>By:</strong> ${escapeHtml(actor)}</p>
+        <p style="margin:0 0 4px;"><strong>Record:</strong> ${escapeHtml(entity)}</p>
+        <p style="margin:0 0 16px;"><strong>When:</strong> ${escapeHtml(occurredAt)}</p>
+
+        ${detailRows
+          ? informationBox({
+            title: "Details",
+            content: `<table role="presentation" style="font-size:14px;border-collapse:collapse;">${detailRows}</table>`,
+          })
+          : ""
+        }
+
+        ${adminUrl
+          ? emailButton({ url: adminUrl, label: "Open in admin" })
+          : ""
+        }
+
+        <p style="font-size:12px;color:#64748b;">
+          Automatic activity alert sent to the site administrator.
+        </p>
+      `,
+    }),
+  };
+}

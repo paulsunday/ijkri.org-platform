@@ -26,22 +26,28 @@ async function main() {
 
     const passwordHash = await bcrypt.hash(TEMPORARY_PASSWORD, 12);
 
-    const user = await prisma.user.upsert({
+    /*
+     * Never touch an existing account: admin@ijkri.org is the live super
+     * admin login, and overwriting it would reset its name and password.
+     */
+    const existing = await prisma.user.findUnique({
         where: {
             email: ADMIN_EMAIL,
         },
-
-        update: {
-            name: "System Administrator",
-            passwordHash,
-            isActive: true,
-            emailVerified: new Date(),
-            failedLoginAttempts: 0,
-            lockedUntil: null,
-            passwordChangedAt: new Date(),
+        select: {
+            id: true,
         },
+    });
 
-        create: {
+    if (existing) {
+        console.log(
+            `${ADMIN_EMAIL} already exists. Nothing was changed.`,
+        );
+        return;
+    }
+
+    const user = await prisma.user.create({
+        data: {
             name: "System Administrator",
             email: ADMIN_EMAIL,
             passwordHash,
