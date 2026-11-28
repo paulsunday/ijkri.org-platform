@@ -1,3 +1,5 @@
+import { JsonLd, breadcrumbJsonLd } from "@/components/seo/JsonLd";
+import { SITE_URL } from "@/lib/seo/page-metadata";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -144,8 +146,51 @@ export default async function EventDetailPage({
     event.status === "CANCELLED" ||
     (event.endsAt ? event.endsAt < new Date() : event.startsAt < new Date());
 
+  const eventUrl = `${SITE_URL}/events/${event.slug}`;
+
   return (
     <main className="bg-white">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Event",
+          "@id": eventUrl,
+          url: eventUrl,
+          name: event.title,
+          description: event.description.slice(0, 500),
+          startDate: event.startsAt.toISOString(),
+          ...(event.endsAt ? { endDate: event.endsAt.toISOString() } : {}),
+          eventStatus:
+            event.status === "CANCELLED"
+              ? "https://schema.org/EventCancelled"
+              : "https://schema.org/EventScheduled",
+          // IJKRI events are run online.
+          eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
+          location: { "@type": "VirtualLocation", url: eventUrl },
+          organizer: {
+            "@type": "Organization",
+            name: "International Journal of Knowledge, Research and Innovation",
+            url: SITE_URL,
+          },
+          ...(event.speakerName
+            ? { performer: { "@type": "Person", name: event.speakerName } }
+            : {}),
+          offers: {
+            "@type": "Offer",
+            url: eventUrl,
+            price: event.isPaid ? event.fee.toFixed(2) : "0",
+            priceCurrency: event.journal.currency,
+            availability: "https://schema.org/InStock",
+          },
+        }}
+      />
+      <JsonLd
+        data={breadcrumbJsonLd(SITE_URL, [
+          { name: "Home", path: "/" },
+          { name: "Events", path: "/events" },
+          { name: event.title, path: `/events/${event.slug}` },
+        ])}
+      />
       <section className="border-b border-slate-200 bg-slate-950 text-white">
         <div className="mx-auto max-w-3xl px-6 py-16 lg:px-8">
           <Link

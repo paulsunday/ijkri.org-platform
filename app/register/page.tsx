@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+import { privatePageMetadata } from "@/lib/seo/page-metadata";
+import Link from "next/link";
 
 import { COUNTRIES } from "@/lib/constants/countries";
 
@@ -10,6 +11,10 @@ type RegisterPageProps = {
         ref?: string;
     }>;
 };
+
+
+// Not for search engines.
+export const metadata = privatePageMetadata("Create an Account");
 
 export default async function RegisterPage({
     searchParams,

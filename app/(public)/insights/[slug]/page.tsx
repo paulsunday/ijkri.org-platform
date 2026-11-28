@@ -1,3 +1,5 @@
+import { JsonLd, breadcrumbJsonLd } from "@/components/seo/JsonLd";
+import { SITE_URL } from "@/lib/seo/page-metadata";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -86,8 +88,36 @@ export default async function InsightDetailPage({
     notFound();
   }
 
+  const insightUrl = `${SITE_URL}/insights/${insight.slug}`;
+
   return (
     <main className="bg-white">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          "@id": insightUrl,
+          url: insightUrl,
+          headline: insight.title,
+          description: insight.excerpt,
+          datePublished: (insight.publishedAt ?? insight.createdAt).toISOString(),
+          dateModified: insight.updatedAt.toISOString(),
+          author: insight.authorName
+            ? { "@type": "Person", name: insight.authorName }
+            : { "@id": `${SITE_URL}/#publisher` },
+          publisher: { "@id": `${SITE_URL}/#publisher` },
+          ...(insight.coverImage ? { image: insight.coverImage } : {}),
+          isPartOf: { "@id": `${SITE_URL}/#website` },
+          inLanguage: "en",
+        }}
+      />
+      <JsonLd
+        data={breadcrumbJsonLd(SITE_URL, [
+          { name: "Home", path: "/" },
+          { name: "Research Insights", path: "/insights" },
+          { name: insight.title, path: `/insights/${insight.slug}` },
+        ])}
+      />
       <section className="border-b border-slate-200 bg-slate-950 text-white">
         <div className="mx-auto max-w-3xl px-6 py-16 lg:px-8">
           <Link

@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+import { pageMetadata } from "@/lib/seo/page-metadata";
+import Link from "next/link";
 
 const submissionTypes = [
   {
@@ -73,6 +74,14 @@ const publicationSteps = [
       "Accepted papers proceed through copyediting, typesetting, proofreading, final approval, and publication.",
   },
 ];
+
+
+export const metadata = pageMetadata({
+  title: "Call for Papers",
+  description:
+    "IJKRI invites researchers, academics, professionals and postgraduate scholars to submit high-quality manuscripts for its forthcoming issues.",
+  path: "/call-for-papers",
+});
 
 export default function CallForPapersPage() {
   return (

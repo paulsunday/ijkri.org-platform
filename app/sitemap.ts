@@ -88,6 +88,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             changeFrequency: "yearly",
             priority: 0.6,
         },
+        ...(
+            [
+                ["/why-ijkri", "monthly", 0.7],
+                ["/faq", "monthly", 0.6],
+                ["/resources", "weekly", 0.7],
+                ["/insights", "weekly", 0.6],
+                ["/events", "weekly", 0.6],
+                ["/variables", "monthly", 0.6],
+                ["/toolkit", "monthly", 0.5],
+                ["/community", "weekly", 0.4],
+                ["/privacy", "yearly", 0.3],
+                ["/terms", "yearly", 0.3],
+            ] as const
+        ).map(([path, changeFrequency, priority]) => ({
+            url: `${siteUrl}${path}`,
+            lastModified: generatedAt,
+            changeFrequency,
+            priority,
+        })),
     ];
 
     const articles = await prisma.article.findMany({
@@ -117,7 +136,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             priority: 0.9,
         }));
 
-    const [resources, insights, variableGuides] = await Promise.all([
+    const [resources, insights, variableGuides, issues, events] = await Promise.all([
         prisma.resourceGuide.findMany({
             where: { isPublished: true, body: { not: null } },
             select: { slug: true, updatedAt: true },
@@ -130,7 +149,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             where: { isPublished: true },
             select: { slug: true, updatedAt: true },
         }),
+        prisma.issue.findMany({
+            where: { isPublished: true, slug: { not: null } },
+            select: { slug: true, updatedAt: true },
+        }),
+        prisma.event.findMany({
+            where: { isPublished: true },
+            select: { slug: true, updatedAt: true },
+        }),
     ]);
+
+    const issuePages: MetadataRoute.Sitemap = issues.map((issue) => ({
+        url: `${siteUrl}/issues/${issue.slug}`,
+        lastModified: issue.updatedAt,
+        changeFrequency: "monthly",
+        priority: 0.8,
+    }));
+
+    const eventPages: MetadataRoute.Sitemap = events.map((event) => ({
+        url: `${siteUrl}/events/${event.slug}`,
+        lastModified: event.updatedAt,
+        changeFrequency: "weekly",
+        priority: 0.5,
+    }));
 
     const variablePages: MetadataRoute.Sitemap = variableGuides.map((guide) => ({
         url: `${siteUrl}/variables/${guide.slug}`,
@@ -155,7 +196,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     return [
         ...staticPages,
+        ...issuePages,
         ...articlePages,
+        ...eventPages,
         ...resourcePages,
         ...insightPages,
         ...variablePages,

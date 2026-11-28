@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+import { pageMetadata } from "@/lib/seo/page-metadata";
+import Link from "next/link";
 
 import { COUNTRIES } from "@/lib/constants/countries";
 
@@ -96,6 +97,14 @@ const frequentlyAskedQuestions = [
       "Use the complete author names, publication year, article title, journal title, volume, issue, page or article number and DOI where available.",
   },
 ];
+
+
+export const metadata = pageMetadata({
+  title: "Contact the Editorial Office",
+  description:
+    "Contact the IJKRI editorial office for editorial, submission, technical or publication enquiries from authors, reviewers, readers and institutions.",
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return (

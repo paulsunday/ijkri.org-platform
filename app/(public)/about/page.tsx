@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+import { pageMetadata } from "@/lib/seo/page-metadata";
+import Link from "next/link";
 
 import { getStaticPageOverride } from "@/lib/static-pages/get-static-page";
 import { StaticPageOverrideView } from "@/components/static-pages/StaticPageOverrideView";
@@ -70,6 +71,14 @@ const journalFacts = [
       "Continuous publication within scheduled issues",
   },
 ];
+
+
+export const metadata = pageMetadata({
+  title: "About the Journal",
+  description:
+    "About IJKRI: a multidisciplinary, peer-reviewed journal publishing rigorous research, innovative ideas and practical scholarship of academic and social value.",
+  path: "/about",
+});
 
 export default async function AboutPage() {
   const override = await getStaticPageOverride("ABOUT");

@@ -1,4 +1,7 @@
-﻿import Link from "next/link";
+import type { Metadata } from "next";
+
+import { pageMetadata } from "@/lib/seo/page-metadata";
+import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { Container } from "@/components/layout/container";
 
@@ -18,6 +21,23 @@ function formatDate(value: Date | null | undefined) {
     month: "long",
     year: "numeric",
   }).format(value);
+}
+
+
+export async function generateMetadata({
+  searchParams,
+}: SearchPageProps): Promise<Metadata> {
+  const { q = "" } = await searchParams;
+  const query = q.trim();
+
+  return pageMetadata({
+    title: query ? `Search: ${query.slice(0, 50)}` : "Search Articles",
+    description:
+      "Search the published, peer-reviewed research of IJKRI by article title, author name, abstract, keyword or DOI.",
+    path: "/search",
+    // Result pages are thin duplicates of article pages; keep them out of Google.
+    noindex: Boolean(query),
+  });
 }
 
 export default async function SearchPage({

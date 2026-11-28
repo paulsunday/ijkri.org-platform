@@ -1,7 +1,16 @@
-﻿import Link from "next/link";
+import { pageMetadata } from "@/lib/seo/page-metadata";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
+
+
+export const metadata = pageMetadata({
+  title: "Current Issue",
+  description:
+    "Read the latest issue of the International Journal of Knowledge, Research and Innovation (IJKRI) and its newly published peer-reviewed articles.",
+  path: "/current-issue",
+});
 
 export default async function CurrentIssuePage() {
   // First, try to find the issue explicitly marked as current.

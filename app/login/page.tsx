@@ -1,4 +1,5 @@
-﻿import LoginForm from "./LoginForm";
+import { privatePageMetadata } from "@/lib/seo/page-metadata";
+import LoginForm from "./LoginForm";
 
 type LoginPageProps = {
     searchParams: Promise<{
@@ -28,6 +29,10 @@ function safeCallbackUrl(value?: string) {
 
     return value;
 }
+
+
+// Not for search engines.
+export const metadata = privatePageMetadata("Log In");
 
 export default async function LoginPage({
     searchParams,

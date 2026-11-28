@@ -1,4 +1,5 @@
-﻿import Image from "next/image";
+import { pageMetadata } from "@/lib/seo/page-metadata";
+import Image from "next/image";
 import Link from "next/link";
 
 import { prisma } from "@/lib/prisma";
@@ -36,6 +37,14 @@ function roleRank(role: string | null) {
     ? ROLE_ORDER.length
     : index;
 }
+
+
+export const metadata = pageMetadata({
+  title: "Editorial Board",
+  description:
+    "Meet the IJKRI editorial board: the editors and international experts who oversee peer review, editorial quality and publication standards.",
+  path: "/editorial-board",
+});
 
 export default async function EditorialBoardPage() {
   const journal = await prisma.journal.findFirst({

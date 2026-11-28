@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+import { pageMetadata } from "@/lib/seo/page-metadata";
+import Link from "next/link";
 
 import { getStaticPageOverride } from "@/lib/static-pages/get-static-page";
 import { StaticPageOverrideView } from "@/components/static-pages/StaticPageOverrideView";
@@ -411,6 +412,14 @@ const submissionChecklist = [
   "Permission has been obtained for copyrighted material.",
   "The corresponding author’s contact information is complete.",
 ];
+
+
+export const metadata = pageMetadata({
+  title: "Author Guidelines",
+  description:
+    "How to prepare and submit a manuscript to IJKRI: formatting, structure, referencing, declarations, peer review and publication requirements.",
+  path: "/author-guidelines",
+});
 
 export default async function AuthorGuidelinesPage() {
   const override = await getStaticPageOverride("AUTHOR_GUIDELINES");

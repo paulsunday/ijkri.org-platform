@@ -1,3 +1,4 @@
+import { privatePageMetadata } from "@/lib/seo/page-metadata";
 import Link from "next/link";
 
 import { resetPassword } from "./actions";
@@ -11,6 +12,10 @@ type ResetPasswordPageProps = {
         error?: string;
     }>;
 };
+
+
+// Not for search engines.
+export const metadata = privatePageMetadata("Reset Password");
 
 export default async function ResetPasswordPage({
     params,

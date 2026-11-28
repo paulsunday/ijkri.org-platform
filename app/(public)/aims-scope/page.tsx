@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+import { pageMetadata } from "@/lib/seo/page-metadata";
+import Link from "next/link";
 
 import { getStaticPageOverride } from "@/lib/static-pages/get-static-page";
 import { StaticPageOverrideView } from "@/components/static-pages/StaticPageOverrideView";
@@ -95,6 +96,14 @@ const acceptedArticleTypes = [
   "Short research communications",
   "Book reviews, where formally commissioned",
 ];
+
+
+export const metadata = pageMetadata({
+  title: "Aims and Scope",
+  description:
+    "Aims and scope of IJKRI: original, rigorous and relevant scholarship across disciplines that advances knowledge, informs practice and supports innovation.",
+  path: "/aims-scope",
+});
 
 export default async function AimsAndScopePage() {
   const override = await getStaticPageOverride("AIMS_SCOPE");

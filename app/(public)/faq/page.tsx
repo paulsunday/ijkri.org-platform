@@ -1,3 +1,4 @@
+import { JsonLd } from "@/components/seo/JsonLd";
 import Link from "next/link";
 
 import { getStaticPageOverride } from "@/lib/static-pages/get-static-page";
@@ -234,8 +235,32 @@ export default async function FaqPage() {
     return <StaticPageOverrideView override={override} />;
   }
 
+  // Plain-text answers for Google's FAQ rich results.
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const toText = (node: React.ReactNode) =>
+    renderToStaticMarkup(<>{node}</>)
+      .replace(/<[^>]+>/g, "")
+      .replace(/&amp;/g, "&")
+      .replace(/&quot;/g, '"')
+      .replace(/&#x27;|&#39;/g, "'")
+      .replace(/\s+/g, " ")
+      .trim();
+
   return (
     <main className="bg-white">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faqGroups.flatMap((group) =>
+            group.entries.map((entry) => ({
+              "@type": "Question",
+              name: entry.question,
+              acceptedAnswer: { "@type": "Answer", text: toText(entry.answer) },
+            })),
+          ),
+        }}
+      />
       <section className="border-b border-slate-200 bg-slate-950 text-white">
         <div className="mx-auto max-w-5xl px-6 py-16 lg:px-8">
           <p className="text-sm font-semibold uppercase tracking-[0.28em] text-amber-400">

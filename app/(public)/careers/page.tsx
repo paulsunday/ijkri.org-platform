@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+import { pageMetadata } from "@/lib/seo/page-metadata";
+import Link from "next/link";
 
 const opportunities = [
     {
@@ -172,6 +173,14 @@ const applicationSteps = [
             "Successful applicants receive an appointment decision and onboarding instructions for the relevant platform role.",
     },
 ];
+
+
+export const metadata = pageMetadata({
+  title: "Careers and Editorial Opportunities",
+  description:
+    "Join IJKRI as an editor, reviewer, copyeditor, typesetter or proofreader and help advance quality scholarly communication with Innovare Academic Publishing.",
+  path: "/careers",
+});
 
 export default function CareersPage() {
     return (

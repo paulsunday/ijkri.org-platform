@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+import { pageMetadata } from "@/lib/seo/page-metadata";
+import Link from "next/link";
 
 import { prisma } from "@/lib/prisma";
 import { Container } from "@/components/layout/container";
@@ -34,6 +35,14 @@ function formatPageRange(startPage: number | null, endPage: number | null) {
 
   return null;
 }
+
+
+export const metadata = pageMetadata({
+  title: "Archives",
+  description:
+    "Browse every published volume and issue of the International Journal of Knowledge, Research and Innovation (IJKRI) and read its peer-reviewed articles.",
+  path: "/archives",
+});
 
 export default async function ArchivesPage() {
   const volumes = await prisma.volume.findMany({

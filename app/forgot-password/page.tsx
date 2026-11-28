@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+import { privatePageMetadata } from "@/lib/seo/page-metadata";
+import Link from "next/link";
 
 import { requestPasswordReset } from "./actions";
 
@@ -8,6 +9,10 @@ type ForgotPasswordPageProps = {
         submitted?: string;
     }>;
 };
+
+
+// Not for search engines.
+export const metadata = privatePageMetadata("Forgot Password");
 
 export default async function ForgotPasswordPage({
     searchParams,

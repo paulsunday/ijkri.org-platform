@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+import { pageMetadata } from "@/lib/seo/page-metadata";
+import Link from "next/link";
 
 import { getStaticPageOverride } from "@/lib/static-pages/get-static-page";
 import { StaticPageOverrideView } from "@/components/static-pages/StaticPageOverrideView";
@@ -88,6 +89,14 @@ const trustPolicies = [
       "Authors must own or have permission to use all submitted material. The publication agreement states the rights retained by authors and the licence applied to the final published article.",
   },
 ];
+
+
+export const metadata = pageMetadata({
+  title: "Publication Ethics",
+  description:
+    "IJKRI publication ethics: integrity, authorship, conflicts of interest, plagiarism, data and research-misconduct policies following best practice.",
+  path: "/publication-ethics",
+});
 
 export default async function PublicationEthicsPage() {
   const override = await getStaticPageOverride("PUBLICATION_ETHICS");

@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+import { privatePageMetadata } from "@/lib/seo/page-metadata";
+import Link from "next/link";
 
 import { Container } from "@/components/layout/container";
 import LogoutButton from "@/components/auth/logout-button";
@@ -25,6 +26,10 @@ type AccountPageProps = {
         orcidError?: string;
     }>;
 };
+
+
+// Not for search engines.
+export const metadata = privatePageMetadata("My Account");
 
 export default async function AccountPage({
     searchParams,

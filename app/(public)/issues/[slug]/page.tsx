@@ -1,3 +1,7 @@
+import type { Metadata } from "next";
+
+import { JsonLd, breadcrumbJsonLd } from "@/components/seo/JsonLd";
+import { SITE_URL, pageMetadata } from "@/lib/seo/page-metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -34,6 +38,40 @@ function formatPageRange(startPage: number | null, endPage: number | null) {
   }
 
   return null;
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+
+  const issue = await prisma.issue.findUnique({
+    where: { slug },
+    select: {
+      number: true,
+      title: true,
+      description: true,
+      isPublished: true,
+      volume: { select: { number: true, year: true } },
+    },
+  });
+
+  if (!issue || !issue.isPublished) {
+    return { title: "Issue Not Found", robots: { index: false, follow: false } };
+  }
+
+  const label = `Volume ${issue.volume.number}, Issue ${issue.number} (${issue.volume.year})`;
+
+  return pageMetadata({
+    title: issue.title ? `${label}: ${issue.title}` : label,
+    description: (
+      issue.description?.trim() ||
+      `Peer-reviewed articles published in ${label} of the International Journal of Knowledge, Research and Innovation (IJKRI).`
+    ).slice(0, 160),
+    path: `/issues/${slug}`,
+  });
 }
 
 export default async function PublicIssuePage({
@@ -110,8 +148,48 @@ export default async function PublicIssuePage({
     notFound();
   }
 
+  const issueUrl = `${SITE_URL}/issues/${slug}`;
+  const issueLabel = `Volume ${issue.volume.number}, Issue ${issue.number}`;
+
   return (
     <Container as="main" className="py-8 sm:py-12">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "PublicationIssue",
+          "@id": issueUrl,
+          url: issueUrl,
+          issueNumber: String(issue.number),
+          name: issue.title || issueLabel,
+          ...(issue.description ? { description: issue.description } : {}),
+          ...(issue.publishedAt
+            ? { datePublished: issue.publishedAt.toISOString().slice(0, 10) }
+            : {}),
+          ...(issue.coverImage ? { image: issue.coverImage } : {}),
+          isPartOf: {
+            "@type": "PublicationVolume",
+            volumeNumber: String(issue.volume.number),
+            isPartOf: {
+              "@type": "Periodical",
+              "@id": `${SITE_URL}/#journal`,
+              name: issue.journal.name,
+              issn: [issue.journal.issnOnline, issue.journal.issnPrint].filter(Boolean),
+            },
+          },
+          hasPart: issue.articles.map((article) => ({
+            "@type": "ScholarlyArticle",
+            headline: article.title,
+            url: `${SITE_URL}/articles/${article.slug}`,
+          })),
+        }}
+      />
+      <JsonLd
+        data={breadcrumbJsonLd(SITE_URL, [
+          { name: "Home", path: "/" },
+          { name: "Archives", path: "/archives" },
+          { name: issueLabel, path: `/issues/${slug}` },
+        ])}
+      />
       <nav className="mb-8">
         <Link
           href="/archives"

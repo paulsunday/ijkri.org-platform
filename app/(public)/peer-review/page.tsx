@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+import { pageMetadata } from "@/lib/seo/page-metadata";
+import Link from "next/link";
 
 import { getStaticPageOverride } from "@/lib/static-pages/get-static-page";
 import { StaticPageOverrideView } from "@/components/static-pages/StaticPageOverrideView";
@@ -105,6 +106,14 @@ const decisionTypes = [
     text: "The manuscript is unsuitable for publication because of scope, quality, originality, methodology, ethics or contribution concerns.",
   },
 ];
+
+
+export const metadata = pageMetadata({
+  title: "Peer Review Policy",
+  description:
+    "How IJKRI peer review works: a structured double-blind process supporting fair, independent and evidence-based decisions on every manuscript.",
+  path: "/peer-review",
+});
 
 export default async function PeerReviewPage() {
   const override = await getStaticPageOverride("PEER_REVIEW");

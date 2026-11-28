@@ -1,3 +1,5 @@
+import { JsonLd, breadcrumbJsonLd } from "@/components/seo/JsonLd";
+import { SITE_URL } from "@/lib/seo/page-metadata";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -78,8 +80,33 @@ export default async function ResourceDetailPage({
     notFound();
   }
 
+  const resourceUrl = `${SITE_URL}/resources/${resource.slug}`;
+
   return (
     <main className="bg-white">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Article",
+          "@id": resourceUrl,
+          url: resourceUrl,
+          headline: resource.title,
+          description: resource.summary,
+          datePublished: (resource.publishedAt ?? resource.createdAt).toISOString(),
+          dateModified: resource.updatedAt.toISOString(),
+          author: { "@id": `${SITE_URL}/#publisher` },
+          publisher: { "@id": `${SITE_URL}/#publisher` },
+          isPartOf: { "@id": `${SITE_URL}/#website` },
+          inLanguage: "en",
+        }}
+      />
+      <JsonLd
+        data={breadcrumbJsonLd(SITE_URL, [
+          { name: "Home", path: "/" },
+          { name: "Research Resources", path: "/resources" },
+          { name: resource.title, path: `/resources/${resource.slug}` },
+        ])}
+      />
       <section className="border-b border-slate-200 bg-slate-950 text-white">
         <div className="mx-auto max-w-3xl px-6 py-16 lg:px-8">
           <Link
