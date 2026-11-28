@@ -1,4 +1,27 @@
+import { isValidElement, type ReactNode } from "react";
+
 import { JsonLd } from "@/components/seo/JsonLd";
+
+/** Plain text of an answer, for Google's FAQ rich results. */
+function toText(node: ReactNode): string {
+  if (node === null || node === undefined || typeof node === "boolean") {
+    return "";
+  }
+
+  if (typeof node === "string" || typeof node === "number") {
+    return String(node);
+  }
+
+  if (Array.isArray(node)) {
+    return node.map(toText).join("");
+  }
+
+  if (isValidElement<{ children?: ReactNode }>(node)) {
+    return toText(node.props.children);
+  }
+
+  return "";
+}
 import Link from "next/link";
 
 import { getStaticPageOverride } from "@/lib/static-pages/get-static-page";
@@ -235,17 +258,6 @@ export default async function FaqPage() {
     return <StaticPageOverrideView override={override} />;
   }
 
-  // Plain-text answers for Google's FAQ rich results.
-  const { renderToStaticMarkup } = await import("react-dom/server");
-  const toText = (node: React.ReactNode) =>
-    renderToStaticMarkup(<>{node}</>)
-      .replace(/<[^>]+>/g, "")
-      .replace(/&amp;/g, "&")
-      .replace(/&quot;/g, '"')
-      .replace(/&#x27;|&#39;/g, "'")
-      .replace(/\s+/g, " ")
-      .trim();
-
   return (
     <main className="bg-white">
       <JsonLd
@@ -256,7 +268,10 @@ export default async function FaqPage() {
             group.entries.map((entry) => ({
               "@type": "Question",
               name: entry.question,
-              acceptedAnswer: { "@type": "Answer", text: toText(entry.answer) },
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: toText(entry.answer).replace(/\s+/g, " ").trim(),
+              },
             })),
           ),
         }}
