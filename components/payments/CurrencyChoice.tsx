@@ -71,10 +71,10 @@ export default function CurrencyChoice({
         };
     });
 
-    // Default to the option that is charged as shown.
+    // US Dollars is the default payment currency across the site.
     const defaultIndex = Math.max(
         0,
-        options.findIndex((option) => !option.chargedNote),
+        options.findIndex((option) => option.currency === "USD"),
     );
 
     if (options.length === 0) {

@@ -15,6 +15,7 @@ import { ReceiptDownloadButton } from "./receipt-download-button";
 import { RefundDialog } from "./refund-dialog";
 import { RefundHistoryCard } from "./refund-history-card";
 import { WebhookEventsCard } from "./webhook-events-card";
+import { displayMoney } from "@/lib/money";
 
 export const dynamic = "force-dynamic";
 
@@ -36,10 +37,7 @@ function money(
     value: number | null | undefined,
     currency = "USD",
 ) {
-    return new Intl.NumberFormat("en-GB", {
-        style: "currency",
-        currency,
-    }).format(Number(value ?? 0));
+    return displayMoney(Number(value ?? 0), currency);
 }
 
 function formatDate(value: Date | null | undefined) {

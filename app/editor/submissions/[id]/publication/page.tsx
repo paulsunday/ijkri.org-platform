@@ -8,6 +8,7 @@ import {
 import { prisma } from "@/lib/prisma";
 
 import { publishSubmission } from "./actions";
+import { displayMoney } from "@/lib/money";
 
 type PageProps = {
     params: Promise<{
@@ -270,8 +271,7 @@ export default async function PublicationPage({
 
                     <p className="mt-2 text-sm text-amber-800">
                         Invoice {submission.invoice.invoiceNumber}{" "}
-                        ({submission.invoice.currency}{" "}
-                        {submission.invoice.amount.toFixed(2)}) has
+                        ({displayMoney(submission.invoice.amount, submission.invoice.currency)}) has
                         not been paid or waived. This article
                         cannot be published until the author pays
                         the APC, or an administrator grants a

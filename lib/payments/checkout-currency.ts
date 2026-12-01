@@ -1,4 +1,5 @@
 import type { Prisma } from "@/lib/generated/prisma";
+import { displayMoney } from "@/lib/money";
 
 export type CheckoutCurrency = "USD" | "NGN";
 
@@ -120,10 +121,5 @@ export function formatCheckoutMoney(
     amount: Prisma.Decimal | number,
     currency: string,
 ) {
-    return new Intl.NumberFormat("en-NG", {
-        style: "currency",
-        currency,
-        minimumFractionDigits: currency === "NGN" ? 0 : 2,
-        maximumFractionDigits: 2,
-    }).format(typeof amount === "number" ? amount : amount.toNumber());
+    return displayMoney(amount, currency);
 }

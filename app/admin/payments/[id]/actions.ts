@@ -15,6 +15,7 @@ import {
 import { completePayment } from "@/lib/payments/complete-payment";
 import { paystackAmountCovers } from "@/lib/payments/verify-payment";
 import { prisma } from "@/lib/prisma";
+import { displayMoney } from "@/lib/money";
 
 const FINANCE_ROLES = new Set([
     "SUPER_ADMIN",
@@ -497,9 +498,7 @@ export async function createRefundAction(
         return {
             success: false,
             message:
-                `The maximum refundable amount is ${payment.currency} ${refundableBalance.toFixed(
-                    2,
-                )}.`,
+                `The maximum refundable amount is ${displayMoney(refundableBalance, payment.currency)}.`,
             fieldErrors: {
                 amount:
                     "The requested amount exceeds the refundable balance.",
@@ -648,12 +647,8 @@ export async function createRefundAction(
                                 : "Payment refund initiated",
                         message:
                             providerCompleted
-                                ? `A refund of ${payment.currency} ${refundAmount.toFixed(
-                                    2,
-                                )} has been processed for payment ${payment.internalReference}.`
-                                : `A refund of ${payment.currency} ${refundAmount.toFixed(
-                                    2,
-                                )} has been initiated for payment ${payment.internalReference}.`,
+                                ? `A refund of ${displayMoney(refundAmount, payment.currency)} has been processed for payment ${payment.internalReference}.`
+                                : `A refund of ${displayMoney(refundAmount, payment.currency)} has been initiated for payment ${payment.internalReference}.`,
                         link: `/payments/${payment.id}`,
                     },
                 });
@@ -1119,9 +1114,7 @@ export async function reconcilePaymentAction(
                                 title:
                                     "Payment confirmed",
                                 message:
-                                    `Your payment of ${payment.currency} ${paidAmount.toFixed(
-                                        2,
-                                    )} has been verified successfully.`,
+                                    `Your payment of ${displayMoney(paidAmount, payment.currency)} has been verified successfully.`,
                                 link: `/payments/${payment.id}`,
                             },
                         },
@@ -1691,11 +1684,7 @@ export async function markRefundSuccessfulAction(
                 title:
                     "Refund completed",
                 message:
-                    `Your refund of ${refund.currency} ${refund.amount
-                        .toNumber()
-                        .toFixed(
-                            2,
-                        )} has been completed.`,
+                    `Your refund of ${displayMoney(refund.amount, refund.currency)} has been completed.`,
                 link: `/payments/${refund.paymentId}`,
             },
         }),

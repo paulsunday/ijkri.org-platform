@@ -10,6 +10,7 @@ import { enforceRateLimit } from "@/lib/rate-limit";
 import { reserveWalletFundsForWithdrawal } from "@/lib/ambassador/wallet";
 import { generateWithdrawalReference } from "@/lib/ambassador/reference-number";
 import { createTransferRecipient } from "@/lib/payments/create-transfer-recipient";
+import { displayMoney } from "@/lib/money";
 
 const OPEN_WITHDRAWAL_STATUSES = ["PENDING", "APPROVED", "PROCESSING"] as const;
 
@@ -161,7 +162,7 @@ export async function requestWithdrawal(formData: FormData) {
           userId: admin.userId,
           type: "PAYMENT",
           title: "New withdrawal request",
-          message: `A reviewer requested a withdrawal of ${ambassador.wallet!.currency} ${amount.toFixed(2)}.`,
+          message: `A reviewer requested a withdrawal of ${displayMoney(amount, ambassador.wallet!.currency)}.`,
           link: "/admin/reviewer-ambassadors/withdrawals",
         },
       });

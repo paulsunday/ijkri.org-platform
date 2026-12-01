@@ -12,6 +12,7 @@ import {
   PAYMENTS_UNAVAILABLE_MESSAGE,
 } from "@/lib/payments/checkout-currency";
 import { prisma } from "@/lib/prisma";
+import { displayMoney } from "@/lib/money";
 const TYPE_LABELS: Record<string, string> = {
   SEMINAR: "Seminar",
   WEBINAR: "Webinar",
@@ -324,8 +325,7 @@ export default async function EventDetailPage({
                 </h2>
 
                 <p className="mt-1 text-sm text-slate-600">
-                  Registration fee: {event.journal.currency}{" "}
-                  {event.fee.toFixed(2)}. Your place is confirmed as soon
+                  Registration fee: {displayMoney(event.fee, event.journal.currency)}. Your place is confirmed as soon
                   as payment succeeds.
                 </p>
 

@@ -19,6 +19,7 @@ import { createApcInvoice } from "@/lib/payments/create-apc-invoice";
 import type { Invoice } from "@/lib/generated/prisma";
 import { recordReferralEvent } from "@/lib/ambassador/referral-events";
 import { deriveRevisionSeverity } from "@/lib/ambassador/revision-severity";
+import { displayMoney } from "@/lib/money";
 
 const VALID_DECISIONS = ["REVISION_REQUIRED", "ACCEPTED", "REJECTED"] as const;
 
@@ -380,7 +381,7 @@ export async function sendEditorialDecision(formData: FormData) {
 
         message:
           decision === "ACCEPTED" && invoice
-            ? `Your manuscript has been accepted. APC Invoice ${invoice.invoiceNumber} has been issued for ${invoice.currency} ${invoice.amount.toFixed(2)}.`
+            ? `Your manuscript has been accepted. APC Invoice ${invoice.invoiceNumber} has been issued for ${displayMoney(invoice.amount, invoice.currency)}.`
             : decisionMessage,
 
         link:

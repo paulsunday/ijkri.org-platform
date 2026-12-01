@@ -8,6 +8,7 @@ import {
     Prisma,
 } from "@/lib/generated/prisma";
 import { prisma } from "@/lib/prisma";
+import { displayMoney } from "@/lib/money";
 
 export const dynamic = "force-dynamic";
 
@@ -134,12 +135,7 @@ function formatMoney(
             ? amount.toNumber()
             : Number(amount ?? 0);
 
-    return new Intl.NumberFormat("en-GB", {
-        style: "currency",
-        currency,
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    }).format(numericAmount);
+    return displayMoney(numericAmount, currency);
 }
 
 type CurrencyGroup = {

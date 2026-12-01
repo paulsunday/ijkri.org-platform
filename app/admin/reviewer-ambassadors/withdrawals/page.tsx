@@ -5,6 +5,7 @@ import { ADMIN_ROLES } from "@/lib/auth/role-groups";
 import { prisma } from "@/lib/prisma";
 
 import { WithdrawalReviewActions } from "./WithdrawalForms";
+import { displayMoney } from "@/lib/money";
 
 function formatMoney(value: string | number, currency: string) {
   const numericValue = Number(value);
@@ -16,7 +17,7 @@ function formatMoney(value: string | number, currency: string) {
       minimumFractionDigits: 2,
     }).format(numericValue);
   } catch {
-    return `${currency} ${numericValue.toFixed(2)}`;
+    return displayMoney(numericValue, currency);
   }
 }
 

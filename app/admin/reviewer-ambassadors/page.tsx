@@ -4,6 +4,7 @@ import { requireAnyRole } from "@/lib/auth/permissions";
 import { ADMIN_ROLES } from "@/lib/auth/role-groups";
 import { prisma } from "@/lib/prisma";
 import { LEVEL_LABELS } from "@/lib/ambassador/levels";
+import { displayMoney } from "@/lib/money";
 
 const PAGE_SIZE = 25;
 
@@ -21,7 +22,7 @@ function formatMoney(value: string | number, currency: string) {
       minimumFractionDigits: 0,
     }).format(numericValue);
   } catch {
-    return `${currency} ${numericValue.toFixed(0)}`;
+    return displayMoney(numericValue, currency);
   }
 }
 

@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { isSuperAdmin, requireAnyRole } from "@/lib/auth/permissions";
 import { ADMIN_ROLES } from "@/lib/auth/role-groups";
@@ -14,6 +14,7 @@ import {
   UpdateArticleAuthorsForm,
   UpdateCorrespondingAuthorForm,
 } from "./ArticleForms";
+import { displayMoney } from "@/lib/money";
 
 function formatDate(
   value: Date | null | undefined,
@@ -394,7 +395,7 @@ export default async function AdminArticlesPage() {
                       status: article.status,
                       price: article.price ? article.price.toFixed(2) : "",
                       isPaid: article.isPaid,
-                      journalPrice: `${article.journal.currency} ${article.journal.articlePrice.toFixed(2)}`,
+                      journalPrice: `${displayMoney(article.journal.articlePrice, article.journal.currency)}`,
                     }}
                     compatibleIssues={compatibleIssues}
                     canEdit={canEditArticle}

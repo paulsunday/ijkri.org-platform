@@ -5,6 +5,7 @@ import CurrencyChoice from "@/components/payments/CurrencyChoice";
 import { requireAnyRole } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/prisma";
 import { initializeInvoicePayment } from "../actions";
+import { displayMoney } from "@/lib/money";
 
 function formatStatus(value: string) {
     return value
@@ -158,8 +159,7 @@ export default async function InvoiceDetailsPage({
                         </p>
 
                         <p className="text-2xl font-bold">
-                            {invoice.currency}{" "}
-                            {formatMoney(invoice.amount)}
+                            {displayMoney(invoice.amount, invoice.currency)}
                         </p>
                     </div>
 

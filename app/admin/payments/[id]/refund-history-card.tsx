@@ -1,4 +1,5 @@
 import { RefundStatus } from "@/lib/generated/prisma";
+import { displayMoney } from "@/lib/money";
 
 type Refund = {
     id: string;
@@ -20,10 +21,7 @@ function money(
     value: number,
     currency: string,
 ) {
-    return new Intl.NumberFormat("en-GB", {
-        style: "currency",
-        currency,
-    }).format(value);
+    return displayMoney(value, currency);
 }
 
 function formatDate(date: Date) {

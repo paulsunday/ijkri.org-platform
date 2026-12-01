@@ -5,6 +5,7 @@ import {
     StandardFonts,
     rgb,
 } from "pdf-lib";
+import { displayMoney } from "@/lib/money";
 
 export type ReceiptPaymentData = {
     receiptNumber: string;
@@ -64,6 +65,12 @@ function formatMoney(
 
     if (!Number.isFinite(numericValue)) {
         return `${currency} 0.00`;
+    }
+
+    // "$97.00" for dollars. Other currencies keep the code form
+    // ("NGN 3,200.00"): the PDF fonts can't draw the ₦ sign.
+    if (currency.toUpperCase() === "USD") {
+        return displayMoney(numericValue, "USD");
     }
 
     try {

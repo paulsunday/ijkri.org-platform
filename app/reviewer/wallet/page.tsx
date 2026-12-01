@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { ReviewerNav } from "@/components/reviewer/reviewer-nav";
 
 import { requestWithdrawal } from "./actions";
+import { displayMoney } from "@/lib/money";
 
 const PAGE_SIZE = 20;
 
@@ -23,7 +24,7 @@ function formatMoney(value: number | string, currency: string) {
       minimumFractionDigits: 2,
     }).format(numericValue);
   } catch {
-    return `${currency} ${numericValue.toFixed(2)}`;
+    return displayMoney(numericValue, currency);
   }
 }
 

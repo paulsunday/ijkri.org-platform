@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/prisma";
 
 import { initializeSubscriptionPayment } from "./actions";
+import { displayMoney } from "@/lib/money";
 
 type PageProps = {
     params: Promise<{
@@ -119,10 +120,7 @@ export default async function SubscribePage({
                     </h2>
 
                     <p className="text-2xl font-bold">
-                        {journal.currency}{" "}
-                        {journal.subscriptionAmount.toFixed(
-                            2,
-                        )}
+                        {displayMoney(journal.subscriptionAmount, journal.currency)}
                         <span className="text-sm font-normal text-gray-500">
                             {" "}
                             / month

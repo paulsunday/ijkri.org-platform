@@ -10,6 +10,7 @@ import {
   isAuthorFacingPublished,
 } from "@/lib/manuscripts/author-status";
 import { prisma } from "@/lib/prisma";
+import { displayMoney } from "@/lib/money";
 
 type PageProps = {
   params: Promise<{
@@ -280,8 +281,7 @@ export default async function AuthorSubmissionDetailsPage({
               </p>
 
               <h2 className="mt-2 text-2xl font-bold">
-                {submission.invoice.currency}{" "}
-                {submission.invoice.amount.toFixed(2)}
+                {displayMoney(submission.invoice.amount, submission.invoice.currency)}
               </h2>
 
               <p className="mt-2 text-sm text-gray-600">

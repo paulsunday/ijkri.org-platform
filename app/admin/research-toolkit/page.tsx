@@ -9,6 +9,7 @@ import {
     ReleaseReservationForm,
     ToolkitSettingsForm,
 } from "./ResearchToolkitForms";
+import { displayMoney } from "@/lib/money";
 
 const MANAGER_ROLES: UserRole[] = [
     "SUPER_ADMIN",
@@ -280,7 +281,7 @@ export default async function ResearchToolkitAdminPage({
                                                     </span>
                                                 </td>
                                                 <td className="py-2 pr-3">
-                                                    {payment.currency} {payment.amount.toFixed(2)}
+                                                    {displayMoney(payment.amount, payment.currency)}
                                                 </td>
                                                 <td className="py-2 pr-3">
                                                     {payment.status}

@@ -5,6 +5,7 @@ import { ADMIN_ROLES } from "@/lib/auth/role-groups";
 import { prisma } from "@/lib/prisma";
 
 import { RecordManualPaymentForm, WaiveInvoiceForm } from "./InvoiceForms";
+import { displayMoney } from "@/lib/money";
 
 function formatStatus(value: string) {
   return value
@@ -210,7 +211,7 @@ export default async function AdminInvoicesPage() {
                       <p className="text-sm text-gray-500">Amount</p>
 
                       <p className="font-medium">
-                        {invoice.currency} {invoice.amount.toFixed(2)}
+                        {displayMoney(invoice.amount, invoice.currency)}
                       </p>
                     </div>
 

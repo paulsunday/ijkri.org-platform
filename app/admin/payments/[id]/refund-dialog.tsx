@@ -30,6 +30,7 @@ import {
     createRefundAction,
     type PaymentActionState,
 } from "./actions";
+import { displayMoney } from "@/lib/money";
 
 const INITIAL_STATE: PaymentActionState = {
     success: false,
@@ -47,10 +48,7 @@ function formatMoney(
     amount: number,
     currency: string,
 ) {
-    return new Intl.NumberFormat("en-GB", {
-        style: "currency",
-        currency,
-    }).format(amount);
+    return displayMoney(amount, currency);
 }
 
 export function RefundDialog({

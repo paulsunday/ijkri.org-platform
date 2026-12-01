@@ -10,6 +10,7 @@ import { getAmbassadorRank } from "@/lib/ambassador/leaderboard";
 import { getActiveCampaigns } from "@/lib/campaigns/get-active-campaigns";
 import { CampaignBanners } from "@/components/reviewer/campaign-banner";
 import { ShareButtons } from "./share-buttons";
+import { displayMoney } from "@/lib/money";
 
 function getAppUrl() {
   return (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(
@@ -49,7 +50,7 @@ function formatMoney(value: number, currency: string) {
       minimumFractionDigits: 2,
     }).format(value);
   } catch {
-    return `${currency} ${value.toFixed(2)}`;
+    return displayMoney(value, currency);
   }
 }
 

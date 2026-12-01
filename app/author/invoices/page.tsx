@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { requireAnyRole } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/prisma";
+import { displayMoney } from "@/lib/money";
 
 function formatStatus(value: string) {
     return value
@@ -147,8 +148,7 @@ export default async function AuthorInvoicesPage() {
                                     </td>
 
                                     <td className="whitespace-nowrap px-6 py-5 font-medium">
-                                        {invoice.currency}{" "}
-                                        {invoice.amount.toFixed(2)}
+                                        {displayMoney(invoice.amount, invoice.currency)}
                                     </td>
 
                                     <td className="whitespace-nowrap px-6 py-5">

@@ -1,3 +1,4 @@
+import { displayMoney } from "@/lib/money";
 const journalName =
   "International Journal of Knowledge, Research and Innovation";
 
@@ -1316,7 +1317,7 @@ export function manuscriptAcceptedEmail({
     ? [
       "",
       "Article Processing Charge:",
-      `Invoice ${apc.invoiceNumber} — ${apc.currency} ${apc.amount}`,
+      `Invoice ${apc.invoiceNumber} — ${displayMoney(apc.amount, apc.currency)}`,
       apc.dueDate ? `Due by ${apc.dueDate}` : "",
       `Pay your invoice: ${apc.invoiceUrl}`,
     ].filter(Boolean)
@@ -1369,7 +1370,7 @@ export function manuscriptAcceptedEmail({
             title: "Article Processing Charge",
             content:
               `Invoice ${escapeHtml(apc.invoiceNumber)}: ` +
-              `<strong>${escapeHtml(apc.currency)} ${escapeHtml(apc.amount)}</strong>` +
+              `<strong>${escapeHtml(displayMoney(apc.amount, apc.currency))}</strong>` +
               (apc.dueDate
                 ? ` — due by ${escapeHtml(apc.dueDate)}`
                 : "") +
@@ -1909,12 +1910,12 @@ export function rewardEarnedEmail({
   const safeDescription = escapeHtml(description);
 
   return {
-    subject: `${journalShortName}: You earned ${currency} ${amount}`,
+    subject: `${journalShortName}: You earned ${displayMoney(amount, currency)}`,
 
     text: [
       `Hello ${reviewerName},`,
       "",
-      `You earned ${currency} ${amount}: ${description}`,
+      `You earned ${displayMoney(amount, currency)}: ${description}`,
       "",
       `Wallet: ${walletUrl}`,
     ].join("\n"),
@@ -1925,7 +1926,7 @@ export function rewardEarnedEmail({
         <p>Hello ${safeReviewerName},</p>
 
         ${informationBox({
-        title: `You earned ${escapeHtml(currency)} ${escapeHtml(amount)}`,
+        title: `You earned ${escapeHtml(displayMoney(amount, currency))}`,
         content: safeDescription,
       })}
 
@@ -2042,7 +2043,7 @@ export function withdrawalApprovedEmail({
     text: [
       `Hello ${reviewerName},`,
       "",
-      `Your withdrawal of ${currency} ${amount} has been paid out to your bank account.`,
+      `Your withdrawal of ${displayMoney(amount, currency)} has been paid out to your bank account.`,
       "",
       `Wallet: ${walletUrl}`,
     ].join("\n"),
@@ -2053,7 +2054,7 @@ export function withdrawalApprovedEmail({
         <p>Hello ${safeReviewerName},</p>
 
         <p>
-          Your withdrawal of <strong>${escapeHtml(currency)} ${escapeHtml(amount)}</strong>
+          Your withdrawal of <strong>${escapeHtml(displayMoney(amount, currency))}</strong>
           has been paid out to your bank account.
         </p>
 

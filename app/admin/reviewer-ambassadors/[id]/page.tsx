@@ -12,6 +12,7 @@ import {
   RegenerateCodeForm,
   IssueCertificateForm,
 } from "./AmbassadorForms";
+import { displayMoney } from "@/lib/money";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -27,7 +28,7 @@ function formatMoney(value: string | number, currency: string) {
       minimumFractionDigits: 2,
     }).format(numericValue);
   } catch {
-    return `${currency} ${numericValue.toFixed(2)}`;
+    return displayMoney(numericValue, currency);
   }
 }
 
