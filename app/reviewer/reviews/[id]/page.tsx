@@ -1,8 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { requireAnyRole } from "@/lib/auth/permissions";
-import { REVIEWER_ROLES } from "@/lib/auth/role-groups";
+import {
+  hasRequiredRole,
+  requireAnyRole,
+} from "@/lib/auth/permissions";
+import {
+  EDITORIAL_ROLES,
+  REVIEWER_ROLES,
+} from "@/lib/auth/role-groups";
 import { prisma } from "@/lib/prisma";
 
 import {
@@ -44,16 +50,27 @@ function formatDate(
 export default async function ReviewerReviewPage({
   params,
 }: Props) {
-  const reviewer =
-    await requireAnyRole(REVIEWER_ROLES);
+  const viewer = await requireAnyRole([
+    ...REVIEWER_ROLES,
+    ...EDITORIAL_ROLES,
+  ]);
   const { id } = await params;
+
+  /*
+   * Editors and admins can open any assignment as a read-only record
+   * (linked from Admin -> Reviews and the review-rounds page). Reviewers
+   * only see their own assignments.
+   */
+  const isEditorialViewer = hasRequiredRole(
+    viewer.roles,
+    EDITORIAL_ROLES,
+  );
 
   const assignment =
     await prisma.reviewAssignment.findFirst({
-      where: {
-        id,
-        reviewerId: reviewer.id,
-      },
+      where: isEditorialViewer
+        ? { id }
+        : { id, reviewerId: viewer.id },
 
       include: {
         reviewer: true,
@@ -123,10 +140,15 @@ export default async function ReviewerReviewPage({
   const isInitialRound =
     assignment.reviewRound === 1;
 
+  const isAssignedReviewer =
+    assignment.reviewerId === viewer.id;
+
   const canRespondToInvitation =
+    isAssignedReviewer &&
     assignment.status === "INVITED";
 
   const canSubmitReview =
+    isAssignedReviewer &&
     assignment.status === "ACCEPTED";
 
   const reviewWasSubmitted =
@@ -139,12 +161,31 @@ export default async function ReviewerReviewPage({
   return (
     <main className="mx-auto max-w-6xl space-y-8 px-6 py-12">
       <header>
-        <Link
-          href="/reviewer/dashboard"
-          className="text-sm font-medium text-blue-700 hover:underline"
-        >
-          ← Back to reviewer dashboard
-        </Link>
+        {isAssignedReviewer ? (
+          <Link
+            href="/reviewer/dashboard"
+            className="text-sm font-medium text-blue-700 hover:underline"
+          >
+            ← Back to reviewer dashboard
+          </Link>
+        ) : (
+          <Link
+            href={`/editor/submissions/${assignment.submissionId}/review-rounds`}
+            className="text-sm font-medium text-blue-700 hover:underline"
+          >
+            ← Back to review rounds
+          </Link>
+        )}
+
+        {!isAssignedReviewer && (
+          <p className="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">
+            Read-only assignment record for reviewer{" "}
+            <span className="font-semibold">
+              {assignment.reviewer.name || assignment.reviewer.email}
+            </span>
+            . Only the assigned reviewer can respond or submit the review.
+          </p>
+        )}
 
         <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
           <div>
