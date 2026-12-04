@@ -30,9 +30,9 @@ describe("parseCheckoutCurrency", () => {
 });
 
 describe("getSupportedCheckoutCurrencies", () => {
-    it("defaults to Naira only", () => {
+    it("defaults to US Dollars and Naira", () => {
         vi.stubEnv("PAYSTACK_SUPPORTED_CURRENCIES", "");
-        expect(getSupportedCheckoutCurrencies()).toEqual(["NGN"]);
+        expect(getSupportedCheckoutCurrencies()).toEqual(["USD", "NGN"]);
     });
 
     it("reads the configured list", () => {
