@@ -365,23 +365,8 @@ export async function updateJournalSettings(
         "Single article price",
     );
 
-    const ngnExchangeRateRaw = String(
-        formData.get("ngnExchangeRate") || "",
-    ).trim();
-
-    const ngnExchangeRate = ngnExchangeRateRaw
-        ? nonNegativeAmount(
-            formData,
-            "ngnExchangeRate",
-            "Naira exchange rate",
-        )
-        : null;
-
-    if (ngnExchangeRate && ngnExchangeRate.isZero()) {
-        throw new Error(
-            "Naira exchange rate must be greater than zero, or left blank.",
-        );
-    }
+    // Payments are taken in US dollars only: no conversion rate.
+    const ngnExchangeRate = null;
 
     const currencyValue = String(
         formData.get("currency") || "",

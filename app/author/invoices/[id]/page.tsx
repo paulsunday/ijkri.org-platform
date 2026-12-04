@@ -24,15 +24,6 @@ function formatDate(value: Date | null) {
     }).format(value);
 }
 
-function formatMoney(amount: number | { toNumber(): number }) {
-    const value =
-        typeof amount === "number"
-            ? amount
-            : amount.toNumber();
-
-    return value.toFixed(2);
-}
-
 function statusBadge(status: string) {
     switch (status) {
         case "PAID":
@@ -208,8 +199,7 @@ export default async function InvoiceDetailsPage({
                                 </p>
 
                                 <p>
-                                    {latestPayment.currency}{" "}
-                                    {formatMoney(latestPayment.amount)}
+                                    {displayMoney(latestPayment.amount, latestPayment.currency)}
                                 </p>
                             </div>
 

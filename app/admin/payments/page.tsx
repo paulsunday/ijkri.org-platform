@@ -8,7 +8,7 @@ import {
     Prisma,
 } from "@/lib/generated/prisma";
 import { prisma } from "@/lib/prisma";
-import { displayMoney } from "@/lib/money";
+import { displayMoney, toUsdAmount } from "@/lib/money";
 
 export const dynamic = "force-dynamic";
 
@@ -145,8 +145,8 @@ type CurrencyGroup = {
 };
 
 /**
- * Formats per-currency totals ("US$120.00 · ₦45,000.00") so Naira and
- * Dollar payments are never added together.
+ * Adds per-currency totals into one US dollar figure (legacy non-USD
+ * records are converted at their historical rate).
  */
 function formatMoneyByCurrency(
     groups: CurrencyGroup[],
@@ -164,9 +164,13 @@ function formatMoneyByCurrency(
         return formatMoney(0);
     }
 
-    return parts
-        .map((part) => formatMoney(part.value, part.currency))
-        .join(" · ");
+    const total = parts.reduce(
+        (sum, part) =>
+            sum + toUsdAmount(part.value as Prisma.Decimal, part.currency),
+        0,
+    );
+
+    return formatMoney(total);
 }
 
 function formatDate(date: Date | null | undefined): string {

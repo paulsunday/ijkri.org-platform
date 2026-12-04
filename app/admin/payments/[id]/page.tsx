@@ -307,7 +307,7 @@ export default async function PaymentDetailsPage({
                             </p>
 
                             <p className="mt-1 font-medium">
-                                {payment.currency}
+                                USD
                             </p>
                         </div>
 

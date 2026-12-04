@@ -1,13 +1,17 @@
 import type { Prisma } from "@/lib/generated/prisma";
 
 /**
- * Formats a price for display. US dollars (the journal's default
- * currency) show as "$97.00"; Naira as "₦155,200".
+ * The journal is priced and paid in US dollars only. A few early
+ * payments were charged in Naira at this fixed rate; they are shown
+ * as their dollar value so no Naira figures appear on the site.
  */
-export function displayMoney(
+export const LEGACY_NGN_PER_USD = 1600;
+
+/** Converts a stored amount to US dollars (legacy Naira records only). */
+export function toUsdAmount(
   amount: Prisma.Decimal | number | string,
   currency: string = "USD",
-): string {
+): number {
   const value =
     typeof amount === "number"
       ? amount
@@ -15,16 +19,19 @@ export function displayMoney(
         ? Number(amount)
         : amount.toNumber();
 
-  const code = (currency || "USD").toUpperCase();
+  return (currency || "USD").toUpperCase() === "NGN"
+    ? Math.round((value / LEGACY_NGN_PER_USD) * 100) / 100
+    : value;
+}
 
-  if (code === "NGN") {
-    return new Intl.NumberFormat("en-NG", {
-      style: "currency",
-      currency: "NGN",
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2,
-    }).format(value);
-  }
+/** Formats a price for display in US dollars, e.g. "$97.00". */
+export function displayMoney(
+  amount: Prisma.Decimal | number | string,
+  currency: string = "USD",
+): string {
+  const upper = (currency || "USD").toUpperCase();
+  const value = toUsdAmount(amount, upper);
+  const code = upper === "NGN" ? "USD" : upper;
 
   return new Intl.NumberFormat(code === "USD" ? "en-US" : "en-GB", {
     style: "currency",

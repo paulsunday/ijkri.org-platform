@@ -9,7 +9,8 @@ describe("displayMoney", () => {
     expect(displayMoney(1234.5, "usd")).toBe("$1,234.50");
   });
 
-  it("shows Naira with the ₦ sign", () => {
-    expect(displayMoney(155200, "NGN")).toBe("₦155,200");
+  it("shows legacy Naira records as their dollar value", () => {
+    expect(displayMoney(155200, "NGN")).toBe("$97.00");
+    expect(displayMoney(3350.26, "NGN")).toBe("$2.09");
   });
 });

@@ -50,8 +50,8 @@ export default async function AdminWithdrawalsPage() {
       <h1 className="mt-4 text-3xl font-bold">Withdrawal Requests</h1>
 
       <p className="mt-2 max-w-2xl text-sm text-slate-600">
-        Note: reviewer wallets are denominated in {withdrawals[0]?.currency ?? "USD"},
-        but payouts settle in Nigerian Naira via Paystack. Confirm the correct
+        Note: reviewer wallets are denominated in US dollars. Payouts are sent
+        to the reviewer&apos;s bank account via Paystack. Confirm the correct
         payout amount before approving.
       </p>
 

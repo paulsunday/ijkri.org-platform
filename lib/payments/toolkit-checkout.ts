@@ -282,7 +282,7 @@ export async function startToolkitCheckout(
 
         return paymentErrorUrl(
             /currency/i.test(failureReason)
-                ? "That currency isn't available for payment yet. Please pay in Naira."
+                ? "Payment in US dollars couldn't be started. Please try again or contact the journal."
                 : "We couldn't start the payment. Please try again in a moment.",
         );
     }
