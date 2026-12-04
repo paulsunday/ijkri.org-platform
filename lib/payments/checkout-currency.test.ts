@@ -30,14 +30,9 @@ describe("parseCheckoutCurrency", () => {
 });
 
 describe("getSupportedCheckoutCurrencies", () => {
-    it("defaults to US Dollars and Naira", () => {
-        vi.stubEnv("PAYSTACK_SUPPORTED_CURRENCIES", "");
-        expect(getSupportedCheckoutCurrencies()).toEqual(["USD", "NGN"]);
-    });
-
-    it("reads the configured list", () => {
-        vi.stubEnv("PAYSTACK_SUPPORTED_CURRENCIES", "NGN, usd");
-        expect(getSupportedCheckoutCurrencies()).toEqual(["NGN", "USD"]);
+    it("charges US Dollars only", () => {
+        vi.stubEnv("PAYSTACK_SUPPORTED_CURRENCIES", "NGN");
+        expect(getSupportedCheckoutCurrencies()).toEqual(["USD"]);
     });
 });
 

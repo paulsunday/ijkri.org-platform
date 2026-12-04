@@ -29,17 +29,11 @@ export const PAYMENTS_UNAVAILABLE_MESSAGE =
     "Online payment isn't available yet. Please try again later or contact the journal.";
 
 /**
- * Currencies the Paystack merchant account can actually accept, from
- * PAYSTACK_SUPPORTED_CURRENCIES (e.g. "USD,NGN"). Defaults to US
- * Dollars and Naira now that Paystack accepts USD on the account.
+ * Currencies payers are charged in. The journal takes payments in US
+ * Dollars only, so Paystack always charges USD (no Naira conversion).
  */
 export function getSupportedCheckoutCurrencies(): CheckoutCurrency[] {
-    const configured = (process.env.PAYSTACK_SUPPORTED_CURRENCIES || "USD,NGN")
-        .split(",")
-        .map((value) => parseCheckoutCurrency(value))
-        .filter((value): value is CheckoutCurrency => value !== null);
-
-    return configured.length > 0 ? configured : ["USD", "NGN"];
+    return ["USD"];
 }
 
 /**
