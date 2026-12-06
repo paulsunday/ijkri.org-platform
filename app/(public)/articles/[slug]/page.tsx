@@ -509,7 +509,7 @@ export default async function PublicArticlePage({
 
     inLanguage: "en",
 
-    image: `${canonicalUrl}/opengraph-image`,
+    image: `${siteUrl}/opengraph-image.png`,
 
     url: canonicalUrl,
 
