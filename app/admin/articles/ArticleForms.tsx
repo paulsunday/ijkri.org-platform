@@ -44,6 +44,8 @@ type ArticleForUpdate = {
   id: string;
   title: string;
   abstract: string;
+  /** Comma-separated keyword names. */
+  keywords: string;
   issueId: string | null;
   publishedAtInput: string;
   doi: string | null;
@@ -134,6 +136,30 @@ export function UpdateArticleForm({
           disabled={fieldsDisabled}
           className="w-full rounded-lg border bg-white p-3 disabled:opacity-50"
         />
+      </div>
+
+      <div>
+        <label
+          htmlFor={`keywords-${article.id}`}
+          className="mb-2 block font-semibold"
+        >
+          Keywords
+        </label>
+
+        <input
+          id={`keywords-${article.id}`}
+          name="keywords"
+          type="text"
+          maxLength={600}
+          defaultValue={article.keywords}
+          disabled={fieldsDisabled}
+          placeholder="e.g. digital transformation, SMEs, Nigeria"
+          className="w-full rounded-lg border bg-white p-3 disabled:opacity-50"
+        />
+
+        <p className="mt-1 text-sm text-gray-500">
+          Separate with commas. Used by Google and Google Scholar.
+        </p>
       </div>
 
       <div className="grid gap-5 md:grid-cols-2">

@@ -28,6 +28,11 @@ import { recordReferralEvent } from "@/lib/ambassador/referral-events";
 import { creditWallet } from "@/lib/ambassador/wallet";
 import { getRewardSettings } from "@/lib/ambassador/reward-settings";
 import { sendEmail } from "@/lib/email/send-email";
+import { upsertKeywordIds } from "@/lib/keywords/upsert-keywords";
+import {
+  extractAbstractKeywords,
+  parseKeywordInput,
+} from "@/lib/seo/article-seo";
 import {
   manuscriptReceivedEmail,
   referralSubmittedEmail,
@@ -516,6 +521,15 @@ async function createSubmission(
     formData.get("manuscriptType") || "",
   ).trim();
 
+  // Typed keywords, or the abstract's own "Keywords:" line.
+  const typedKeywords = parseKeywordInput(
+    String(formData.get("keywords") || "").slice(0, 600),
+  );
+  const keywordNames =
+    typedKeywords.length > 0
+      ? typedKeywords
+      : extractAbstractKeywords(abstract);
+
   const coverLetter = String(
     formData.get("coverLetter") || "",
   ).trim();
@@ -763,6 +777,18 @@ async function createSubmission(
           message: `${manuscriptDisplayId}: "${title}" was submitted and needs screening.`,
           link: `/admin/submissions/${submissionId}`,
         });
+
+        if (keywordNames.length > 0) {
+          const keywordIds = await upsertKeywordIds(tx, keywordNames);
+
+          await tx.submissionKeyword.createMany({
+            data: keywordIds.map((keywordId) => ({
+              submissionId,
+              keywordId,
+            })),
+            skipDuplicates: true,
+          });
+        }
 
         await tx.submissionAuthor.createMany({
           data: manuscriptAuthors.map(

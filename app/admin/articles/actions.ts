@@ -15,6 +15,8 @@ import { processAmbassadorPublicationEvent } from "@/lib/ambassador/process-publ
 import { notifyArticlePublished } from "@/lib/notifications/notify-article-published";
 import { uploadJournalFile } from "@/lib/storage/blob";
 import { normalizeDoi } from "@/lib/doi";
+import { upsertKeywordIds } from "@/lib/keywords/upsert-keywords";
+import { parseKeywordInput } from "@/lib/seo/article-seo";
 import {
     runFormAction,
     type FormActionState,
@@ -388,6 +390,26 @@ export async function updateArticle(
                     slug: true,
                 },
             });
+
+            // Keywords (used for Google / Google Scholar indexing).
+            if (formData.has("keywords")) {
+                const keywordIds = await upsertKeywordIds(
+                    tx,
+                    parseKeywordInput(String(formData.get("keywords") || "")),
+                );
+
+                await tx.articleKeyword.deleteMany({ where: { articleId } });
+
+                if (keywordIds.length > 0) {
+                    await tx.articleKeyword.createMany({
+                        data: keywordIds.map((keywordId) => ({
+                            articleId,
+                            keywordId,
+                        })),
+                        skipDuplicates: true,
+                    });
+                }
+            }
 
             if (doi) {
                 await tx.doiRecord.upsert({

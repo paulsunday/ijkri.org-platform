@@ -96,6 +96,12 @@ export default async function AdminArticlesPage() {
           },
         },
 
+        keywords: {
+          include: {
+            keyword: true,
+          },
+        },
+
         doiRecord: true,
 
         submission: {
@@ -384,6 +390,9 @@ export default async function AdminArticlesPage() {
                       id: article.id,
                       title: article.title,
                       abstract: article.abstract,
+                      keywords: article.keywords
+                        .map((item) => item.keyword.name)
+                        .join(", "),
                       issueId: article.issueId,
                       publishedAtInput: formatDate(
                         article.publishedAt,

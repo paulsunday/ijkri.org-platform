@@ -12,6 +12,8 @@ import {
 import { EDITORIAL_ROLES } from "@/lib/auth/role-groups";
 import { prisma } from "@/lib/prisma";
 import { normalizeDoi } from "@/lib/doi";
+import { upsertKeywordIds } from "@/lib/keywords/upsert-keywords";
+import { extractAbstractKeywords } from "@/lib/seo/article-seo";
 
 function slugify(value: string) {
     return value
@@ -413,21 +415,34 @@ export async function publishSubmission(
                 },
             });
 
-            if (
-                submission.keywords.length >
-                0
-            ) {
+            /*
+             * Keywords drive Google / Google Scholar indexing. Use the
+             * submission's keywords, or the abstract's "Keywords:" line
+             * when the author didn't enter any.
+             */
+            const keywordIds =
+                submission.keywords.length > 0
+                    ? submission.keywords.map(
+                        (submissionKeyword) =>
+                            submissionKeyword.keywordId,
+                    )
+                    : await upsertKeywordIds(
+                        tx,
+                        extractAbstractKeywords(
+                            submission.abstract,
+                        ),
+                    );
+
+            if (keywordIds.length > 0) {
                 await tx.articleKeyword.createMany({
-                    data: submission.keywords.map(
-                        (
-                            submissionKeyword,
-                        ) => ({
+                    data: keywordIds.map(
+                        (keywordId) => ({
                             articleId:
                                 article.id,
-                            keywordId:
-                                submissionKeyword.keywordId,
+                            keywordId,
                         }),
                     ),
+                    skipDuplicates: true,
                 });
             }
 

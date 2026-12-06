@@ -16,9 +16,17 @@ import ArticleActions from "@/components/articles/article-actions";
 import ShareArticle from "@/components/articles/share-article";
 import CiteArticle from "@/components/articles/cite-article";
 import type { ArticleCitationData } from "@/lib/citations";
+import { breadcrumbJsonLd } from "@/components/seo/JsonLd";
+import {
+  articleKeywords,
+  articleMetaDescription,
+  cleanAbstractText,
+} from "@/lib/seo/article-seo";
+import { SITE_URL } from "@/lib/seo/page-metadata";
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://ijkri.org";
+const siteUrl = SITE_URL.replace(/\/$/, "");
+
+const DEFAULT_PUBLISHER = "Innovare Academic Publishing";
 
 type PageProps = {
   params: Promise<{
@@ -58,16 +66,68 @@ function formatDoiStatus(status: string | undefined) {
   }
 }
 
-function createDescription(abstract: string) {
-  const cleaned = stripHtmlTags(abstract)
-    .replace(/\s+/g, " ")
-    .trim();
+type PublishedArticle = NonNullable<
+  Awaited<ReturnType<typeof getPublishedArticle>>
+>;
 
-  if (cleaned.length <= 160) {
-    return cleaned;
+/** Absolute URL of the article's full-text PDF, if one exists. */
+function getArticlePdfUrl(article: PublishedArticle): string | null {
+  const productionFile = article.submission?.productionFiles.find(
+    (file) =>
+      file.fileType === "FINAL_PUBLICATION_FILE" ||
+      file.fileType === "PDF_GALLEY" ||
+      file.fileType === "PROOF_FILE",
+  );
+
+  const pdf =
+    article.pdfUrl ||
+    (productionFile
+      ? `/api/production-files/${productionFile.id}/download`
+      : null);
+
+  if (!pdf) return null;
+
+  return pdf.startsWith("http") ? pdf : `${siteUrl}${pdf}`;
+}
+
+function getKeywordNames(article: PublishedArticle): string[] {
+  return articleKeywords(
+    article.keywords.map((item) => item.keyword.name),
+    article.abstract,
+  );
+}
+
+function getPublisherName(article: PublishedArticle): string {
+  return article.journal.publisher?.name || DEFAULT_PUBLISHER;
+}
+
+function getIssns(article: PublishedArticle): string[] {
+  return [article.journal.issnOnline, article.journal.issnPrint].filter(
+    (value): value is string => Boolean(value?.trim()),
+  );
+}
+
+/** "YYYY/MM/DD", the date format Google Scholar asks for. */
+function scholarDate(value: Date | null | undefined): string | undefined {
+  return value ? value.toISOString().slice(0, 10).replaceAll("-", "/") : undefined;
+}
+
+/** Drops empty values so no blank <meta> tags are rendered. */
+function compactMeta(
+  values: Record<string, string | string[] | number | null | undefined>,
+): Record<string, string | string[]> {
+  const out: Record<string, string | string[]> = {};
+
+  for (const [key, value] of Object.entries(values)) {
+    if (Array.isArray(value)) {
+      const items = value.filter(Boolean);
+      if (items.length > 0) out[key] = items;
+    } else if (value !== null && value !== undefined && String(value).trim()) {
+      out[key] = String(value);
+    }
   }
 
-  return `${cleaned.slice(0, 157).trim()}...`;
+  return out;
 }
 
 /**
@@ -82,10 +142,6 @@ function createDescription(abstract: string) {
  */
 function isHtmlContent(value: string): boolean {
   return /^\s*</.test(value);
-}
-
-function stripHtmlTags(value: string): string {
-  return value.replace(/<[^>]*>/g, " ");
 }
 
 async function getPublishedArticle(slug: string) {
@@ -219,10 +275,13 @@ export async function generateMetadata({
 
   const canonicalUrl = `${siteUrl}/articles/${article.slug}`;
 
-  const description = createDescription(article.abstract);
+  const description = articleMetaDescription(article.abstract);
   const authorNames = article.authors.map((author) => author.fullName);
-
-  const keywordNames = article.keywords.map((item) => item.keyword.name);
+  const keywordNames = getKeywordNames(article);
+  const publisherName = getPublisherName(article);
+  const pdfUrl = getArticlePdfUrl(article);
+  const issns = getIssns(article);
+  const publishedDate = scholarDate(article.publishedAt);
 
   return {
     title: article.title,
@@ -234,38 +293,31 @@ export async function generateMetadata({
       name,
     })),
 
+    publisher: publisherName,
+
     alternates: {
       canonical: canonicalUrl,
     },
 
+    // The share image comes from ./opengraph-image.tsx (one per article).
     openGraph: {
       type: "article",
       url: canonicalUrl,
       title: article.title,
       description,
-
-      siteName: "International Journal of Knowledge, Research and Innovation",
-
+      siteName: article.journal.name,
+      locale: "en_GB",
       publishedTime: article.publishedAt?.toISOString(),
-
       modifiedTime: article.updatedAt.toISOString(),
       authors: authorNames,
-
-      images: [
-        {
-          url: "/opengraph-image.png",
-          width: 1200,
-          height: 630,
-          alt: article.title,
-        },
-      ],
+      section: article.category?.name || undefined,
+      tags: keywordNames,
     },
 
     twitter: {
       card: "summary_large_image",
       title: article.title,
       description,
-      images: ["/opengraph-image.png"],
     },
 
     robots: {
@@ -282,48 +334,41 @@ export async function generateMetadata({
     },
 
     /*
-     * Academic metadata used by Google Scholar
-     * and related scholarly discovery services.
+     * Highwire Press tags (Google Scholar's preferred format) plus
+     * Dublin Core for other scholarly indexers. Empty values are left
+     * out so no blank tags are rendered.
      */
-    other: {
+    other: compactMeta({
       citation_title: article.title,
-
-      citation_journal_title: article.journal.name,
-
-      citation_issn:
-        article.journal.issnOnline || article.journal.issnPrint || "",
-
-      citation_publisher:
-        article.journal.publisher?.name || article.journal.name,
-
-      citation_publication_date:
-        article.publishedAt?.toISOString().split("T")[0] || "",
-
-      citation_volume: article.issue?.volume.number.toString() || "",
-
-      citation_issue: article.issue?.number.toString() || "",
-
-      citation_doi: article.doi || "",
-
-      citation_pdf_url: article.pdfUrl
-        ? article.pdfUrl.startsWith("http")
-          ? article.pdfUrl
-          : `${siteUrl}${article.pdfUrl}`
-        : "",
-
-      citation_abstract_html_url: canonicalUrl,
-
-      citation_language: "en",
-
-      citation_keywords: keywordNames.join("; "),
       citation_author: authorNames,
+      citation_publication_date: publishedDate,
+      citation_online_date: publishedDate,
+      citation_journal_title: article.journal.name,
+      citation_journal_abbrev: article.journal.shortName,
+      citation_issn: issns,
+      citation_publisher: publisherName,
+      citation_volume: article.issue?.volume.number,
+      citation_issue: article.issue?.number,
+      citation_firstpage: article.startPage,
+      citation_lastpage: article.endPage,
+      citation_doi: article.doi,
+      citation_pdf_url: pdfUrl,
+      citation_abstract_html_url: canonicalUrl,
+      citation_fulltext_html_url: canonicalUrl,
+      citation_language: "en",
+      citation_keywords: keywordNames.length > 0 ? keywordNames.join("; ") : null,
 
-      /*
-       * Next.js metadata objects cannot contain
-       * repeated object keys, so each author gets
-       * a numbered metadata key.
-       */
-    },
+      "DC.title": article.title,
+      "DC.creator": authorNames,
+      "DC.date": article.publishedAt?.toISOString().slice(0, 10),
+      "DC.publisher": publisherName,
+      "DC.identifier": article.doi ? `doi:${article.doi}` : canonicalUrl,
+      "DC.source": article.journal.name,
+      "DC.language": "en",
+      "DC.type": "Text.Serial.Journal",
+      "DC.subject": keywordNames,
+      "DC.description": description,
+    }),
   };
 }
 
@@ -419,11 +464,22 @@ export default async function PublicArticlePage({
     publisher: article.journal.publisher?.name || article.journal.name,
   };
 
-  const publicPdfUrl = finalPdf
-    ? finalPdf.startsWith("http")
-      ? finalPdf
-      : `${siteUrl}${finalPdf}`
-    : null;
+  const publicPdfUrl = getArticlePdfUrl(article);
+
+  const keywordNames = getKeywordNames(article);
+
+  const breadcrumbs = breadcrumbJsonLd(siteUrl, [
+    { name: "Home", path: "/" },
+    ...(article.issue?.slug
+      ? [
+          {
+            name: `Volume ${article.issue.volume.number}, Issue ${article.issue.number}`,
+            path: `/issues/${article.issue.slug}`,
+          },
+        ]
+      : [{ name: "Archives", path: "/archives" }]),
+    { name: article.title, path: `/articles/${article.slug}` },
+  ]);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -445,7 +501,15 @@ export default async function PublicArticlePage({
         }
       : {}),
 
-    description: stripHtmlTags(article.abstract),
+    name: article.title,
+
+    abstract: cleanAbstractText(article.abstract),
+
+    description: articleMetaDescription(article.abstract, 300),
+
+    inLanguage: "en",
+
+    image: `${canonicalUrl}/opengraph-image`,
 
     url: canonicalUrl,
 
@@ -476,7 +540,7 @@ export default async function PublicArticlePage({
     publisher: {
       "@type": "Organization",
 
-      name: "Innovare Academic Publishing",
+      name: getPublisherName(article),
 
       logo: {
         "@type": "ImageObject",
@@ -485,22 +549,42 @@ export default async function PublicArticlePage({
       },
     },
 
-    isPartOf: {
-      "@type": "Periodical",
+    // Article -> issue -> volume -> journal, as Google Scholar expects.
+    isPartOf: (() => {
+      const periodical = {
+        "@type": "Periodical",
+        name: article.journal.name,
+        issn: getIssns(article),
+        publisher: { "@type": "Organization", name: getPublisherName(article) },
+        url: siteUrl,
+      };
 
-      name: article.journal.name,
+      if (!article.issue) return periodical;
 
-      issn:
-        article.journal.issnOnline || article.journal.issnPrint || undefined,
-    },
+      return {
+        "@type": "PublicationIssue",
+        issueNumber: article.issue.number.toString(),
+        datePublished: article.issue.publishedAt?.toISOString(),
+        url: article.issue.slug
+          ? `${siteUrl}/issues/${article.issue.slug}`
+          : undefined,
+        isPartOf: {
+          "@type": "PublicationVolume",
+          volumeNumber: article.issue.volume.number.toString(),
+          isPartOf: periodical,
+        },
+      };
+    })(),
 
-    volumeNumber: article.issue?.volume.number.toString(),
+    pageStart: article.startPage || undefined,
 
-    issueNumber: article.issue?.number.toString(),
+    pageEnd: article.endPage || undefined,
+
+    sameAs: article.doi ? `https://doi.org/${article.doi}` : undefined,
 
     identifier: article.doi ? `https://doi.org/${article.doi}` : canonicalUrl,
 
-    keywords: article.keywords.map((item) => item.keyword.name).join(", "),
+    keywords: getKeywordNames(article).join(", "),
 
     associatedMedia: publicPdfUrl
       ? {
@@ -519,6 +603,13 @@ export default async function PublicArticlePage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(jsonLd),
+        }}
+      />
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbs),
         }}
       />
 
@@ -849,17 +940,17 @@ export default async function PublicArticlePage({
               </section>
             )}
 
-            {article.keywords.length > 0 && (
+            {keywordNames.length > 0 && (
               <section className="rounded-xl border bg-white p-6 shadow-sm">
                 <h2 className="text-2xl font-semibold">Keywords</h2>
 
                 <div className="mt-4 flex flex-wrap gap-3">
-                  {article.keywords.map((articleKeyword) => (
+                  {keywordNames.map((keyword) => (
                     <span
-                      key={articleKeyword.keywordId}
+                      key={keyword}
                       className="rounded-full bg-blue-50 px-4 py-2 text-sm font-medium text-blue-800"
                     >
-                      {articleKeyword.keyword.name}
+                      {keyword}
                     </span>
                   ))}
                 </div>

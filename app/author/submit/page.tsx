@@ -80,6 +80,29 @@ export default async function SubmitManuscriptPage({
 
         <div>
           <label
+            htmlFor="keywords"
+            className="mb-2 block font-medium"
+          >
+            Keywords
+          </label>
+
+          <input
+            id="keywords"
+            type="text"
+            name="keywords"
+            maxLength={600}
+            className="w-full rounded-lg border p-3"
+            placeholder="e.g. digital transformation, SMEs, Nigeria"
+          />
+
+          <p className="mt-1 text-sm text-gray-500">
+            4–8 keywords separated by commas. They help readers find your
+            article on Google and Google Scholar.
+          </p>
+        </div>
+
+        <div>
+          <label
             htmlFor="manuscriptType"
             className="mb-2 block font-medium"
           >
