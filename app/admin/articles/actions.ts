@@ -16,7 +16,13 @@ import { notifyArticlePublished } from "@/lib/notifications/notify-article-publi
 import { uploadJournalFile } from "@/lib/storage/blob";
 import { normalizeDoi } from "@/lib/doi";
 import { upsertKeywordIds } from "@/lib/keywords/upsert-keywords";
-import { parseKeywordInput } from "@/lib/seo/article-seo";
+import {
+    extractAbstractKeywords,
+    parseKeywordInput,
+} from "@/lib/seo/article-seo";
+import { parseAuthorLines } from "@/lib/articles/parse-author-lines";
+import { isDirectArticlePdfUrl } from "@/lib/storage/direct-article-upload";
+import { generateUniqueSlug } from "@/lib/slug";
 import {
     runFormAction,
     type FormActionState,
@@ -1241,4 +1247,183 @@ export async function deleteArticle(
 
     return "Article deleted.";
     }, { action: "deleteArticle" });
+}
+function optionalPage(value: FormDataEntryValue | null) {
+    const page = Number.parseInt(String(value ?? "").trim(), 10);
+
+    return Number.isInteger(page) && page > 0 ? page : null;
+}
+
+/**
+ * Admin → Articles → Upload & publish: one submit creates the article
+ * from an already uploaded PDF, saves its authors and keywords, puts it
+ * in the chosen issue and publishes it (opening the issue and volume on
+ * the public site if they were still hidden).
+ */
+export async function quickPublishArticle(
+    _previousState: FormActionState,
+    formData: FormData,
+): Promise<FormActionState> {
+    return runFormAction(async () => {
+    const administrator =
+        await requireAnyActionRole(ADMIN_ROLES);
+
+    const issueId = String(formData.get("issueId") || "").trim();
+    const title = String(formData.get("title") || "")
+        .replace(/\s+/g, " ")
+        .trim();
+    const abstract = String(formData.get("abstract") || "").trim();
+    const pdfUrl = String(formData.get("pdfUrl") || "").trim();
+    const authors = parseAuthorLines(String(formData.get("authors") || ""));
+    const doi = normalizeDoi(String(formData.get("doi") || "")) || null;
+    const startPage = optionalPage(formData.get("startPage"));
+    const endPage = optionalPage(formData.get("endPage"));
+    const publishedAtInput = String(formData.get("publishedAt") || "").trim();
+
+    if (!issueId) throw new Error("Choose the issue for this article.");
+    if (title.length < 5) throw new Error("Enter the article title.");
+    if (abstract.length < 20) throw new Error("Paste the article abstract.");
+    if (authors.length === 0) {
+        throw new Error("Add at least one author (one per line).");
+    }
+    if (!isDirectArticlePdfUrl(pdfUrl)) {
+        throw new Error("Upload the article PDF before publishing.");
+    }
+    if (startPage && endPage && endPage < startPage) {
+        throw new Error("The last page cannot be before the first page.");
+    }
+
+    let publishedAt = new Date();
+
+    if (publishedAtInput) {
+        const parsed = new Date(`${publishedAtInput}T12:00:00Z`);
+
+        if (Number.isNaN(parsed.getTime())) {
+            throw new Error("Enter a valid publication date.");
+        }
+
+        publishedAt = parsed;
+    }
+
+    const issue = await prisma.issue.findUnique({
+        where: { id: issueId },
+        select: {
+            id: true,
+            journalId: true,
+            isPublished: true,
+            slug: true,
+            volumeId: true,
+            journal: { select: { issnOnline: true } },
+        },
+    });
+
+    if (!issue) throw new Error("Issue not found.");
+
+    await verifyArticleAdminPermission(administrator.id, issue.journalId);
+
+    if (doi) {
+        const doiTaken = await prisma.article.findFirst({
+            where: { doi },
+            select: { id: true },
+        });
+
+        if (doiTaken) {
+            throw new Error("Another article already uses this DOI.");
+        }
+    }
+
+    const slug = await generateUniqueSlug(
+        title.slice(0, 120),
+        async (candidate) =>
+            Boolean(
+                await prisma.article.findFirst({
+                    where: { journalId: issue.journalId, slug: candidate },
+                    select: { id: true },
+                }),
+            ),
+        "article",
+    );
+
+    const typedKeywords = parseKeywordInput(String(formData.get("keywords") || ""));
+    const keywordNames =
+        typedKeywords.length > 0 ? typedKeywords : extractAbstractKeywords(abstract);
+    const keywordIds = await upsertKeywordIds(prisma, keywordNames);
+
+    const article = await prisma.$transaction(async (tx) => {
+        const created = await tx.article.create({
+            data: {
+                journalId: issue.journalId,
+                issueId: issue.id,
+                title,
+                slug,
+                abstract,
+                pdfUrl,
+                doi,
+                issn: issue.journal.issnOnline,
+                startPage,
+                endPage,
+                status: "PUBLISHED",
+                publishedAt,
+                authors: {
+                    create: authors,
+                },
+            },
+            select: { id: true, slug: true },
+        });
+
+        if (keywordIds.length > 0) {
+            await tx.articleKeyword.createMany({
+                data: keywordIds.map((keywordId) => ({
+                    articleId: created.id,
+                    keywordId,
+                })),
+                skipDuplicates: true,
+            });
+        }
+
+        if (!issue.isPublished) {
+            await tx.issue.update({
+                where: { id: issue.id },
+                data: { isPublished: true },
+            });
+
+            await tx.volume.update({
+                where: { id: issue.volumeId },
+                data: { isPublished: true },
+            });
+        }
+
+        await tx.activityLog.create({
+            data: {
+                userId: administrator.id,
+                action: "CREATE",
+                entity: "Article",
+                entityId: created.id,
+                metadata: {
+                    event: "ARTICLE_QUICK_PUBLISHED",
+                    issueId: issue.id,
+                    title,
+                    authorCount: authors.length,
+                    openedIssue: !issue.isPublished,
+                },
+            },
+        });
+
+        return created;
+    });
+
+    refreshArticlePages(article.slug);
+    revalidatePath("/admin/issues");
+
+    if (issue.slug) {
+        revalidatePath(`/issues/${issue.slug}`);
+    }
+
+    after(() => embedPublishedArticlePdfMetadata(article.id));
+    after(() => notifyArticlePublished({ articleId: article.id }));
+
+    return issue.isPublished
+        ? "Article published."
+        : "Article published. Its issue and volume are now visible in Archives.";
+    }, { action: "quickPublishArticle" });
 }

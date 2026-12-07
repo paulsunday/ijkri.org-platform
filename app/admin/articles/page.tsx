@@ -14,6 +14,7 @@ import {
   UpdateArticleAuthorsForm,
   UpdateCorrespondingAuthorForm,
 } from "./ArticleForms";
+import { QuickPublishForm } from "./QuickPublishForm";
 import { displayMoney } from "@/lib/money";
 
 function formatDate(
@@ -176,6 +177,15 @@ export default async function AdminArticlesPage() {
           issue assignment, DOI and PDF files.
         </p>
       </header>
+
+      <QuickPublishForm
+        issues={issues.map((issue) => ({
+          id: issue.id,
+          label: `Vol ${issue.volume.number} (${issue.volume.year}), Issue ${issue.number}${
+            issue.isPublished ? "" : " — hidden until published"
+          }`,
+        }))}
+      />
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <article className="rounded-xl border bg-white p-5 shadow-sm">
