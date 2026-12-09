@@ -8,6 +8,7 @@ type LoginPageProps = {
         registered?: string;
         activationRequired?: string;
         callbackUrl?: string;
+        error?: string;
     }>;
 };
 
@@ -53,6 +54,14 @@ export default async function LoginPage({
                 }
                 activationRequired={
                     params.activationRequired === "true"
+                }
+                linkError={
+                    params.error === "activationExpired" ||
+                    params.error === "invalidActivation"
+                        ? "expired"
+                        : params.error === "tooManyActivationAttempts"
+                          ? "tooMany"
+                          : undefined
                 }
                 callbackUrl={safeCallbackUrl(
                     params.callbackUrl,

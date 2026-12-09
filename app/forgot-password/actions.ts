@@ -1,4 +1,4 @@
-﻿"use server";
+"use server";
 
 import { createHash, randomBytes } from "node:crypto";
 import { redirect } from "next/navigation";
@@ -8,6 +8,7 @@ import { passwordResetEmail } from "@/lib/email/templates";
 import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { enforceRateLimit } from "@/lib/rate-limit";
+import { needsActivation, sendActivationEmail } from "@/lib/auth/send-activation-email";
 
 const RESET_TOKEN_LIFETIME_MINUTES = 30;
 
@@ -56,8 +57,18 @@ export async function requestPasswordReset(formData: FormData) {
             name: true,
             email: true,
             isActive: true,
+            emailVerified: true,
         },
     });
+
+    /*
+     * Someone who registered but never activated cannot reset a
+     * password yet; send a fresh activation link so they are not stuck.
+     */
+    if (user && needsActivation(user)) {
+        await sendActivationEmail(user);
+        redirect("/forgot-password?submitted=true");
+    }
 
     /*
      * Return the same response whether or not the account

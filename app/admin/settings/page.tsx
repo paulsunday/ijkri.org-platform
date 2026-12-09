@@ -2,6 +2,12 @@ import { requireAnyRole } from "@/lib/auth/permissions";
 import { ADMIN_ROLES } from "@/lib/auth/role-groups";
 import { prisma } from "@/lib/prisma";
 
+import {
+  countCallForPapersRecipients,
+  lastCallForPapersEmail,
+} from "@/lib/notifications/send-call-for-papers";
+
+import { EmailCallForPapersForm } from "./EmailCallForPapersForm";
 import { SettingsForm } from "./SettingsForm";
 
 type SettingsPageProps = {
@@ -93,6 +99,19 @@ export default async function AdminSettingsPage({
   });
 
   const settings = journal.settings;
+
+  const [cfpRecipientCount, cfpLastEmail] = await Promise.all([
+    countCallForPapersRecipients(journal.id),
+    lastCallForPapersEmail(journal.id),
+  ]);
+
+  const formatDay = (value: Date) =>
+    new Intl.DateTimeFormat("en-GB", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(value);
 
   return (
     <main className="mx-auto max-w-4xl space-y-8 px-6 py-12">
@@ -196,6 +215,18 @@ export default async function AdminSettingsPage({
                       .slice(0, 10)
                   : "",
               }
+            : null
+        }
+      />
+
+      <EmailCallForPapersForm
+        journalId={journal.id}
+        recipientCount={cfpRecipientCount}
+        cfpTitle={settings?.cfpTitle ?? null}
+        deadline={settings?.cfpDeadline ? formatDay(settings.cfpDeadline) : null}
+        lastSent={
+          cfpLastEmail
+            ? `${formatDay(cfpLastEmail.sentAt)} to ${cfpLastEmail.sent} author(s)`
             : null
         }
       />

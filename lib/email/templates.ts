@@ -2405,3 +2405,73 @@ export function adminActivityAlertEmail({
     }),
   };
 }
+
+export function callForPapersEmail({
+  name,
+  title,
+  message,
+  deadline,
+  submitUrl,
+  buttonText,
+  detailsUrl,
+}: {
+  name: string;
+  title: string;
+  message: string;
+  /** Already formatted, e.g. "31 December 2026"; null hides the line. */
+  deadline: string | null;
+  submitUrl: string;
+  buttonText: string;
+  detailsUrl: string;
+}) {
+  const paragraphs = message
+    .split(/\n{2,}/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+
+  return {
+    subject: `${journalShortName}: ${title}`,
+
+    text: [
+      `Dear ${name},`,
+      "",
+      ...paragraphs.flatMap((paragraph) => [paragraph, ""]),
+      deadline ? `Submission deadline: ${deadline}` : "",
+      `Submit your manuscript: ${submitUrl}`,
+      `Full call for papers: ${detailsUrl}`,
+      "",
+      `You are receiving this because you have an author account with the ${journalName}.`,
+    ]
+      .filter((line, index, lines) => line !== "" || lines[index - 1] !== "")
+      .join("\n"),
+
+    html: emailLayout({
+      heading: title,
+      content: `
+        <p>Dear ${escapeHtml(name)},</p>
+
+        ${paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("")}
+
+        ${deadline
+          ? informationBox({
+            title: "Submission deadline",
+            content: escapeHtml(deadline),
+          })
+          : ""
+        }
+
+        ${emailButton({ url: submitUrl, label: buttonText })}
+
+        <p>
+          Read the full call for papers, scope and author guidelines at
+          <a href="${escapeHtml(detailsUrl)}">${escapeHtml(detailsUrl)}</a>.
+        </p>
+
+        <p style="font-size:12px;color:#64748b;">
+          You are receiving this because you have an author account with the
+          ${escapeHtml(journalName)}.
+        </p>
+      `,
+    }),
+  };
+}

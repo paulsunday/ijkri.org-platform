@@ -1,9 +1,13 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useActionState, useState } from "react";
+
+import { IDLE_FORM_ACTION_STATE } from "@/lib/forms/run-form-action";
+
+import { resendActivationEmail } from "./actions";
 
 type LoginFormProps = {
     passwordReset?: boolean;
@@ -11,6 +15,8 @@ type LoginFormProps = {
     registered?: boolean;
     activationRequired?: boolean;
     callbackUrl?: string;
+    /** Problem with an activation link the user just opened. */
+    linkError?: "expired" | "tooMany";
 };
 
 function EyeIcon() {
@@ -57,6 +63,7 @@ export default function LoginForm({
     registered = false,
     activationRequired = false,
     callbackUrl = "/post-login",
+    linkError,
 }: LoginFormProps) {
     const router = useRouter();
 
@@ -66,6 +73,13 @@ export default function LoginForm({
         useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+    const [showResend, setShowResend] = useState(
+        Boolean(linkError) || (registered && activationRequired),
+    );
+    const [resendState, resendAction, resending] = useActionState(
+        resendActivationEmail,
+        IDLE_FORM_ACTION_STATE,
+    );
 
     async function handleSubmit(
         event: React.FormEvent<HTMLFormElement>,
@@ -85,8 +99,9 @@ export default function LoginForm({
 
             if (!result || result.error) {
                 setError(
-                    "The email or password is incorrect, or the account is unavailable.",
+                    "The email or password is incorrect, or the account has not been activated yet.",
                 );
+                setShowResend(true);
                 return;
             }
 
@@ -152,6 +167,22 @@ export default function LoginForm({
                     <div className="mt-6 rounded-lg border border-green-300 bg-green-50 p-4 text-sm text-green-800">
                         Your account has been created successfully. Sign in
                         to continue.
+                    </div>
+                )}
+
+                {linkError === "expired" && (
+                    <div className="mt-6 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+                        That activation link has expired or was already used.
+                        If your account is not active yet, get a new link
+                        below. Otherwise, just sign in.
+                    </div>
+                )}
+
+                {linkError === "tooMany" && (
+                    <div className="mt-6 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+                        Too many activation attempts. Please wait a few
+                        minutes, then try the link again or request a new one
+                        below.
                     </div>
                 )}
 
@@ -272,14 +303,64 @@ export default function LoginForm({
                     </button>
                 </form>
 
+                <div className="mt-6 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm">
+                    {showResend ? (
+                        <form action={resendAction} className="space-y-3">
+                            <p className="font-semibold text-slate-900">
+                                Didn&apos;t get the activation email?
+                            </p>
+                            <p className="text-slate-600">
+                                Enter your email and we&apos;ll send a new
+                                activation link.
+                            </p>
+                            <div className="flex flex-col gap-2 sm:flex-row">
+                                <input
+                                    name="email"
+                                    type="email"
+                                    required
+                                    autoComplete="email"
+                                    defaultValue={email}
+                                    aria-label="Email address for the activation link"
+                                    placeholder="name@example.com"
+                                    className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+                                />
+                                <button
+                                    type="submit"
+                                    disabled={resending}
+                                    className="rounded-lg bg-amber-500 px-4 py-2 font-bold text-slate-950 hover:bg-amber-400 disabled:opacity-60"
+                                >
+                                    {resending ? "Sending…" : "Resend link"}
+                                </button>
+                            </div>
+                            {resendState.message && (
+                                <p
+                                    role={resendState.success ? "status" : "alert"}
+                                    className={resendState.success ? "text-green-800" : "text-red-700"}
+                                >
+                                    {resendState.message}
+                                </p>
+                            )}
+                        </form>
+                    ) : (
+                        <button
+                            type="button"
+                            onClick={() => setShowResend(true)}
+                            className="font-semibold text-amber-700 hover:underline"
+                        >
+                            Didn&apos;t get your activation email?
+                        </button>
+                    )}
+                </div>
+
                 <div className="mt-7 border-t border-slate-200 pt-6 text-center text-sm text-slate-600">
-                    Do not have an account?{" "}
+                    New to IJKRI?{" "}
                     <Link
                         href="/register"
                         className="font-bold text-amber-700 hover:underline"
                     >
-                        Register
-                    </Link>
+                        Create a free account
+                    </Link>{" "}
+                    — it takes under a minute.
                 </div>
             </div>
         </section>

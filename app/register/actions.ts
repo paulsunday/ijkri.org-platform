@@ -1,4 +1,4 @@
-﻿"use server";
+"use server";
 
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
@@ -9,6 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { createAccountActivationLink } from "@/lib/auth/account-activation";
 import { accountActivationEmail, referralRegisteredEmail } from "@/lib/email/templates";
 import { createHash } from "node:crypto";
+import { needsActivation, sendActivationEmail } from "@/lib/auth/send-activation-email";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { resolveReferralCode } from "@/lib/ambassador/resolve-referral";
 import { recordReferralEvent } from "@/lib/ambassador/referral-events";
@@ -38,7 +39,23 @@ function validatePassword(value: string) {
   );
 }
 
-export async function registerUser(formData: FormData) {
+export type RegisterState = {
+  error: string;
+  /** Typed values, sent back so the form keeps them after an error. */
+  values: Record<string, string>;
+};
+
+const KEPT_FIELDS = ["name", "email", "affiliation", "country", "phone", "orcid"];
+
+export async function registerUser(
+  _previousState: RegisterState,
+  formData: FormData,
+): Promise<RegisterState> {
+  const values = Object.fromEntries(
+    KEPT_FIELDS.map((field) => [field, String(formData.get(field) || "")]),
+  );
+  const fail = (error: string): RegisterState => ({ error, values });
+
   const name = String(formData.get("name") || "").trim();
 
   const email = normalizeEmail(String(formData.get("email") || ""));
@@ -58,11 +75,11 @@ export async function registerUser(formData: FormData) {
   const acceptedTerms = String(formData.get("acceptedTerms") || "") === "true";
 
   if (!name) {
-    redirect("/register?error=Full+name+is+required.");
+    return fail("Full name is required.");
   }
 
   if (!email || !validateEmail(email)) {
-    redirect("/register?error=Enter+a+valid+email+address.");
+    return fail("Enter a valid email address.");
   }
 
   const registrationIdentifier = createRegistrationIdentifier(email);
@@ -73,25 +90,19 @@ export async function registerUser(formData: FormData) {
       registrationIdentifier,
     );
   } catch {
-    redirect(
-      "/register?error=Too+many+registration+attempts.+Please+try+again+later.",
-    );
+    return fail("Too many registration attempts. Please try again later.");
   }
 
   if (!validatePassword(password)) {
-    redirect(
-      "/register?error=Password+must+contain+at+least+8+characters,+one+uppercase+letter,+one+lowercase+letter+and+one+number.",
-    );
+    return fail("Password must contain at least 8 characters, one uppercase letter, one lowercase letter and one number.");
   }
 
-  if (password !== confirmPassword) {
-    redirect("/register?error=The+passwords+do+not+match.");
+  if (confirmPassword && password !== confirmPassword) {
+    return fail("The passwords do not match.");
   }
 
   if (!acceptedTerms) {
-    redirect(
-      "/register?error=You+must+accept+the+terms+and+publication+policies.",
-    );
+    return fail("You must accept the terms and publication policies.");
   }
 
   const existingUser = await prisma.user.findUnique({
@@ -101,11 +112,23 @@ export async function registerUser(formData: FormData) {
     select: {
       id: true,
       name: true,
+      emailVerified: true,
     },
   });
 
   if (existingUser) {
-    redirect("/register?error=An+account+with+this+email+already+exists.");
+    if (needsActivation(existingUser)) {
+      /*
+       * They registered before but never clicked the activation link:
+       * send a new one instead of blocking them.
+       */
+      await sendActivationEmail({ ...existingUser, email });
+      redirect("/login?registered=true&activationRequired=true");
+    }
+
+    return fail(
+      "An account with this email already exists. Sign in, or use \"Forgot password\" if you can't remember it.",
+    );
   }
 
   const journal = await prisma.journal.findFirst({
@@ -122,9 +145,7 @@ export async function registerUser(formData: FormData) {
   });
 
   if (!journal) {
-    redirect(
-      "/register?error=Registration+is+temporarily+unavailable+because+no+active+journal+was+found.",
-    );
+    return fail("Registration is temporarily unavailable because no active journal was found.");
   }
 
   const passwordHash = await bcrypt.hash(password, 12);

@@ -15,6 +15,7 @@ type RateLimitName =
   | "reviewer-application"
   | "career-application"
   | "account-activation"
+  | "activation-resend"
   | "referral-redeem"
   | "withdrawal-request"
   | "certificate-download"
@@ -72,6 +73,8 @@ const limiters: Record<RateLimitName, Ratelimit | null> = {
   "reset-password": createLimiter(5, "1 h", "reset-password"),
 
   "account-activation": createLimiter(5, "1 h", "account-activation"),
+
+  "activation-resend": createLimiter(3, "1 h", "activation-resend"),
 
   submission: createLimiter(10, "1 h", "submission"),
 

@@ -580,3 +580,40 @@ export async function updateJournalSettings(
     return "Journal settings were saved successfully.";
     });
 }
+
+/**
+ * Emails the saved call for papers to every active author. The form
+ * must carry confirm=yes so a stray click cannot send it.
+ */
+export async function emailCallForPapersToAuthors(
+    _previousState: FormActionState,
+    formData: FormData,
+): Promise<FormActionState> {
+    return runFormAction(async () => {
+        const administrator = await requireAnyActionRole(ADMIN_ROLES);
+        const journalId = String(formData.get("journalId") || "").trim();
+
+        if (!journalId) throw new Error("Journal is missing.");
+
+        if (formData.get("confirm") !== "yes") {
+            throw new Error("Tick the box to confirm you want to email all authors.");
+        }
+
+        await verifyJournalSettingsPermission(administrator.id, journalId);
+
+        const { sendCallForPapersToAuthors } = await import(
+            "@/lib/notifications/send-call-for-papers"
+        );
+
+        const { sent, failed } = await sendCallForPapersToAuthors({
+            journalId,
+            sentById: administrator.id,
+        });
+
+        revalidatePath("/admin/settings");
+
+        return failed > 0
+            ? `Call for papers emailed to ${sent} author(s); ${failed} could not be sent (see logs).`
+            : `Call for papers emailed to ${sent} author(s).`;
+    }, { action: "emailCallForPapersToAuthors" });
+}
