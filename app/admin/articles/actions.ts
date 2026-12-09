@@ -1121,9 +1121,11 @@ export async function changeArticleStatus(
          * failure here should not undo the publication that
          * already committed above, so the helper never throws.
          */
-        after(() =>
-            embedPublishedArticlePdfMetadata(articleId),
-        );
+        // Stamp the PDF first so the authors' email carries the final file.
+        after(async () => {
+            await embedPublishedArticlePdfMetadata(articleId);
+            await notifyArticlePublished({ articleId });
+        });
 
         after(() =>
             processAmbassadorPublicationEvent({
@@ -1132,7 +1134,6 @@ export async function changeArticleStatus(
             }),
         );
 
-        after(() => notifyArticlePublished({ articleId }));
     }
 
     return changeArticleStatusMessage(status);
@@ -1419,8 +1420,10 @@ export async function quickPublishArticle(
         revalidatePath(`/issues/${issue.slug}`);
     }
 
-    after(() => embedPublishedArticlePdfMetadata(article.id));
-    after(() => notifyArticlePublished({ articleId: article.id }));
+    after(async () => {
+        await embedPublishedArticlePdfMetadata(article.id);
+        await notifyArticlePublished({ articleId: article.id });
+    });
 
     return issue.isPublished
         ? "Article published."

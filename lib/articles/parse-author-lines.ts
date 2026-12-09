@@ -1,8 +1,11 @@
+import { normalizeOrcidInput } from "@/lib/orcid/validate";
+
 export type ParsedAuthor = {
   fullName: string;
   affiliation: string | null;
   country: string | null;
   email: string | null;
+  orcid: string | null;
   isCorresponding: boolean;
   sortOrder: number;
 };
@@ -11,8 +14,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * Parses the "Authors" box of Admin → Upload & publish: one author per
- * line, as `Name | Affiliation | Country | email` (only the name is
- * required). A trailing `*` on the name marks the corresponding author;
+ * line, as `Name | Affiliation | Country | email | ORCID` (only the name
+ * is required; an invalid ORCID is dropped). A trailing `*` on the name marks the corresponding author;
  * with none marked, the first author is corresponding.
  */
 export function parseAuthorLines(value: string): ParsedAuthor[] {
@@ -21,7 +24,7 @@ export function parseAuthorLines(value: string): ParsedAuthor[] {
     .map((line) => line.trim())
     .filter(Boolean)
     .map((line, index) => {
-      const [rawName = "", affiliation = "", country = "", email = ""] = line
+      const [rawName = "", affiliation = "", country = "", email = "", orcid = ""] = line
         .split("|")
         .map((part) => part.trim());
 
@@ -33,6 +36,7 @@ export function parseAuthorLines(value: string): ParsedAuthor[] {
         affiliation: affiliation || null,
         country: country || null,
         email: EMAIL.test(email) ? email.toLowerCase() : null,
+        orcid: normalizeOrcidInput(orcid),
         isCorresponding,
         sortOrder: index,
       };

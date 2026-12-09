@@ -1787,12 +1787,15 @@ export function articlePublishedEmail({
   articleTitle,
   articleUrl,
   doi,
+  pdfAttached = false,
 }: {
   authorName: string;
   journalName: string;
   articleTitle: string;
   articleUrl: string;
   doi?: string | null;
+  /** True when the published PDF is attached to this email. */
+  pdfAttached?: boolean;
 }) {
   const safeAuthorName = escapeHtml(authorName);
   const safeJournalName = escapeHtml(selectedJournalName);
@@ -1810,6 +1813,7 @@ export function articlePublishedEmail({
       doi ? `DOI: ${doi}` : "",
       "",
       `Read it online: ${articleUrl}`,
+      pdfAttached ? "The published PDF of your article is attached to this email." : "",
     ]
       .filter((line, index, lines) => line !== "" || lines[index - 1] !== "")
       .join("\n"),
@@ -1841,6 +1845,11 @@ export function articlePublishedEmail({
         url: articleUrl,
         label: "View Published Article",
       })}
+
+        ${pdfAttached
+          ? "<p><strong>The published PDF of your article is attached to this email.</strong></p>"
+          : ""
+        }
 
         <p>
           Please share your article with colleagues and on your

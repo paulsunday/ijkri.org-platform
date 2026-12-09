@@ -158,13 +158,13 @@ export function QuickPublishForm({
         </label>
 
         <label className="block text-sm font-semibold">
-          Authors * <span className="font-normal text-gray-500">(one per line: Name | Affiliation | Country | email — add * after the corresponding author&apos;s name)</span>
+          Authors * <span className="font-normal text-gray-500">(one per line: Name | Affiliation | Country | email | ORCID — add * after the corresponding author&apos;s name)</span>
           <textarea
             name="authors"
             required
             rows={3}
             disabled={busy}
-            placeholder={"Jane Doe* | University of Lagos | Nigeria | jane@unilag.edu.ng\nJohn Smith | University of Ghana | Ghana"}
+            placeholder={"Jane Doe* | University of Lagos | Nigeria | jane@unilag.edu.ng | 0000-0002-1825-0097\nJohn Smith | University of Ghana | Ghana"}
             className={`${inputClass} mt-1 font-mono`}
           />
         </label>

@@ -7,13 +7,16 @@ import { parseAuthorLines } from "./parse-author-lines";
 describe("parseAuthorLines", () => {
   it("reads name, affiliation, country and email", () => {
     expect(
-      parseAuthorLines("Ada Obi | University of Nigeria | Nigeria | ADA@unn.edu.ng"),
+      parseAuthorLines(
+        "Ada Obi | University of Nigeria | Nigeria | ADA@unn.edu.ng | https://orcid.org/0000-0002-1825-0097",
+      ),
     ).toEqual([
       {
         fullName: "Ada Obi",
         affiliation: "University of Nigeria",
         country: "Nigeria",
         email: "ada@unn.edu.ng",
+        orcid: "0000-0002-1825-0097",
         isCorresponding: true,
         sortOrder: 0,
       },

@@ -137,6 +137,35 @@ export function RegisterForm({ referralCode }: { referralCode?: string }) {
         </ul>
       </div>
 
+      <div className="rounded-lg border border-green-200 bg-green-50/60 p-4">
+        <label htmlFor="orcid" className="mb-1 block font-semibold">
+          ORCID iD <span className="font-normal text-green-800">(recommended)</span>
+        </label>
+        <p id="orcid-help" className="mb-3 text-sm text-slate-600">
+          Your ORCID iD links your IJKRI articles to your research record and is
+          shown on every paper you publish. No ORCID yet?{" "}
+          <a
+            href="https://orcid.org/register"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-green-800 underline"
+          >
+            Get one free
+          </a>
+          .
+        </p>
+        <input
+          id="orcid"
+          name="orcid"
+          type="text"
+          autoComplete="off"
+          defaultValue={values.orcid}
+          aria-describedby="orcid-help"
+          className={`${inputClass} bg-white`}
+          placeholder="0000-0002-1825-0097"
+        />
+      </div>
+
       <details className="rounded-lg border border-slate-200 p-4 [&_summary]:cursor-pointer">
         <summary className="font-semibold text-slate-800">
           Add profile details (optional — you can do this later)
@@ -191,21 +220,6 @@ export function RegisterForm({ referralCode }: { referralCode?: string }) {
               defaultValue={values.phone}
               className={inputClass}
               placeholder="+234 803 000 0000"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="orcid" className="mb-2 block font-semibold">
-              ORCID iD
-            </label>
-            <input
-              id="orcid"
-              name="orcid"
-              type="text"
-              inputMode="numeric"
-              defaultValue={values.orcid}
-              className={inputClass}
-              placeholder="0000-0000-0000-0000"
             />
           </div>
         </div>

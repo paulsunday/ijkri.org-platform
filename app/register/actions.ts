@@ -9,6 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { createAccountActivationLink } from "@/lib/auth/account-activation";
 import { accountActivationEmail, referralRegisteredEmail } from "@/lib/email/templates";
 import { createHash } from "node:crypto";
+import { normalizeOrcidInput } from "@/lib/orcid/validate";
 import { needsActivation, sendActivationEmail } from "@/lib/auth/send-activation-email";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { resolveReferralCode } from "@/lib/ambassador/resolve-referral";
@@ -70,12 +71,19 @@ export async function registerUser(
 
   const phone = String(formData.get("phone") || "").trim();
 
-  const orcid = String(formData.get("orcid") || "").trim();
+  const orcidInput = String(formData.get("orcid") || "").trim();
+  const orcid = normalizeOrcidInput(orcidInput);
 
   const acceptedTerms = String(formData.get("acceptedTerms") || "") === "true";
 
   if (!name) {
     return fail("Full name is required.");
+  }
+
+  if (orcidInput && !orcid) {
+    return fail(
+      "That ORCID iD doesn't look right. It should be 16 digits like 0000-0002-1825-0097 (the last character can be X). Leave it empty if you don't have one yet.",
+    );
   }
 
   if (!email || !validateEmail(email)) {
