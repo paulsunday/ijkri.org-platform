@@ -98,6 +98,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
                 ["/variables", "monthly", 0.6],
                 ["/toolkit", "monthly", 0.5],
                 ["/community", "weekly", 0.4],
+                ["/rss", "yearly", 0.3],
                 ["/privacy", "yearly", 0.3],
                 ["/terms", "yearly", 0.3],
             ] as const

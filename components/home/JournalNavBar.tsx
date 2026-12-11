@@ -41,7 +41,7 @@ function buildNavGroups(journalSlug: string | null): NavGroup[] {
     label: "Follow this journal",
     items: [
       { label: "Publication alerts", href: "#journal-alerts" },
-      { label: "RSS feed", href: "/feed.xml" },
+      { label: "RSS feed", href: "/rss" },
       { label: "Researcher Community", href: "/community" },
       { label: "Events", href: "/events" },
     ],

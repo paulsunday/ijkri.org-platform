@@ -653,15 +653,15 @@ export default async function PublicHomePage() {
                   <NewsletterSignup variant="inline" />
                 </div>
               </div>
-              <a
-                href="/feed.xml"
+              <Link
+                href="/rss"
                 className="flex items-center gap-2 px-4 py-3 text-sm font-semibold text-slate-900 hover:bg-amber-50"
               >
                 <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4 fill-amber-600">
                   <path d="M3 3a14 14 0 0 1 14 14h-2.5A11.5 11.5 0 0 0 3 5.5V3Zm0 5a9 9 0 0 1 9 9H9.5A6.5 6.5 0 0 0 3 10.5V8Zm1.75 5.5a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5Z" />
                 </svg>
                 RSS feed
-              </a>
+              </Link>
             </SidebarWidget>
           </div>
 

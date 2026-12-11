@@ -1,11 +1,11 @@
 import { prisma } from "@/lib/prisma";
+import { cleanAbstractText } from "@/lib/seo/article-seo";
+import { SITE_URL } from "@/lib/seo/page-metadata";
 import { escapeXml } from "@/lib/xml/escape-xml";
 
 export const revalidate = 3600;
 
-const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-    "https://ijkri.org";
+const siteUrl = SITE_URL;
 
 const FEED_TITLE =
     "International Journal of Knowledge, Research and Innovation";
@@ -73,7 +73,7 @@ export async function GET() {
       <link>${escapeXml(articleUrl)}</link>
       <guid isPermaLink="true">${escapeXml(articleUrl)}</guid>
       <pubDate>${toRfc822(pubDate)}</pubDate>
-      <description>${escapeXml(article.abstract)}</description>${authorNames ? `\n      <dc:creator>${escapeXml(authorNames)}</dc:creator>` : ""}${article.doi ? `\n      <dc:identifier>doi:${escapeXml(article.doi)}</dc:identifier>` : ""}
+      <description>${escapeXml(cleanAbstractText(article.abstract))}</description>${authorNames ? `\n      <dc:creator>${escapeXml(authorNames)}</dc:creator>` : ""}${article.doi ? `\n      <dc:identifier>doi:${escapeXml(article.doi)}</dc:identifier>` : ""}
     </item>`;
         })
         .join("\n");
