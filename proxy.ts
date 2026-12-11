@@ -109,8 +109,9 @@ export const config = {
     /*
      * Exclude API routes, Next.js internals,
      * metadata files, public asset directories,
-     * and files containing extensions.
+     * files containing extensions, and Sentry's /monitoring tunnel
+     * (error reports from signed-out visitors must not hit the login redirect).
      */
-    "/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|images|uploads|.*\\..*).*)",
+    "/((?!api|monitoring|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|images|uploads|.*\\..*).*)",
   ],
 };
