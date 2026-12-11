@@ -36,7 +36,7 @@ const PUBLIC_ROUTES = [
  * Public only at this exact path; sub-pages stay protected
  * (e.g. /toolkit is a public landing page, /toolkit/[id] is private).
  */
-const PUBLIC_EXACT_ROUTES = ["/toolkit"];
+const PUBLIC_EXACT_ROUTES = ["/toolkit", "/rss"];
 
 const AUTH_ROUTES = [
   "/login",
