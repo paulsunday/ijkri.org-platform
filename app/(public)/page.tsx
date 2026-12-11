@@ -1,49 +1,34 @@
-﻿import Image from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 
+import ArticleList, { type ArticleListItem } from "@/components/home/ArticleList";
+import IssueCover from "@/components/home/IssueCover";
+import JournalNavBar from "@/components/home/JournalNavBar";
+import JournalTabs from "@/components/home/JournalTabs";
+import ShareJournalButton from "@/components/home/ShareJournalButton";
+import SidebarWidget from "@/components/home/SidebarWidget";
 import NewsletterSignup from "@/components/layout/NewsletterSignup";
 import { prisma } from "@/lib/prisma";
 
-const researcherPathways = [
-  {
-    title: "Publish",
-    description: "Submit your manuscript for editorial consideration.",
-    href: "/author/submit",
-  },
-  {
-    title: "Review",
-    description: "Join the reviewer pool and support peer review.",
-    href: "/reviewer/apply",
-  },
-  {
-    title: "Learn",
-    description: "Practical guidance on methods, writing, and publishing.",
-    href: "/insights",
-  },
-  {
-    title: "Discover",
-    description: "Methodology and academic writing resources.",
-    href: "/resources",
-  },
-];
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://www.ijkri.org";
 
-const journalFacts = [
-  {
-    label: "Review Model",
-    value: "Double-blind peer review",
-  },
-  {
-    label: "Access Model",
-    value: "Subscription or pay-per-article",
-  },
-  {
-    label: "Publisher",
-    value: "Innovare Academic Publishing",
-  },
-  {
-    label: "Publication Scope",
-    value: "Multidisciplinary research and innovation",
-  },
+const PUBLISHER = "Innovare Academic Publishing";
+
+const DEFAULT_DESCRIPTION =
+  "A multidisciplinary, peer-reviewed journal that publishes research, practical insights and innovative ideas with academic and societal relevance.";
+
+const DEFAULT_AIMS =
+  "The International Journal of Knowledge, Research and Innovation (IJKRI) welcomes interdisciplinary work in management, social sciences, technology, engineering, education, health-related management, sustainability and applied research. Submissions are assessed for academic quality, relevance, originality, ethical compliance and contribution to knowledge. Every manuscript is evaluated through double-blind peer review by independent experts.";
+
+/** Subject areas, matching the Aims & Scope page. */
+const subjectAreas = [
+  "Business, Management and Economics",
+  "Science, Engineering and Technology",
+  "Education and Social Sciences",
+  "Health and Life Sciences",
+  "Agriculture, Environment and Sustainability",
+  "Interdisciplinary and Emerging Research",
 ];
 
 const manuscriptTypes = [
@@ -91,10 +76,30 @@ const reviewSteps = [
   },
 ];
 
+const researcherPathways = [
+  { title: "Publish", description: "Submit your manuscript for editorial consideration.", href: "/author/submit" },
+  { title: "Review", description: "Join the reviewer pool and support peer review.", href: "/reviewer/apply" },
+  { title: "Learn", description: "Practical guidance on methods, writing and publishing.", href: "/insights" },
+  { title: "Discover", description: "Methodology and academic writing resources.", href: "/resources" },
+];
+
+const articleSelect = {
+  id: true,
+  title: true,
+  slug: true,
+  publishedAt: true,
+  isPaid: true,
+  category: { select: { name: true } },
+  authors: {
+    select: { id: true, fullName: true },
+    orderBy: { sortOrder: "asc" as const },
+  },
+};
+
+const articleOrder = [{ publishedAt: "desc" as const }, { createdAt: "desc" as const }];
+
 function formatDate(value: Date | null | undefined) {
-  if (!value) {
-    return null;
-  }
+  if (!value) return null;
 
   return new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
@@ -103,606 +108,585 @@ function formatDate(value: Date | null | undefined) {
   }).format(value);
 }
 
+/** Plain-text excerpt from content that may contain HTML or Markdown. */
+function excerpt(text: string | null | undefined, maxLength: number) {
+  if (!text) return null;
+
+  const plain = text
+    .replace(/<[^>]+>/g, " ")
+    .replace(/[#*_>`]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (!plain) return null;
+  if (plain.length <= maxLength) return plain;
+
+  const cut = plain.lastIndexOf(" ", maxLength);
+
+  return `${plain.slice(0, cut > 0 ? cut : maxLength).trim()}…`;
+}
+
 export default async function PublicHomePage() {
-  const currentIssue = await prisma.issue.findFirst({
-    where: {
-      isPublished: true,
-    },
+  const journal = await prisma.journal.findFirst({
+    where: { isActive: true },
     select: {
       id: true,
-      number: true,
-      title: true,
+      name: true,
       slug: true,
+      issnPrint: true,
+      issnOnline: true,
       description: true,
-      coverImage: true,
-      publishedAt: true,
-      isCurrent: true,
-      volume: {
+      aimsScope: true,
+      articlesPaid: true,
+      settings: {
         select: {
-          number: true,
+          cfpEnabled: true,
+          cfpTitle: true,
+          cfpMessage: true,
+          cfpDeadline: true,
+          submissionOpen: true,
         },
       },
     },
-    orderBy: [
-      {
-        isCurrent: "desc",
-      },
-      {
-        publishedAt: "desc",
-      },
-      {
-        createdAt: "desc",
-      },
-    ],
   });
 
-  const latestArticles = await prisma.article.findMany({
-    where: {
-      status: "PUBLISHED",
-    },
-    select: {
-      id: true,
-      title: true,
-      slug: true,
-      abstract: true,
-      publishedAt: true,
-      doi: true,
-      authors: {
+  const journalFilter = journal ? { journalId: journal.id } : {};
+
+  const [issues, latestArticles, freeArticles, insights, events] =
+    await Promise.all([
+      prisma.issue.findMany({
+        where: { ...journalFilter, isPublished: true },
         select: {
           id: true,
-          fullName: true,
-          sortOrder: true,
-        },
-        orderBy: {
-          sortOrder: "asc",
-        },
-      },
-      issue: {
-        select: {
           number: true,
+          title: true,
           slug: true,
-          volume: {
-            select: {
-              number: true,
-            },
-          },
+          coverImage: true,
+          publishedAt: true,
+          isCurrent: true,
+          volume: { select: { number: true, year: true } },
         },
-      },
-    },
-    orderBy: [
-      {
-        publishedAt: "desc",
-      },
-      {
-        createdAt: "desc",
-      },
-    ],
-    take: 6,
+        orderBy: [{ isCurrent: "desc" }, { publishedAt: "desc" }, { createdAt: "desc" }],
+        take: 2,
+      }),
+      prisma.article.findMany({
+        where: { ...journalFilter, status: "PUBLISHED" },
+        select: articleSelect,
+        orderBy: articleOrder,
+        take: 8,
+      }),
+      journal?.articlesPaid === false
+        ? Promise.resolve(null)
+        : prisma.article.findMany({
+            where: { ...journalFilter, status: "PUBLISHED", isPaid: false },
+            select: articleSelect,
+            orderBy: articleOrder,
+            take: 8,
+          }),
+      prisma.insight.findMany({
+        where: { ...journalFilter, isPublished: true },
+        select: { id: true, title: true, slug: true },
+        orderBy: { publishedAt: "desc" },
+        take: 3,
+      }),
+      prisma.event.findMany({
+        where: { ...journalFilter, isPublished: true, startsAt: { gte: new Date() } },
+        select: { id: true, title: true, slug: true, startsAt: true },
+        orderBy: { startsAt: "asc" },
+        take: 2,
+      }),
+    ]);
+
+  const [currentIssue, previousIssue] = issues;
+
+  const currentIssueArticles = currentIssue
+    ? await prisma.article.findMany({
+        where: { status: "PUBLISHED", issueId: currentIssue.id },
+        select: articleSelect,
+        orderBy: articleOrder,
+        take: 8,
+      })
+    : [];
+
+  // When the journal-wide paywall is off, every article is free to read.
+  const allFree = journal?.articlesPaid === false;
+
+  type ArticleRow = (typeof latestArticles)[number];
+
+  const toListItem = (article: ArticleRow): ArticleListItem => ({
+    id: article.id,
+    title: article.title,
+    slug: article.slug,
+    publishedAt: article.publishedAt,
+    isFree: allFree || !article.isPaid,
+    categoryName: article.category?.name ?? null,
+    authors: article.authors,
   });
 
+  const journalName = journal?.name ?? "International Journal of Knowledge, Research and Innovation";
+  const description = excerpt(journal?.description, 260) ?? DEFAULT_DESCRIPTION;
+  const aimsExcerpt = excerpt(journal?.aimsScope, 700) ?? DEFAULT_AIMS;
+  const issnParts = [
+    journal?.issnOnline ? `Online ISSN ${journal.issnOnline}` : null,
+    journal?.issnPrint ? `Print ISSN ${journal.issnPrint}` : null,
+  ].filter(Boolean);
+
+  const settings = journal?.settings;
+  const submissionOpen = settings?.submissionOpen ?? true;
+  const cfpDeadline = formatDate(settings?.cfpDeadline);
+
+  const journalFacts = [
+    { label: "Publisher", value: PUBLISHER },
+    { label: "Review model", value: "Double-blind peer review" },
+    { label: "Access model", value: allFree ? "Free to read" : "Subscription or pay-per-article" },
+    ...(issnParts.length > 0 ? [{ label: "ISSN", value: issnParts.join(" · ") }] : []),
+    ...(currentIssue
+      ? [
+          {
+            label: "Current issue",
+            value: `Volume ${currentIssue.volume.number}, Issue ${currentIssue.number}${
+              currentIssue.publishedAt ? ` (${formatDate(currentIssue.publishedAt)})` : ""
+            }`,
+          },
+        ]
+      : []),
+  ];
+
+  const issueCards = [
+    currentIssue && { heading: "Current issue", issue: currentIssue },
+    previousIssue && { heading: "Previous issue", issue: previousIssue },
+  ].filter((card): card is { heading: string; issue: NonNullable<typeof currentIssue> } => Boolean(card));
+
   return (
-    <main className="bg-white text-slate-950">
-      <section className="overflow-hidden border-b bg-slate-950 text-white">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-16 lg:grid-cols-[1.15fr_0.85fr] lg:py-24">
-          <div>
-            <p className="text-sm font-bold uppercase tracking-[0.24em] text-amber-400">
-              KNOWLEDGE {"\u2022"} INNOVATION {"\u2022"} IMPACT
-            </p>
+    <div className="bg-white text-slate-950">
+      <JournalNavBar journalSlug={journal?.slug ?? null} />
 
-            <h1 className="mt-6 max-w-4xl text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl">
-              International Journal of Knowledge, Research and Innovation
-            </h1>
-
-            <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-300">
-              A multidisciplinary, peer-reviewed journal
-              committed to publishing rigorous research, practical insights and
-              innovative ideas with academic and societal relevance.
-            </p>
-
-            <div className="mt-8 flex flex-wrap gap-4">
-              <Link
-                href="/author/submit"
-                className="rounded-lg bg-amber-500 px-6 py-3 font-semibold text-slate-950 transition hover:bg-amber-400"
-              >
-                Submit Manuscript
-              </Link>
-
-              <Link
-                href="/current-issue"
-                className="rounded-lg border border-slate-500 px-6 py-3 font-semibold text-white transition hover:border-white hover:bg-white hover:text-slate-950"
-              >
-                View Current Issue
-              </Link>
-
-              <Link
-                href="/author-guidelines"
-                className="rounded-lg px-6 py-3 font-semibold text-amber-300 transition hover:text-amber-200"
-              >
-                Author Guidelines {"\u2192"}
-              </Link>
-            </div>
-          </div>
-
-          <div className="flex justify-center lg:justify-end">
-            <div className="rounded-3xl bg-white p-6 shadow-2xl">
-              <Image
-                src="/logo.png"
-                alt="International Journal of Knowledge, Research and Innovation logo"
-                width={560}
-                height={560}
+      {/* Journal masthead */}
+      <section className="border-b border-slate-200 bg-slate-100">
+        <div className="mx-auto grid max-w-7xl gap-6 px-6 py-8 sm:grid-cols-[150px_1fr] lg:grid-cols-[150px_1fr_160px] lg:py-10">
+          <div className="mx-auto w-32 sm:mx-0 sm:w-full">
+            <Link href={currentIssue?.slug ? `/issues/${currentIssue.slug}` : "/current-issue"}>
+              <IssueCover
+                coverImage={currentIssue?.coverImage}
+                volume={currentIssue?.volume.number}
+                issue={currentIssue?.number}
+                year={currentIssue?.volume.year}
                 priority
-                className="h-auto w-full max-w-md"
               />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {currentIssue && (
-        <section className="border-b bg-white">
-          <div className="mx-auto grid max-w-7xl gap-8 px-6 py-14 lg:grid-cols-[0.25fr_0.75fr] lg:items-center">
-            <div>
-              {currentIssue.coverImage ? (
-                <div className="relative mx-auto aspect-[3/4] w-full max-w-[240px] overflow-hidden rounded-xl border bg-slate-100 shadow-sm">
-                  <Image
-                    src={currentIssue.coverImage}
-                    alt={`Cover for Volume ${currentIssue.volume.number}, Issue ${currentIssue.number}`}
-                    fill
-                    sizes="240px"
-                    className="object-cover"
-                  />
-                </div>
-              ) : (
-                <div className="mx-auto flex aspect-[3/4] w-full max-w-[240px] items-center justify-center rounded-xl border bg-slate-950 p-6 text-center text-white shadow-sm">
-                  <div>
-                    <p className="text-sm font-bold uppercase tracking-wider text-amber-400">
-                      IJKRI
-                    </p>
-
-                    <p className="mt-4 text-xl font-bold">
-                      Volume {currentIssue.volume.number}
-                    </p>
-
-                    <p className="mt-1 text-sm text-slate-300">
-                      Issue {currentIssue.number}
-                    </p>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div>
-              <p className="text-sm font-bold uppercase tracking-[0.2em] text-amber-700">
-                Current Issue
-              </p>
-
-              <h2 className="mt-3 text-3xl font-bold sm:text-4xl">
-                Volume {currentIssue.volume.number}, Issue {currentIssue.number}
-              </h2>
-
-              {currentIssue.title && (
-                <p className="mt-3 text-xl font-semibold text-slate-700">
-                  {currentIssue.title}
-                </p>
-              )}
-
-              {currentIssue.publishedAt && (
-                <p className="mt-3 text-sm font-medium text-slate-500">
-                  Published {formatDate(currentIssue.publishedAt)}
-                </p>
-              )}
-
-              {currentIssue.description && (
-                <p className="mt-5 max-w-3xl leading-7 text-slate-700">
-                  {currentIssue.description}
-                </p>
-              )}
-
-              <div className="mt-7 flex flex-wrap gap-4">
-                {currentIssue.slug ? (
-                  <Link
-                    href={`/issues/${currentIssue.slug}`}
-                    className="rounded-lg bg-slate-950 px-6 py-3 font-semibold text-white transition hover:bg-slate-800"
-                  >
-                    View Complete Issue
-                  </Link>
-                ) : (
-                  <Link
-                    href="/archives"
-                    className="rounded-lg bg-slate-950 px-6 py-3 font-semibold text-white transition hover:bg-slate-800"
-                  >
-                    Browse Archives
-                  </Link>
-                )}
-
-                <Link
-                  href="/archives"
-                  className="rounded-lg border border-slate-300 px-6 py-3 font-semibold text-slate-800 transition hover:bg-slate-50"
-                >
-                  View All Issues
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      <section className="border-b bg-amber-50">
-        <div className="mx-auto grid max-w-7xl gap-5 px-6 py-8 sm:grid-cols-2 lg:grid-cols-4">
-          {journalFacts.map((fact) => (
-            <article
-              key={fact.label}
-              className="rounded-xl border border-amber-200 bg-white p-5"
-            >
-              <p className="text-xs font-bold uppercase tracking-wider text-amber-700">
-                {fact.label}
-              </p>
-
-              <p className="mt-2 font-semibold text-slate-900">{fact.value}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="mx-auto grid max-w-7xl gap-12 px-6 py-20 lg:grid-cols-[1.1fr_0.9fr]">
-        <div>
-          <p className="text-sm font-bold uppercase tracking-[0.2em] text-amber-700">
-            About IJKRI
-          </p>
-
-          <h2 className="mt-4 text-3xl font-bold sm:text-4xl">
-            Advancing research across disciplines
-          </h2>
-
-          <div className="mt-6 space-y-5 text-lg leading-8 text-slate-700">
-            <p>
-              IJKRI provides a scholarly platform for researchers,
-              practitioners, educators and policy professionals to communicate
-              original findings and evidence-based ideas.
-            </p>
-
-            <p>
-              The journal welcomes interdisciplinary contributions in
-              management, social sciences, technology, engineering, education,
-              health-related management, sustainability and applied research.
-            </p>
-
-            <p>
-              Every manuscript is assessed for academic quality, relevance,
-              originality, ethical compliance and contribution to knowledge.
-            </p>
-          </div>
-
-          <Link
-            href="/aims-scope"
-            className="mt-8 inline-flex font-semibold text-amber-700 hover:text-amber-800"
-          >
-            Read our aims and scope {"\u2192"}
-          </Link>
-        </div>
-
-        <aside className="rounded-2xl border bg-slate-50 p-8">
-          <h3 className="text-2xl font-bold">Why publish with IJKRI?</h3>
-
-          <ul className="mt-6 space-y-4 text-slate-700">
-            <li className="rounded-lg bg-white p-4 shadow-sm">
-              Independent double-blind peer review
-            </li>
-
-            <li className="rounded-lg bg-white p-4 shadow-sm">
-              Transparent editorial workflow
-            </li>
-
-            <li className="rounded-lg bg-white p-4 shadow-sm">
-              Multidisciplinary readership
-            </li>
-
-            <li className="rounded-lg bg-white p-4 shadow-sm">
-              Wide online visibility
-            </li>
-
-            <li className="rounded-lg bg-white p-4 shadow-sm">
-              Structured revision and production process
-            </li>
-          </ul>
-        </aside>
-      </section>
-
-      <section className="bg-slate-50">
-        <div className="mx-auto max-w-7xl px-6 py-20">
-          <div className="max-w-3xl">
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-amber-700">
-              Manuscript Categories
-            </p>
-
-            <h2 className="mt-4 text-3xl font-bold sm:text-4xl">
-              Types of contributions we consider
-            </h2>
-
-            <p className="mt-5 text-lg leading-8 text-slate-700">
-              Authors may submit original scholarly work in several recognised
-              academic formats.
-            </p>
-          </div>
-
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {manuscriptTypes.map((type) => (
-              <article
-                key={type}
-                className="rounded-xl border bg-white p-6 shadow-sm"
-              >
-                <div className="mb-4 h-1 w-12 rounded bg-amber-500" />
-
-                <h3 className="text-lg font-bold">{type}</h3>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-6 py-20">
-        <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr]">
-          <div>
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-amber-700">
-              Instructions for Authors
-            </p>
-
-            <h2 className="mt-4 text-3xl font-bold sm:text-4xl">
-              Prepare your manuscript correctly
-            </h2>
-
-            <p className="mt-5 text-lg leading-8 text-slate-700">
-              Following the submission requirements reduces delays during
-              editorial screening and peer review.
-            </p>
-
-            <div className="mt-8 flex flex-wrap gap-4">
-              <Link
-                href="/author-guidelines"
-                className="rounded-lg bg-slate-950 px-6 py-3 font-semibold text-white hover:bg-slate-800"
-              >
-                Full Author Guidelines
-              </Link>
-
-              <Link
-                href="/publication-ethics"
-                className="rounded-lg border border-slate-300 px-6 py-3 font-semibold hover:bg-slate-50"
-              >
-                Publication Ethics
-              </Link>
-            </div>
-          </div>
-
-          <div className="space-y-4">
-            {authorInstructions.map((instruction, index) => (
-              <article
-                key={instruction}
-                className="flex gap-4 rounded-xl border bg-white p-5"
-              >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-100 font-bold text-amber-800">
-                  {index + 1}
-                </span>
-
-                <p className="leading-7 text-slate-700">{instruction}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-slate-950 text-white">
-        <div className="mx-auto max-w-7xl px-6 py-20">
-          <div className="max-w-3xl">
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-amber-400">
-              Editorial Process
-            </p>
-
-            <h2 className="mt-4 text-3xl font-bold sm:text-4xl">
-              From submission to publication
-            </h2>
-
-            <p className="mt-5 text-lg leading-8 text-slate-300">
-              Each manuscript moves through a structured editorial and
-              production workflow.
-            </p>
-          </div>
-
-          <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {reviewSteps.map((step) => (
-              <article
-                key={step.number}
-                className="rounded-2xl border border-slate-700 bg-slate-900 p-6"
-              >
-                <p className="text-3xl font-bold text-amber-400">
-                  {step.number}
-                </p>
-
-                <h3 className="mt-4 text-xl font-bold">{step.title}</h3>
-
-                <p className="mt-3 leading-7 text-slate-300">
-                  {step.description}
-                </p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-slate-50">
-        <div className="mx-auto max-w-7xl px-6 py-20">
-          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-            <div>
-              <p className="text-sm font-bold uppercase tracking-[0.2em] text-amber-700">
-                Latest Publications
-              </p>
-
-              <h2 className="mt-3 text-3xl font-bold sm:text-4xl">
-                Recently Published Articles
-              </h2>
-
-              <p className="mt-4 max-w-2xl text-lg leading-8 text-slate-700">
-                Read the most recent scholarly contributions published by IJKRI.
-              </p>
-            </div>
-
-            <Link
-              href="/archives"
-              className="font-semibold text-amber-700 hover:text-amber-800"
-            >
-              View Archives {"\u2192"}
             </Link>
           </div>
 
-          {latestArticles.length === 0 ? (
-            <div className="mt-10 rounded-xl border border-amber-200 bg-amber-50 p-8">
-              <h3 className="text-xl font-bold text-amber-900">
-                No published articles are available
-              </h3>
+          <div className="min-w-0">
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-amber-700">
+              Knowledge {"•"} Research {"•"} Innovation
+            </p>
 
-              <p className="mt-2 text-amber-800">
-                Recently published articles will appear here automatically.
-              </p>
-            </div>
-          ) : (
-            <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {latestArticles.map((article) => {
-                const authorNames = article.authors
-                  .map((author) => author.fullName)
-                  .join(", ");
+            <h1 className="mt-2 text-3xl font-bold leading-tight sm:text-4xl">{journalName}</h1>
 
-                return (
-                  <article
-                    key={article.id}
-                    className="flex h-full flex-col rounded-xl border bg-white p-6 shadow-sm"
-                  >
-                    {article.issue && (
-                      <p className="text-xs font-bold uppercase tracking-wider text-amber-700">
-                        Volume {article.issue.volume.number}, Issue{" "}
-                        {article.issue.number}
-                      </p>
-                    )}
+            <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-slate-700">
+              <li className="flex items-center gap-1.5">
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-amber-500" />
+                Published by {PUBLISHER}
+              </li>
+              <li className="flex items-center gap-1.5">
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-amber-500" />
+                Double-blind peer review
+              </li>
+              <li className="flex items-center gap-1.5">
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-amber-500" />
+                {allFree ? "Free to read" : "Subscription or pay-per-article"}
+              </li>
+              {issnParts.length > 0 && (
+                <li className="flex items-center gap-1.5">
+                  <span aria-hidden="true" className="h-2 w-2 rounded-full bg-amber-500" />
+                  {issnParts.join(" · ")}
+                </li>
+              )}
+            </ul>
 
-                    <h3 className="mt-3 text-xl font-bold leading-7">
-                      <Link
-                        href={`/articles/${article.slug}`}
-                        className="transition hover:text-amber-700"
-                      >
-                        {article.title}
-                      </Link>
-                    </h3>
-
-                    <p className="mt-3 text-sm font-medium text-slate-600">
-                      {authorNames || "Author information unavailable"}
-                    </p>
-
-                    {article.publishedAt && (
-                      <p className="mt-2 text-sm text-slate-500">
-                        Published {formatDate(article.publishedAt)}
-                      </p>
-                    )}
-
-                    <p className="mt-4 line-clamp-4 leading-7 text-slate-700">
-                      {article.abstract}
-                    </p>
-
-                    {article.doi && (
-                      <p className="mt-4 break-all text-sm text-slate-500">
-                        DOI: {article.doi}
-                      </p>
-                    )}
-
-                    <div className="mt-auto pt-6">
-                      <Link
-                        href={`/articles/${article.slug}`}
-                        className="font-semibold text-amber-700 hover:text-amber-800"
-                      >
-                        Read Article {"\u2192"}
-                      </Link>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </section>
-
-      <section className="border-t border-slate-200 bg-slate-50 py-16">
-        <div className="mx-auto max-w-7xl px-6">
-          <p className="text-sm font-bold uppercase tracking-[0.2em] text-amber-700">
-            For Researchers
-          </p>
-
-          <h2 className="mt-3 text-3xl font-bold">
-            Whatever stage you&apos;re at, there&apos;s a way in
-          </h2>
-
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {researcherPathways.map((pathway) => (
-              <Link
-                key={pathway.title}
-                href={pathway.href}
-                className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
-              >
-                <h3 className="text-lg font-bold text-slate-950">
-                  {pathway.title}
-                </h3>
-
-                <p className="mt-2 text-sm leading-6 text-slate-600">
-                  {pathway.description}
-                </p>
-              </Link>
-            ))}
+            <p className="mt-4 max-w-3xl leading-7 text-slate-700">{description}</p>
           </div>
-        </div>
-      </section>
 
-      <section className="mx-auto max-w-3xl px-6 py-16 text-center">
-        <p className="text-sm font-bold uppercase tracking-[0.2em] text-amber-700">
-          IJKRI Research Update
-        </p>
-
-        <h2 className="mx-auto mt-3 max-w-xl text-2xl font-bold sm:text-3xl">
-          Publication alerts, calls for papers, and publishing guidance
-        </h2>
-
-        <div className="mx-auto mt-6 max-w-sm">
-          <NewsletterSignup variant="inline" />
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-6 py-20">
-        <div className="rounded-3xl bg-amber-50 px-6 py-12 text-center sm:px-12">
-          <p className="text-sm font-bold uppercase tracking-[0.2em] text-amber-700">
-            Submit to IJKRI
-          </p>
-
-          <h2 className="mx-auto mt-4 max-w-3xl text-3xl font-bold sm:text-4xl">
-            Share your research with a multidisciplinary academic audience
-          </h2>
-
-          <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-slate-700">
-            Create an author account, prepare your manuscript according to the
-            journal guidelines and begin your submission.
-          </p>
-
-          <div className="mt-8 flex flex-wrap justify-center gap-4">
+          <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row lg:col-span-1 lg:flex-col">
             <Link
               href="/author/submit"
-              className="rounded-lg bg-amber-500 px-7 py-3 font-semibold text-slate-950 hover:bg-amber-400"
+              className="inline-flex items-center justify-center rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-amber-400"
             >
               Submit Manuscript
             </Link>
-
-            <Link
-              href="/call-for-papers"
-              className="rounded-lg border border-amber-700 px-7 py-3 font-semibold text-amber-800 hover:bg-amber-100"
-            >
-              View Call for Papers
-            </Link>
+            <ShareJournalButton title={journalName} url={siteUrl} />
           </div>
         </div>
       </section>
-    </main>
+
+      <div className="mx-auto grid max-w-7xl gap-8 px-6 py-10 lg:grid-cols-[minmax(0,1fr)_320px]">
+        {/* Main column */}
+        <div className="min-w-0 space-y-12">
+          {/* Ready to submit */}
+          <div className="flex flex-col gap-4 rounded-xl border border-amber-200 bg-amber-50 px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-slate-800">
+              <span className="font-bold">Ready to submit?</span>{" "}
+              {submissionOpen
+                ? "Start a new submission or continue one in progress."
+                : "Submissions are currently paused. Check the call for papers for the next window."}
+            </p>
+            <div className="flex shrink-0 flex-wrap gap-3">
+              <Link
+                href="/author/submit"
+                className="rounded-lg bg-slate-950 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
+              >
+                Start a submission
+              </Link>
+              <Link
+                href="/author/dashboard"
+                className="rounded-lg border border-slate-950 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-white"
+              >
+                My submissions
+              </Link>
+            </div>
+          </div>
+
+          {/* Journal overview */}
+          <section aria-labelledby="overview-heading">
+            <h2 id="overview-heading" className="mb-4 text-2xl font-bold">
+              Journal overview
+            </h2>
+
+            <JournalTabs
+              ariaLabel="Journal overview"
+              tabs={[
+                {
+                  id: "aims",
+                  label: "Aims and scope",
+                  content: (
+                    <div className="p-6">
+                      <p className="leading-7 text-slate-700">{aimsExcerpt}</p>
+                      <Link
+                        href="/aims-scope"
+                        className="mt-5 inline-block font-semibold text-amber-800 hover:underline"
+                      >
+                        Read full aims and scope {"›"}
+                      </Link>
+                    </div>
+                  ),
+                },
+                {
+                  id: "information",
+                  label: "Journal information",
+                  content: (
+                    <div className="p-6">
+                      <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+                        {journalFacts.map((fact) => (
+                          <div key={fact.label} className="border-l-4 border-amber-500 pl-3">
+                            <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                              {fact.label}
+                            </dt>
+                            <dd className="mt-0.5 font-semibold text-slate-900">{fact.value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+
+                      <h3 className="mt-6 text-sm font-bold uppercase tracking-wider text-slate-500">
+                        Manuscript types
+                      </h3>
+                      <ul className="mt-2 flex flex-wrap gap-2">
+                        {manuscriptTypes.map((type) => (
+                          <li
+                            key={type}
+                            className="rounded-full border border-slate-300 px-3 py-1 text-sm text-slate-700"
+                          >
+                            {type}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ),
+                },
+                {
+                  id: "instructions",
+                  label: "Instructions for authors",
+                  content: (
+                    <div className="p-6">
+                      <ol className="space-y-3">
+                        {authorInstructions.map((instruction, index) => (
+                          <li key={instruction} className="flex gap-3 leading-7 text-slate-700">
+                            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-950 text-xs font-bold text-amber-400">
+                              {index + 1}
+                            </span>
+                            {instruction}
+                          </li>
+                        ))}
+                      </ol>
+                      <Link
+                        href="/author-guidelines"
+                        className="mt-5 inline-block font-semibold text-amber-800 hover:underline"
+                      >
+                        Read the full author guidelines {"›"}
+                      </Link>
+                    </div>
+                  ),
+                },
+              ]}
+            />
+          </section>
+
+          {/* Subject areas */}
+          <section aria-labelledby="subjects-heading">
+            <h2 id="subjects-heading" className="mb-4 text-2xl font-bold">
+              IJKRI subject areas
+            </h2>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {subjectAreas.map((area) => (
+                <li key={area}>
+                  <Link
+                    href="/aims-scope"
+                    className="flex h-full items-center justify-center rounded-lg border border-slate-200 bg-slate-50 px-4 py-4 text-center font-semibold text-slate-900 transition hover:border-amber-500 hover:bg-amber-50 hover:text-amber-900"
+                  >
+                    {area} <span aria-hidden="true" className="ml-1 text-amber-600">{"›"}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {/* Explore articles */}
+          <section aria-labelledby="articles-heading">
+            <h2 id="articles-heading" className="mb-4 text-2xl font-bold">
+              Explore articles
+            </h2>
+
+            <JournalTabs
+              ariaLabel="Explore articles"
+              moreLink={{ label: "Search all articles", href: "/search" }}
+              tabs={[
+                {
+                  id: "latest",
+                  label: "Latest",
+                  content: (
+                    <ArticleList
+                      articles={latestArticles.map(toListItem)}
+                      emptyMessage="New articles will appear here once published."
+                    />
+                  ),
+                },
+                ...(currentIssue
+                  ? [
+                      {
+                        id: "current",
+                        label: "Current issue",
+                        content: (
+                          <ArticleList
+                            articles={currentIssueArticles.map(toListItem)}
+                            emptyMessage="Articles for the current issue will appear here once published."
+                          />
+                        ),
+                      },
+                    ]
+                  : []),
+                ...(freeArticles && freeArticles.length > 0
+                  ? [
+                      {
+                        id: "free",
+                        label: "Free to read",
+                        content: (
+                          <ArticleList
+                            articles={freeArticles.map(toListItem)}
+                            emptyMessage="No free articles at the moment."
+                          />
+                        ),
+                      },
+                    ]
+                  : []),
+              ]}
+            />
+          </section>
+
+          {/* Latest issues */}
+          {issueCards.length > 0 && (
+            <section aria-labelledby="issues-heading">
+              <h2 id="issues-heading" className="mb-4 text-2xl font-bold">
+                Latest issues
+              </h2>
+
+              <JournalTabs
+                ariaLabel="Latest issues"
+                moreLink={{ label: "Browse all issues", href: "/archives" }}
+                tabs={[
+                  {
+                    id: "recent",
+                    label: "Recent issues",
+                    content: (
+                      <div className="grid gap-6 p-6 sm:grid-cols-2">
+                        {issueCards.map(({ heading, issue }) => {
+                          const href = issue.slug ? `/issues/${issue.slug}` : "/archives";
+
+                          return (
+                            <div key={issue.id}>
+                              <h3 className="text-lg font-bold">{heading}</h3>
+                              <div className="mt-3 grid grid-cols-[110px_1fr] gap-4">
+                                <Link href={href}>
+                                  <IssueCover
+                                    coverImage={issue.coverImage}
+                                    volume={issue.volume.number}
+                                    issue={issue.number}
+                                  />
+                                </Link>
+                                <div>
+                                  <Link
+                                    href={href}
+                                    className="font-semibold text-slate-950 hover:text-amber-800 hover:underline"
+                                  >
+                                    Volume {issue.volume.number}, Issue {issue.number}, {issue.volume.year}{" "}
+                                    {"›"}
+                                  </Link>
+                                  {issue.title && <p className="mt-1 text-sm text-slate-700">{issue.title}</p>}
+                                  {issue.publishedAt && (
+                                    <p className="mt-2 text-sm text-slate-500">
+                                      Published {formatDate(issue.publishedAt)}
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ),
+                  },
+                ]}
+              />
+            </section>
+          )}
+
+          {/* Editorial process */}
+          <section aria-labelledby="process-heading">
+            <h2 id="process-heading" className="mb-4 text-2xl font-bold">
+              How IJKRI reviews manuscripts
+            </h2>
+            <ol className="grid gap-4 sm:grid-cols-2">
+              {reviewSteps.map((step) => (
+                <li key={step.number} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <p className="text-sm font-bold text-amber-700">{step.number}</p>
+                  <h3 className="mt-1 font-bold">{step.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">{step.description}</p>
+                </li>
+              ))}
+            </ol>
+            <Link
+              href="/peer-review"
+              className="mt-4 inline-block font-semibold text-amber-800 hover:underline"
+            >
+              Read the peer review policy {"›"}
+            </Link>
+          </section>
+        </div>
+
+        {/* Sidebar */}
+        <aside aria-label="Journal updates" className="space-y-6">
+          <SidebarWidget
+            title="Call for papers"
+            footer={
+              <Link href="/call-for-papers" className="text-amber-800 hover:underline">
+                View call for papers {"›"}
+              </Link>
+            }
+          >
+            <div className="px-4 py-4">
+              {settings?.cfpEnabled && settings.cfpTitle ? (
+                <>
+                  <p className="font-semibold text-slate-900">{settings.cfpTitle}</p>
+                  {settings.cfpMessage && (
+                    <p className="mt-1 line-clamp-3 text-sm text-slate-600">{excerpt(settings.cfpMessage, 180)}</p>
+                  )}
+                  {cfpDeadline && (
+                    <p className="mt-2 text-sm font-semibold text-amber-800">Deadline: {cfpDeadline}</p>
+                  )}
+                </>
+              ) : (
+                <p className="text-sm text-slate-700">
+                  IJKRI accepts submissions on a rolling basis across all subject areas.
+                </p>
+              )}
+            </div>
+          </SidebarWidget>
+
+          {(insights.length > 0 || events.length > 0) && (
+            <SidebarWidget
+              title="Journal news & events"
+              footer={
+                <Link href="/insights" className="text-amber-800 hover:underline">
+                  More research insights {"›"}
+                </Link>
+              }
+            >
+              {events.map((event) => (
+                <Link
+                  key={event.id}
+                  href={`/events/${event.slug}`}
+                  className="block px-4 py-3 text-sm hover:bg-amber-50"
+                >
+                  <span className="block text-xs font-bold uppercase tracking-wider text-amber-700">
+                    Event · {formatDate(event.startsAt)}
+                  </span>
+                  <span className="font-semibold text-slate-900">{event.title}</span>
+                </Link>
+              ))}
+              {insights.map((insight) => (
+                <Link
+                  key={insight.id}
+                  href={`/insights/${insight.slug}`}
+                  className="block px-4 py-3 text-sm font-semibold text-slate-900 hover:bg-amber-50"
+                >
+                  {insight.title}
+                </Link>
+              ))}
+            </SidebarWidget>
+          )}
+
+          <div id="journal-alerts" className="scroll-mt-40">
+            <SidebarWidget title="Follow this journal">
+              <div className="px-4 py-4">
+                <p className="text-sm text-slate-700">
+                  Get publication alerts, calls for papers and publishing guidance by email.
+                </p>
+                <div className="mt-3">
+                  <NewsletterSignup variant="inline" />
+                </div>
+              </div>
+              <a
+                href="/feed.xml"
+                className="flex items-center gap-2 px-4 py-3 text-sm font-semibold text-slate-900 hover:bg-amber-50"
+              >
+                <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4 fill-amber-600">
+                  <path d="M3 3a14 14 0 0 1 14 14h-2.5A11.5 11.5 0 0 0 3 5.5V3Zm0 5a9 9 0 0 1 9 9H9.5A6.5 6.5 0 0 0 3 10.5V8Zm1.75 5.5a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5Z" />
+                </svg>
+                RSS feed
+              </a>
+            </SidebarWidget>
+          </div>
+
+          <SidebarWidget title="For researchers">
+            {researcherPathways.map((pathway) => (
+              <Link key={pathway.title} href={pathway.href} className="block px-4 py-3 hover:bg-amber-50">
+                <span className="font-semibold text-slate-900">{pathway.title}</span>
+                <span className="block text-sm text-slate-600">{pathway.description}</span>
+              </Link>
+            ))}
+          </SidebarWidget>
+
+          <Link
+            href="/reviewer/apply"
+            className="block overflow-hidden rounded-xl bg-slate-950 p-5 text-white shadow-sm transition hover:bg-slate-900"
+          >
+            <Image src="/logo.png" alt="" width={40} height={40} className="h-10 w-10 rounded bg-white p-0.5" />
+            <p className="mt-3 text-lg font-bold">Become an IJKRI reviewer</p>
+            <p className="mt-1 text-sm text-slate-300">
+              Support double-blind peer review in your field and join the reviewer community.
+            </p>
+            <p className="mt-3 text-sm font-semibold text-amber-400">Apply to review {"›"}</p>
+          </Link>
+        </aside>
+      </div>
+    </div>
   );
 }
