@@ -23,6 +23,7 @@ import {
   cleanAbstractText,
 } from "@/lib/seo/article-seo";
 import { SITE_URL } from "@/lib/seo/page-metadata";
+import { rankRelatedArticles } from "@/lib/seo/related-articles";
 
 const siteUrl = SITE_URL.replace(/\/$/, "");
 
@@ -255,6 +256,46 @@ async function getVerifiedOrcidSet(
   );
 }
 
+/**
+ * Links between articles help readers and let search engines find every
+ * paper. Limited to articles that came through the submission workflow.
+ */
+async function getRelatedArticles(article: PublishedArticle) {
+  if (!article.submissionId) return [];
+
+  const candidates = await prisma.article.findMany({
+    where: {
+      journalId: article.journalId,
+      status: "PUBLISHED",
+      submissionId: { not: null },
+      id: { not: article.id },
+    },
+    select: {
+      id: true,
+      title: true,
+      slug: true,
+      issueId: true,
+      authors: { select: { fullName: true }, orderBy: { sortOrder: "asc" } },
+      keywords: { select: { keyword: { select: { name: true } } } },
+    },
+    orderBy: { publishedAt: "desc" },
+    take: 200,
+  });
+
+  return rankRelatedArticles(
+    {
+      id: article.id,
+      title: article.title,
+      issueId: article.issueId,
+      keywords: getKeywordNames(article),
+    },
+    candidates.map((candidate) => ({
+      ...candidate,
+      keywords: candidate.keywords.map((item) => item.keyword.name),
+    })),
+  );
+}
+
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
@@ -467,6 +508,8 @@ export default async function PublicArticlePage({
   const publicPdfUrl = getArticlePdfUrl(article);
 
   const keywordNames = getKeywordNames(article);
+
+  const relatedArticles = await getRelatedArticles(article);
 
   const breadcrumbs = breadcrumbJsonLd(siteUrl, [
     { name: "Home", path: "/" },
@@ -946,12 +989,13 @@ export default async function PublicArticlePage({
 
                 <div className="mt-4 flex flex-wrap gap-3">
                   {keywordNames.map((keyword) => (
-                    <span
+                    <Link
                       key={keyword}
-                      className="rounded-full bg-blue-50 px-4 py-2 text-sm font-medium text-blue-800"
+                      href={`/search?q=${encodeURIComponent(keyword)}`}
+                      className="rounded-full bg-blue-50 px-4 py-2 text-sm font-medium text-blue-800 hover:bg-blue-100 hover:underline"
                     >
                       {keyword}
-                    </span>
+                    </Link>
                   ))}
                 </div>
               </section>
@@ -1033,6 +1077,28 @@ export default async function PublicArticlePage({
                     </li>
                   ))}
                 </ol>
+              </section>
+            )}
+
+            {relatedArticles.length > 0 && (
+              <section className="rounded-xl border bg-white p-6 shadow-sm">
+                <h2 className="text-2xl font-semibold">Related Articles</h2>
+
+                <ul className="mt-4 divide-y divide-gray-200">
+                  {relatedArticles.map((related) => (
+                    <li key={related.id} className="py-4">
+                      <Link
+                        href={`/articles/${related.slug}`}
+                        className="font-semibold text-blue-800 hover:underline"
+                      >
+                        {related.title}
+                      </Link>
+                      <p className="mt-1 text-sm text-gray-600">
+                        {related.authors.map((author) => author.fullName).join(", ")}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
               </section>
             )}
 
