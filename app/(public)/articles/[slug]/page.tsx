@@ -88,6 +88,12 @@ function getArticlePdfUrl(article: PublishedArticle): string | null {
 
   if (!pdf) return null;
 
+  // Submitted articles: the copy under the article's own address, as
+  // Google Scholar asks (see ./fulltext.pdf/route.ts).
+  if (article.submissionId && pdf.startsWith("/api/production-files/")) {
+    return `${siteUrl}/articles/${article.slug}/fulltext.pdf`;
+  }
+
   return pdf.startsWith("http") ? pdf : `${siteUrl}${pdf}`;
 }
 
@@ -395,7 +401,8 @@ export async function generateMetadata({
       citation_doi: article.doi,
       citation_pdf_url: pdfUrl,
       citation_abstract_html_url: canonicalUrl,
-      citation_fulltext_html_url: canonicalUrl,
+      // Only when the full text is on the page itself, not just in the PDF.
+      citation_fulltext_html_url: article.body ? canonicalUrl : null,
       citation_language: "en",
       citation_keywords: keywordNames.length > 0 ? keywordNames.join("; ") : null,
 
