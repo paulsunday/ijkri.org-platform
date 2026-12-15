@@ -28,7 +28,6 @@ export default function robots(): MetadataRoute.Robots {
                     "/variables",
                     "/feed.xml",
                     "/api/oai",
-                    "/api/production-files/",
                 ],
                 disallow: [
                     "/admin/",

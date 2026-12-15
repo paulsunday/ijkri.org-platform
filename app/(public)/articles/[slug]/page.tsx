@@ -475,19 +475,6 @@ export default async function PublicArticlePage({
   const correspondingAuthor =
     article.authors.find((author) => author.isCorresponding) ?? null;
 
-  const productionFile = article.submission?.productionFiles.find(
-    (file) =>
-      file.fileType === "FINAL_PUBLICATION_FILE" ||
-      file.fileType === "PDF_GALLEY" ||
-      file.fileType === "PROOF_FILE",
-  );
-
-  const finalPdf =
-    article.pdfUrl ||
-    (productionFile
-      ? `/api/production-files/${productionFile.id}/download`
-      : null);
-
   const canonicalUrl = `${siteUrl}/articles/${article.slug}`;
 
   /*
@@ -850,7 +837,7 @@ export default async function PublicArticlePage({
 
                 <ArticleActions
                   doi={article.doi}
-                  pdfUrl={canRead ? finalPdf : null}
+                  pdfUrl={canRead ? publicPdfUrl : null}
                 />
               </div>
             </header>
