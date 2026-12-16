@@ -1,9 +1,27 @@
 ﻿import Link from "next/link";
 import { requireAnyRole } from "@/lib/auth/permissions";
 import { ADMIN_ROLES } from "@/lib/auth/role-groups";
+import { prisma } from "@/lib/prisma";
+
+export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
   await requireAnyRole(ADMIN_ROLES);
+
+  const [journals, submissions, publishedArticles, reviewAssignments] =
+    await Promise.all([
+      prisma.journal.count(),
+      prisma.submission.count(),
+      prisma.article.count({ where: { status: "PUBLISHED" } }),
+      prisma.reviewAssignment.count(),
+    ]);
+
+  const stats: [number, string, string][] = [
+    [journals, "Journals", "/admin/journals"],
+    [submissions, "Submissions", "/admin/submissions"],
+    [publishedArticles, "Published Articles", "/admin/articles"],
+    [reviewAssignments, "Review Assignments", "/admin/reviews"],
+  ];
 
   return (
     <main className="mx-auto max-w-7xl px-6 py-12">
@@ -22,16 +40,17 @@ export default async function AdminPage() {
       </div>
 
       <section className="mt-10 grid gap-6 md:grid-cols-4">
-        {[
-          ["1", "Journals"],
-          ["0", "Submissions"],
-          ["0", "Published Articles"],
-          ["0", "Review Assignments"],
-        ].map(([value, label]) => (
-          <div key={label} className="rounded-xl border bg-white p-6 shadow-sm">
-            <p className="text-3xl font-bold text-slate-950">{value}</p>
+        {stats.map(([value, label, href]) => (
+          <Link
+            key={label}
+            href={href}
+            className="rounded-xl border bg-white p-6 shadow-sm hover:bg-slate-50"
+          >
+            <p className="text-3xl font-bold text-slate-950">
+              {value.toLocaleString("en-GB")}
+            </p>
             <p className="mt-2 text-sm text-slate-600">{label}</p>
-          </div>
+          </Link>
         ))}
       </section>
 
