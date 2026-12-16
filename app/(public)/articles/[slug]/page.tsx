@@ -10,6 +10,11 @@ import {
   hasArticleReadAccess,
   isArticlePaid,
 } from "@/lib/payments/article-access";
+import {
+  articlePdfPath,
+  isPrivateBlobUrl,
+  isPublicBlobUrl,
+} from "@/lib/payments/article-pdf";
 import ArticlePaywall from "./ArticlePaywall";
 import ArticleSidebar from "@/components/articles/article-sidebar";
 import ArticleActions from "@/components/articles/article-actions";
@@ -88,10 +93,14 @@ function getArticlePdfUrl(article: PublishedArticle): string | null {
 
   if (!pdf) return null;
 
-  // Submitted articles: the copy under the article's own address, as
-  // Google Scholar asks (see ./fulltext.pdf/route.ts).
-  if (article.submissionId && pdf.startsWith("/api/production-files/")) {
-    return `${siteUrl}/articles/${article.slug}/fulltext.pdf`;
+  // Stored PDFs are served only through the article's own, access-checked
+  // address (see ./fulltext.pdf/route.ts), never by their storage URL.
+  if (
+    pdf.startsWith("/api/production-files/") ||
+    isPublicBlobUrl(pdf) ||
+    isPrivateBlobUrl(pdf)
+  ) {
+    return `${siteUrl}${articlePdfPath(article.slug)}`;
   }
 
   return pdf.startsWith("http") ? pdf : `${siteUrl}${pdf}`;
@@ -401,8 +410,7 @@ export async function generateMetadata({
       citation_doi: article.doi,
       citation_pdf_url: pdfUrl,
       citation_abstract_html_url: canonicalUrl,
-      // Only when the full text is on the page itself, not just in the PDF.
-      citation_fulltext_html_url: article.body ? canonicalUrl : null,
+      // The page shows only the abstract; the full text is in the PDF.
       citation_language: "en",
       citation_keywords: keywordNames.length > 0 ? keywordNames.join("; ") : null,
 
@@ -1006,23 +1014,6 @@ export default async function PublicArticlePage({
                 message={paymentMessage?.slice(0, 300)}
                 messageIsError={paymentStatus === "error"}
               />
-            )}
-
-            {canRead && article.body && (
-              <section className="rounded-xl border bg-white p-6 shadow-sm">
-                <h2 className="text-2xl font-semibold">Article</h2>
-
-                {isHtmlContent(article.body) ? (
-                  <div
-                    className="article-body-content mt-5 break-words leading-7 text-gray-700"
-                    dangerouslySetInnerHTML={{ __html: article.body }}
-                  />
-                ) : (
-                  <div className="mt-5 whitespace-pre-wrap break-words leading-7 text-gray-700">
-                    {article.body}
-                  </div>
-                )}
-              </section>
             )}
 
             <section

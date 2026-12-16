@@ -576,9 +576,9 @@ export async function replaceArticlePdfFile(
     const upload = await uploadJournalFile({
         file,
         category: "FINAL_ARTICLE",
-        visibility: article.submissionId
-            ? "private"
-            : "public",
+        // Private either way: readers get it through the paywalled
+        // /articles/<slug>/fulltext.pdf route.
+        visibility: "private",
 
         metadata: {
             journalId: article.journalId,

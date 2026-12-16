@@ -34,7 +34,7 @@ export default function ArticlePaywall({
             .length > 0;
 
     return (
-        <section className="article-paywall rounded-xl border-2 border-amber-300 bg-amber-50 p-6 shadow-sm">
+        <section id="get-access" className="article-paywall scroll-mt-28 rounded-xl border-2 border-amber-300 bg-amber-50 p-6 shadow-sm">
             <h2 className="text-2xl font-semibold text-amber-950">
                 Read the full article
             </h2>

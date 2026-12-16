@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { articlePdfPath } from "@/lib/payments/article-pdf";
 import { Container } from "@/components/layout/container";
 
 type SearchPageProps = {
@@ -354,7 +355,7 @@ export default async function SearchPage({
 
                   {article.pdfUrl && (
                     <a
-                      href={article.pdfUrl}
+                      href={articlePdfPath(article.slug)}
                       target="_blank"
                       rel="noreferrer"
                       className="rounded-lg border border-blue-700 px-5 py-3 font-semibold text-blue-700 hover:bg-blue-50"

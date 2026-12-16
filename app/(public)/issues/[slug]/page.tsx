@@ -7,6 +7,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
+import { articlePdfPath } from "@/lib/payments/article-pdf";
 import { Container } from "@/components/layout/container";
 
 function formatDate(value: Date | null | undefined) {
@@ -373,7 +374,7 @@ export default async function PublicIssuePage({
 
                         {article.pdfUrl && (
                           <a
-                            href={article.pdfUrl}
+                            href={articlePdfPath(article.slug)}
                             target="_blank"
                             rel="noreferrer"
                             className="font-semibold text-blue-700 hover:underline"

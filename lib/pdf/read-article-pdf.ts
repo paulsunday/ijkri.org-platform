@@ -4,22 +4,11 @@ import { get } from "@vercel/blob";
 
 import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
+import { isPrivateBlobUrl, isPublicBlobUrl } from "@/lib/payments/article-pdf";
 import { getBlobToken } from "@/lib/storage/blob";
 
 // Email providers cap the whole message (Resend: 40 MB); stay well under.
 export const MAX_EMAIL_PDF_BYTES = 15 * 1024 * 1024;
-
-function isPublicBlobUrl(value: string) {
-  try {
-    const url = new URL(value);
-    return (
-      url.protocol === "https:" &&
-      url.hostname.endsWith(".public.blob.vercel-storage.com")
-    );
-  } catch {
-    return false;
-  }
-}
 
 /**
  * The published PDF's bytes, read straight from storage: the final
@@ -46,8 +35,15 @@ export async function readArticlePdf(article: {
       })
       : null;
 
-    if (productionFile && !isPublicBlobUrl(productionFile.fileUrl)) {
-      const pathname = new URL(productionFile.fileUrl).pathname.replace(/^\//, "");
+    const privateUrl =
+      productionFile && !isPublicBlobUrl(productionFile.fileUrl)
+        ? productionFile.fileUrl
+        : !productionFile && article.pdfUrl && isPrivateBlobUrl(article.pdfUrl)
+          ? article.pdfUrl
+          : null;
+
+    if (privateUrl) {
+      const pathname = new URL(privateUrl).pathname.replace(/^\//, "");
       const stored = await get(pathname, {
         access: "private",
         token: getBlobToken("private"),
