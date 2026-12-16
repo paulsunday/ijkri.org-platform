@@ -17,7 +17,9 @@ const contentSecurityPolicy = [
     : "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com",
   "frame-src 'self' https://challenges.cloudflare.com",
   "connect-src 'self' https:",
-  "form-action 'self'",
+  // Checkout forms post here and are then redirected to Paystack; browsers
+  // apply form-action to that redirect too, so Paystack must be listed.
+  "form-action 'self' https://checkout.paystack.com",
   "media-src 'self' blob: https:",
   "worker-src 'self' blob:",
   "manifest-src 'self'",
