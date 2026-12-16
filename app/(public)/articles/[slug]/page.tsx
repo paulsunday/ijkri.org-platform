@@ -335,7 +335,11 @@ export async function generateMetadata({
   const authorNames = article.authors.map((author) => author.fullName);
   const keywordNames = getKeywordNames(article);
   const publisherName = getPublisherName(article);
-  const pdfUrl = getArticlePdfUrl(article);
+  // Paid PDFs sit behind the paywall, which Scholar's crawler can't pass;
+  // for those, Scholar indexes the abstract page instead.
+  const pdfUrl = isArticlePaid(article, article.journal)
+    ? null
+    : getArticlePdfUrl(article);
   const issns = getIssns(article);
   const publishedDate = scholarDate(article.publishedAt);
 
@@ -631,7 +635,7 @@ export default async function PublicArticlePage({
 
     keywords: getKeywordNames(article).join(", "),
 
-    associatedMedia: publicPdfUrl
+    associatedMedia: publicPdfUrl && !isPaid
       ? {
           "@type": "MediaObject",
 
