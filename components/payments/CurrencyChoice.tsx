@@ -3,6 +3,7 @@ import {
     formatCheckoutMoney,
     getOfferedCheckoutCurrencies,
     PAYMENTS_UNAVAILABLE_MESSAGE,
+    withCardFee,
     type CheckoutCurrency,
 } from "@/lib/payments/checkout-currency";
 
@@ -53,7 +54,15 @@ export default function CurrencyChoice({
                     dark ? "text-white" : "text-slate-900"
                 }`}
             >
-                {formatCheckoutMoney(baseAmount, "USD")}
+                {formatCheckoutMoney(withCardFee(baseAmount), "USD")}
+            </p>
+
+            <p
+                className={`mt-1 text-xs ${
+                    dark ? "text-slate-400" : "text-slate-500"
+                }`}
+            >
+                Includes the card processing fee. Pay by card.
             </p>
         </div>
     );
