@@ -14,6 +14,9 @@ import {
 } from "./actions";
 import { rateReviewQuality } from "./rate-review-actions";
 
+// Accepting a manuscript also renders the invoice PDF that is emailed out.
+export const maxDuration = 60;
+
 type PageProps = {
   params: Promise<{
     id: string;

@@ -92,6 +92,11 @@ const nextConfig: NextConfig = {
    */
   outputFileTracingIncludes: {
     "/api/**/*": ["./node_modules/@sparticuz/chromium/bin/**"],
+    // Server actions on these pages email the invoice PDF.
+    "/admin/invoices": ["./node_modules/@sparticuz/chromium/bin/**"],
+    "/editor/submissions/*/decisions": [
+      "./node_modules/@sparticuz/chromium/bin/**",
+    ],
   },
 
   images: {

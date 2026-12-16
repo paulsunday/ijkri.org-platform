@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import {
   recordManualPayment,
+  updateInvoiceRecipients,
   waiveInvoice,
   type InvoiceActionState,
 } from "./actions";
@@ -25,6 +26,86 @@ function ActionBanner({ state }: { state: InvoiceActionState }) {
     >
       {state.message}
     </div>
+  );
+}
+
+export function InvoiceRecipientsForm({
+  invoiceId,
+  ownerEmail,
+  recipientEmails,
+}: {
+  invoiceId: string;
+  ownerEmail: string;
+  recipientEmails: string[];
+}) {
+  const router = useRouter();
+  const [emails, setEmails] = useState(recipientEmails.join("\n"));
+  const [state, formAction, pending] = useActionState(
+    updateInvoiceRecipients,
+    IDLE_STATE,
+  );
+
+  useEffect(() => {
+    if (state.success) {
+      router.refresh();
+    }
+  }, [state, router]);
+
+  const fieldId = `recipients-${invoiceId}`;
+
+  return (
+    <form action={formAction} className="space-y-3 rounded-xl bg-slate-50 p-5">
+      <input type="hidden" name="invoiceId" value={invoiceId} />
+
+      <h4 className="font-semibold text-slate-900">Invoice goes to</h4>
+
+      <ActionBanner state={state} />
+
+      <p className="text-sm text-slate-600">
+        <strong>{ownerEmail}</strong> (the account that submitted) always
+        receives it.
+      </p>
+
+      <label
+        htmlFor={fieldId}
+        className="block text-sm font-medium text-slate-700"
+      >
+        Also send to (one email per line)
+      </label>
+
+      <textarea
+        id={fieldId}
+        name="recipientEmails"
+        rows={3}
+        value={emails}
+        onChange={(event) => setEmails(event.target.value)}
+        disabled={pending}
+        placeholder="name@example.com"
+        className="w-full rounded-lg border bg-white p-2.5 text-sm disabled:opacity-50"
+      />
+
+      <div className="flex flex-wrap gap-3">
+        <button
+          type="submit"
+          name="intent"
+          value="save"
+          disabled={pending}
+          className="rounded-lg border bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-100 disabled:opacity-50"
+        >
+          Save
+        </button>
+
+        <button
+          type="submit"
+          name="intent"
+          value="send"
+          disabled={pending}
+          className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+        >
+          {pending ? "Working…" : "Save and email invoice"}
+        </button>
+      </div>
+    </form>
   );
 }
 

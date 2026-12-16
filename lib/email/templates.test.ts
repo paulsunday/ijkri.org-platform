@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { manuscriptReceivedEmail } from "./templates";
+import { invoiceCopyEmail, manuscriptReceivedEmail } from "./templates";
 
 describe("manuscriptReceivedEmail", () => {
   it("includes the manuscript ID, title, and submission link in both formats", () => {
@@ -35,5 +35,40 @@ describe("manuscriptReceivedEmail", () => {
 
     expect(result.html).not.toContain("<script>alert(1)</script>");
     expect(result.html).toContain("&lt;script&gt;");
+  });
+});
+
+describe("invoiceCopyEmail", () => {
+  const input = {
+    journalName: "IJKRI",
+    manuscriptTitle: "Costs & <b>benefits</b>",
+    invoiceNumber: "APC-2026-1216-ABC123",
+    amount: "97.00",
+    currency: "USD",
+    dueDate: "23 December 2026",
+    billedToName: "Super Admin",
+    invoiceUrl: "https://ijkri.org/author/invoices/inv1",
+    contactUrl: "https://ijkri.org/contact",
+    hasAttachment: true,
+  };
+
+  it("states the amount, due date and whose account can pay", () => {
+    const result = invoiceCopyEmail(input);
+
+    expect(result.subject).toContain("APC-2026-1216-ABC123");
+    for (const body of [result.text, result.html]) {
+      expect(body).toContain("$97.00");
+      expect(body).toContain("23 December 2026");
+      expect(body).toContain("Super Admin");
+      expect(body).toContain("attached as a PDF");
+    }
+    expect(result.html).not.toContain("<b>benefits</b>");
+  });
+
+  it("does not promise an attachment that is missing", () => {
+    const result = invoiceCopyEmail({ ...input, hasAttachment: false });
+
+    expect(result.text).not.toContain("attached");
+    expect(result.html).not.toContain("attached");
   });
 });

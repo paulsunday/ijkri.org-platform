@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 
 import { isSuperAdmin, requireAnyActionRole } from "@/lib/auth/permissions";
 import { EDITORIAL_ROLES } from "@/lib/auth/role-groups";
@@ -15,6 +16,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
 import { renderAcceptanceLetterPdf } from "@/lib/letters/render-acceptance-letter";
+import { emailInvoice } from "@/lib/invoices/email-invoice";
 import { createApcInvoice } from "@/lib/payments/create-apc-invoice";
 import type { Invoice } from "@/lib/generated/prisma";
 import { recordReferralEvent } from "@/lib/ambassador/referral-events";
@@ -470,6 +472,7 @@ export async function sendEditorialDecision(formData: FormData) {
         amount: true,
         currency: true,
         dueAt: true,
+        recipientEmails: true,
       },
     });
 
@@ -542,6 +545,25 @@ export async function sendEditorialDecision(formData: FormData) {
       emailContent,
       attachments: acceptanceLetterAttachment,
     });
+
+    // The submitting account has the invoice in the email above; everyone
+    // else on the invoice gets their own copy.
+    if (acceptedInvoice && acceptedInvoice.recipientEmails.length > 0) {
+      after(async () => {
+        try {
+          await emailInvoice({
+            invoiceId: acceptedInvoice.id,
+            to: acceptedInvoice.recipientEmails,
+            sentById: editor.id,
+          });
+        } catch (error) {
+          logger.error("Invoice copies could not be sent", error, {
+            event: "INVOICE_COPIES_FAILED",
+            submissionId,
+          });
+        }
+      });
+    }
   }
 
   if (decision === "REJECTED") {

@@ -4,8 +4,15 @@ import { requireAnyRole } from "@/lib/auth/permissions";
 import { ADMIN_ROLES } from "@/lib/auth/role-groups";
 import { prisma } from "@/lib/prisma";
 
-import { RecordManualPaymentForm, WaiveInvoiceForm } from "./InvoiceForms";
+import {
+  InvoiceRecipientsForm,
+  RecordManualPaymentForm,
+  WaiveInvoiceForm,
+} from "./InvoiceForms";
 import { displayMoney } from "@/lib/money";
+
+// Emailing an invoice renders its PDF first.
+export const maxDuration = 60;
 
 function formatStatus(value: string) {
   return value
@@ -114,8 +121,8 @@ export default async function AdminInvoicesPage() {
 
         <p className="mt-3 text-gray-600">
           Every Article Processing Charge invoice, including ones no author
-          has attempted to pay yet. Waive an invoice or record an approved
-          manual/offline payment here.
+          has attempted to pay yet. Choose who an invoice is emailed to, waive
+          it, or record an approved manual/offline payment here.
         </p>
       </header>
 
@@ -264,6 +271,16 @@ export default async function AdminInvoicesPage() {
 
                   {(canWaive || canRecordManualPayment) && (
                     <div className="mt-6 grid gap-4 border-t pt-6 md:grid-cols-2">
+                      {canRecordManualPayment && (
+                        <div className="md:col-span-2">
+                          <InvoiceRecipientsForm
+                            invoiceId={invoice.id}
+                            ownerEmail={invoice.user.email}
+                            recipientEmails={invoice.recipientEmails}
+                          />
+                        </div>
+                      )}
+
                       {canRecordManualPayment && (
                         <RecordManualPaymentForm invoiceId={invoice.id} />
                       )}

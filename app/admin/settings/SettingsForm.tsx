@@ -41,6 +41,8 @@ type JournalForSettings = {
   apcAmount: string;
   subscriptionAmount: string;
   articlePrice: string;
+  invoiceCopyEmails: string[];
+  invoiceDueDays: number;
   ngnExchangeRate: string;
   apcEnabled: boolean;
   articlesPaid: boolean;
@@ -337,6 +339,54 @@ export function SettingsForm({
               disabled={pending}
               className="w-full rounded-lg border px-3 py-2.5 text-sm"
             />
+          </div>
+        </div>
+
+        <div className="mt-5 grid gap-5 md:grid-cols-4">
+          <div>
+            <label
+              htmlFor="invoiceDueDays"
+              className="mb-1.5 block text-sm font-semibold text-slate-700"
+            >
+              Days to pay an invoice
+            </label>
+
+            <input
+              id="invoiceDueDays"
+              name="invoiceDueDays"
+              type="number"
+              min="1"
+              max="365"
+              step="1"
+              required
+              defaultValue={journal.invoiceDueDays}
+              disabled={pending}
+              className="w-full rounded-lg border px-3 py-2.5 text-sm"
+            />
+          </div>
+
+          <div className="md:col-span-3">
+            <label
+              htmlFor="invoiceCopyEmails"
+              className="mb-1.5 block text-sm font-semibold text-slate-700"
+            >
+              Copy every new APC invoice to
+            </label>
+
+            <textarea
+              id="invoiceCopyEmails"
+              name="invoiceCopyEmails"
+              rows={2}
+              placeholder="One email per line"
+              defaultValue={journal.invoiceCopyEmails.join("\n")}
+              disabled={pending}
+              className="w-full rounded-lg border px-3 py-2.5 text-sm"
+            />
+
+            <p className="mt-1.5 text-xs text-slate-500">
+              The submitting account and the corresponding author always
+              receive the invoice.
+            </p>
           </div>
         </div>
       </section>

@@ -3,6 +3,7 @@ import type {
     Prisma,
 } from "@/lib/generated/prisma";
 
+import { defaultInvoiceRecipients } from "@/lib/invoices/recipients";
 import { generateInvoiceNumber } from "@/lib/payments/invoice-number";
 
 type TransactionClient = Prisma.TransactionClient;
@@ -16,7 +17,16 @@ type SubmissionWithInvoiceContext =
                     apcAmount: true;
                     currency: true;
                     isActive: true;
+                    invoiceCopyEmails: true;
+                    invoiceDueDays: true;
                 };
+            };
+            author: {
+                select: { email: true };
+            };
+            submissionAuthors: {
+                where: { isCorresponding: true };
+                select: { email: true };
             };
             invoice: true;
         };
@@ -47,7 +57,16 @@ export async function createApcInvoice(
                     apcAmount: true,
                     currency: true,
                     isActive: true,
+                    invoiceCopyEmails: true,
+                    invoiceDueDays: true,
                 },
+            },
+            author: {
+                select: { email: true },
+            },
+            submissionAuthors: {
+                where: { isCorresponding: true },
+                select: { email: true },
             },
             invoice: true,
         },
@@ -77,7 +96,9 @@ export async function createApcInvoice(
     }
 
     const dueAt = new Date();
-    dueAt.setUTCDate(dueAt.getUTCDate() + 14);
+    dueAt.setUTCDate(
+        dueAt.getUTCDate() + submission.journal.invoiceDueDays,
+    );
 
     const invoice = await tx.invoice.create({
         data: {
@@ -89,6 +110,13 @@ export async function createApcInvoice(
             currency: submission.journal.currency,
             status: "PENDING",
             dueAt,
+            recipientEmails: defaultInvoiceRecipients({
+                ownerEmail: submission.author.email,
+                correspondingEmails: submission.submissionAuthors.map(
+                    (author) => author.email,
+                ),
+                copyEmails: submission.journal.invoiceCopyEmails,
+            }),
         },
     });
 

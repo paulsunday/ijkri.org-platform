@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { requireAnyActionRole } from "@/lib/auth/permissions";
 import { ADMIN_ROLES } from "@/lib/auth/role-groups";
 import { Prisma } from "@/lib/generated/prisma";
+import { parseEmailList } from "@/lib/invoices/recipients";
 import { prisma } from "@/lib/prisma";
 import {
     runFormAction,
@@ -365,6 +366,22 @@ export async function updateJournalSettings(
         "Single article price",
     );
 
+    const invoiceCopyEmails = parseEmailList(
+        String(formData.get("invoiceCopyEmails") || ""),
+    );
+
+    const invoiceDueDays = Number(formData.get("invoiceDueDays"));
+
+    if (
+        !Number.isInteger(invoiceDueDays) ||
+        invoiceDueDays < 1 ||
+        invoiceDueDays > 365
+    ) {
+        throw new Error(
+            "Days to pay an invoice must be a whole number from 1 to 365.",
+        );
+    }
+
     // Payments are taken in US dollars only: no conversion rate.
     const ngnExchangeRate = null;
 
@@ -499,6 +516,8 @@ export async function updateJournalSettings(
                 apcAmount,
                 subscriptionAmount,
                 articlePrice,
+                invoiceCopyEmails,
+                invoiceDueDays,
                 ngnExchangeRate,
                 ...paymentSwitches,
                 currency: currencyValue as

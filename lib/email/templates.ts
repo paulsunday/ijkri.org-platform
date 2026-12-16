@@ -1408,6 +1408,92 @@ export function manuscriptAcceptedEmail({
   };
 }
 
+/** Invoice copy for the corresponding author and other named recipients. */
+export function invoiceCopyEmail({
+  journalName: selectedJournalName,
+  manuscriptTitle,
+  invoiceNumber,
+  amount,
+  currency,
+  dueDate,
+  billedToName,
+  invoiceUrl,
+  contactUrl,
+  hasAttachment,
+}: {
+  journalName: string;
+  manuscriptTitle: string;
+  invoiceNumber: string;
+  amount: string;
+  currency: string;
+  dueDate: string | null;
+  billedToName: string;
+  invoiceUrl: string;
+  contactUrl: string;
+  hasAttachment: boolean;
+}) {
+  const total = displayMoney(amount, currency);
+
+  const howToPay =
+    `To pay online, sign in to the IJKRI account that submitted the ` +
+    `manuscript (${billedToName}) and open the invoice. If you don't have ` +
+    `access to that account, contact us and we will help you pay.`;
+
+  return {
+    subject: `${journalShortName}: Invoice ${invoiceNumber}${
+      dueDate ? `, due ${dueDate}` : ""
+    }`,
+
+    text: [
+      "Hello,",
+      "",
+      `This is the article processing charge invoice for a manuscript accepted by ${selectedJournalName}.`,
+      "",
+      `Manuscript: ${manuscriptTitle}`,
+      `Invoice: ${invoiceNumber}`,
+      `Amount: ${total}`,
+      ...(dueDate ? [`Due by: ${dueDate}`] : []),
+      ...(hasAttachment ? ["", "The invoice is attached as a PDF."] : []),
+      "",
+      howToPay,
+      `Open the invoice: ${invoiceUrl}`,
+      `Contact us: ${contactUrl}`,
+    ].join("\n"),
+
+    html: emailLayout({
+      heading: "Article processing charge invoice",
+      content: `
+        <p>Hello,</p>
+
+        <p>
+          This is the article processing charge invoice for a manuscript
+          accepted by <strong>${escapeHtml(selectedJournalName)}</strong>.
+        </p>
+
+        ${informationBox({
+          title: "Manuscript title",
+          content: escapeHtml(manuscriptTitle),
+        })}
+
+        ${informationBox({
+          title: `Invoice ${invoiceNumber}`,
+          content:
+            `<strong>${escapeHtml(total)}</strong>` +
+            (dueDate ? `, due by ${escapeHtml(dueDate)}` : ""),
+        })}
+
+        ${hasAttachment ? "<p>The invoice is attached as a PDF.</p>" : ""}
+
+        <p>${escapeHtml(howToPay)}</p>
+
+        ${emailButton({ url: invoiceUrl, label: "Open Invoice" })}
+
+        <p><a href="${escapeHtml(contactUrl)}">Contact the journal</a></p>
+      `,
+    }),
+  };
+}
+
 export function manuscriptReceivedEmail({
   authorName,
   journalName: selectedJournalName,

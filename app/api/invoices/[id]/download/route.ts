@@ -4,9 +4,12 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import {
+  buildInvoiceDocumentData,
+  invoiceDocumentInclude,
+} from "@/lib/invoices/invoice-document";
+import {
   renderInvoiceImage,
   renderInvoicePdf,
-  type InvoiceDocumentData,
 } from "@/lib/invoices/render-invoice";
 
 export const runtime = "nodejs";
@@ -61,32 +64,7 @@ export async function GET(request: Request, { params }: RouteContext) {
 
   const invoice = await prisma.invoice.findUnique({
     where: { id },
-    include: {
-      journal: {
-        select: {
-          name: true,
-          contactEmail: true,
-          websiteUrl: true,
-        },
-      },
-      submission: {
-        select: {
-          title: true,
-        },
-      },
-      user: {
-        select: {
-          name: true,
-          email: true,
-          affiliation: true,
-          country: true,
-        },
-      },
-      payments: {
-        orderBy: { createdAt: "desc" },
-        take: 1,
-      },
-    },
+    include: invoiceDocumentInclude,
   });
 
   if (!invoice) {
@@ -111,45 +89,7 @@ export async function GET(request: Request, { params }: RouteContext) {
     );
   }
 
-  const latestPayment = invoice.payments[0] ?? null;
-
-  const data: InvoiceDocumentData = {
-    invoiceNumber: invoice.invoiceNumber,
-    status: invoice.status,
-    currency: invoice.currency,
-    amount: invoice.amount.toNumber(),
-    createdAt: invoice.createdAt,
-    dueAt: invoice.dueAt,
-    paidAt: invoice.paidAt,
-    waivedAt: invoice.waivedAt,
-    waivedAmount: invoice.waivedAmount ? invoice.waivedAmount.toNumber() : null,
-    waivedReason: invoice.waivedReason,
-    voidedAt: invoice.voidedAt,
-
-    journalName: invoice.journal.name,
-    journalContactEmail: invoice.journal.contactEmail,
-    journalWebsiteUrl: invoice.journal.websiteUrl,
-
-    billedToName: invoice.user.name,
-    billedToEmail: invoice.user.email,
-    billedToAffiliation: invoice.user.affiliation,
-    billedToCountry: invoice.user.country,
-
-    manuscriptTitle: invoice.submission?.title ?? "Article Processing Charge",
-
-    latestPayment: latestPayment
-      ? {
-          reference:
-            latestPayment.providerReference ?? latestPayment.internalReference,
-          status: latestPayment.status,
-          amount: latestPayment.amount.toNumber(),
-          currency: latestPayment.currency,
-          paidAt: latestPayment.paidAt,
-          createdAt: latestPayment.createdAt,
-          provider: latestPayment.provider,
-        }
-      : null,
-  };
+  const data = buildInvoiceDocumentData(invoice);
 
   const fileName = sanitiseFileName(
     `invoice-${invoice.invoiceNumber}.${format}`,

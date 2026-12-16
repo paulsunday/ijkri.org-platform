@@ -43,6 +43,10 @@ model Invoice {
   submissionId  String        @unique
   userId        String
   invoiceNumber String        @unique
+
+  // Emailed this invoice as well as the submitting account (userId).
+  recipientEmails String[] @default([])
+
   amount        Decimal       @db.Decimal(10, 2)
   currency      Currency      @default(USD)
   status        InvoiceStatus @default(PENDING)
@@ -368,6 +372,10 @@ model Journal {
   subscriptionAmount Decimal  @default(6.00) @db.Decimal(10, 2)
   articlePrice       Decimal  @default(2.00) @db.Decimal(10, 2)
   currency           Currency @default(USD)
+
+  // Copied on every new APC invoice, and days allowed for payment.
+  invoiceCopyEmails String[] @default([])
+  invoiceDueDays    Int      @default(7)
 
   // Naira per 1 unit of `currency`. When set, payers can choose to pay
   // the Naira equivalent; when null, only `currency` is offered.

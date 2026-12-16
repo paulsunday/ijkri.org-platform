@@ -183,6 +183,8 @@ export default async function AdminSettingsPage({
             journal.subscriptionAmount,
           ),
           articlePrice: formatDecimal(journal.articlePrice),
+          invoiceCopyEmails: journal.invoiceCopyEmails,
+          invoiceDueDays: journal.invoiceDueDays,
           ngnExchangeRate: journal.ngnExchangeRate
             ? journal.ngnExchangeRate.toString()
             : "",

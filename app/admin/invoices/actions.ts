@@ -6,6 +6,8 @@ import { requireAnyActionRole } from "@/lib/auth/permissions";
 import { ADMIN_ROLES } from "@/lib/auth/role-groups";
 import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
+import { emailInvoice } from "@/lib/invoices/email-invoice";
+import { parseEmailList, uniqueEmails } from "@/lib/invoices/recipients";
 import { sendPublicationAgreement } from "@/lib/agreements/send-agreement";
 
 async function sendAgreementSafely(submissionId: string) {
@@ -266,5 +268,78 @@ export async function recordManualPayment(
     await sendAgreementSafely(invoice.submissionId);
 
     return `Invoice ${invoice.invoiceNumber} marked as paid.`;
+    });
+}
+
+/**
+ * Saves who else an unpaid invoice goes to. With intent "send", also emails
+ * it to them and to the submitting account.
+ */
+export async function updateInvoiceRecipients(
+    _previousState: InvoiceActionState,
+    formData: FormData,
+): Promise<InvoiceActionState> {
+    return runInvoiceAction(async () => {
+    const administrator = await requireAnyActionRole(ADMIN_ROLES);
+
+    const invoice = await loadInvoiceForAction(
+        String(formData.get("invoiceId") || "").trim(),
+    );
+
+    if (invoice.status !== "PENDING" && invoice.status !== "OVERDUE") {
+        throw new Error("Only an unpaid invoice can be emailed.");
+    }
+
+    const [ownerEmail] = uniqueEmails([invoice.user.email]);
+
+    const recipientEmails = parseEmailList(
+        String(formData.get("recipientEmails") || ""),
+    ).filter((email) => email !== ownerEmail);
+
+    await prisma.$transaction([
+        prisma.invoice.update({
+            where: {
+                id: invoice.id,
+            },
+            data: {
+                recipientEmails,
+            },
+        }),
+        prisma.activityLog.create({
+            data: {
+                userId: administrator.id,
+                action: "UPDATE",
+                entity: "Invoice",
+                entityId: invoice.id,
+                metadata: {
+                    event: "APC_INVOICE_RECIPIENTS_UPDATED",
+                    invoiceNumber: invoice.invoiceNumber,
+                    previousRecipients: invoice.recipientEmails,
+                    recipients: recipientEmails,
+                },
+            },
+        }),
+    ]);
+
+    refreshInvoicePages(invoice.id, invoice.submissionId);
+
+    if (formData.get("intent") !== "send") {
+        return "Recipients saved. Nothing has been emailed.";
+    }
+
+    const { sent, failed } = await emailInvoice({
+        invoiceId: invoice.id,
+        to: uniqueEmails([invoice.user.email, ...recipientEmails]),
+        sentById: administrator.id,
+    });
+
+    if (failed.length > 0) {
+        throw new Error(
+            `Recipients saved, but the invoice could not be emailed to ${failed.join(", ")}.` +
+            (sent.length > 0 ? ` Sent to ${sent.join(", ")}.` : ""),
+        );
+    }
+
+    return `Invoice emailed to ${sent.join(", ")}.`;
     });
 }
