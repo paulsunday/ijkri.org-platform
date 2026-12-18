@@ -176,6 +176,15 @@ export async function sendEditorialDecision(formData: FormData) {
         },
       },
 
+      // The APC invoice is addressed to the corresponding author, even
+      // when an editor or admin submitted the manuscript for them.
+      submissionAuthors: {
+        where: { isCorresponding: true },
+        orderBy: { sortOrder: "asc" },
+        take: 1,
+        select: { fullName: true },
+      },
+
       journal: {
         select: {
           id: true,
@@ -477,7 +486,8 @@ export async function sendEditorialDecision(formData: FormData) {
     });
 
     const emailContent = manuscriptAcceptedEmail({
-      authorName: submission.author.name,
+      authorName:
+        submission.submissionAuthors[0]?.fullName ?? submission.author.name,
       journalName: submission.journal.name,
       manuscriptTitle: submission.title,
       decisionComments: comments,
