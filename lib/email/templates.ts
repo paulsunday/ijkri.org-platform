@@ -1417,6 +1417,7 @@ export function invoiceCopyEmail({
   currency,
   dueDate,
   addresseeName,
+  payUrl,
   contactUrl,
   hasAttachment,
 }: {
@@ -1428,14 +1429,19 @@ export function invoiceCopyEmail({
   dueDate: string | null;
   /** The corresponding author the invoice is made out to. */
   addresseeName: string | null;
+  /** Signed Paystack pay link; null once the invoice can't be paid online. */
+  payUrl: string | null;
   contactUrl: string;
   hasAttachment: boolean;
 }) {
   const total = displayMoney(amount, currency);
 
-  const howToPay =
-    `To pay this invoice, contact the journal using the link below and ` +
-    `we will help you complete the payment.`;
+  const howToPay = payUrl
+    ? `You can pay this invoice online through Paystack using the link ` +
+      `below. You don't need to sign in. If you have any trouble paying, ` +
+      `contact the journal and we will help.`
+    : `To pay this invoice, contact the journal using the link below and ` +
+      `we will help you complete the payment.`;
 
   return {
     subject: `${journalShortName}: Invoice ${invoiceNumber}${
@@ -1454,6 +1460,7 @@ export function invoiceCopyEmail({
       ...(hasAttachment ? ["", "The invoice is attached as a PDF."] : []),
       "",
       howToPay,
+      ...(payUrl ? [`Pay with Paystack: ${payUrl}`] : []),
       `Contact us: ${contactUrl}`,
     ].join("\n"),
 
@@ -1483,7 +1490,12 @@ export function invoiceCopyEmail({
 
         <p>${escapeHtml(howToPay)}</p>
 
-        ${emailButton({ url: contactUrl, label: "Contact the Journal" })}
+        ${
+          payUrl
+            ? `${emailButton({ url: payUrl, label: "Pay with Paystack" })}
+        <p><a href="${escapeHtml(contactUrl)}">Contact the journal</a></p>`
+            : emailButton({ url: contactUrl, label: "Contact the Journal" })
+        }
       `,
     }),
   };

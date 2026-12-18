@@ -47,6 +47,7 @@ describe("invoiceCopyEmail", () => {
     currency: "USD",
     dueDate: "23 December 2026",
     addresseeName: "Victor Ifeanyi Eneh",
+    payUrl: "https://ijkri.org/pay/invoice/inv1?t=sig",
     contactUrl: "https://ijkri.org/contact",
     hasAttachment: true,
   };
@@ -58,7 +59,8 @@ describe("invoiceCopyEmail", () => {
     for (const body of [result.text, result.html]) {
       expect(body).toContain("$97.00");
       expect(body).toContain("23 December 2026");
-      expect(body).toContain("contact the journal");
+      expect(body).toContain("Paystack");
+      expect(body).toContain("https://ijkri.org/pay/invoice/inv1?t=sig");
       expect(body).toContain("Dear Victor Ifeanyi Eneh,");
       expect(body).toContain("attached as a PDF");
     }
@@ -70,5 +72,14 @@ describe("invoiceCopyEmail", () => {
 
     expect(result.text).not.toContain("attached");
     expect(result.html).not.toContain("attached");
+  });
+
+  it("falls back to contacting the journal when there is no pay link", () => {
+    const result = invoiceCopyEmail({ ...input, payUrl: null });
+
+    for (const body of [result.text, result.html]) {
+      expect(body).toContain("contact the journal");
+      expect(body).not.toContain("/pay/invoice/");
+    }
   });
 });

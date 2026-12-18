@@ -1,4 +1,8 @@
 import type { Prisma } from "@/lib/generated/prisma";
+import {
+  invoicePayUrl,
+  isInvoicePayable,
+} from "@/lib/invoices/pay-link";
 import type { InvoiceDocumentData } from "@/lib/invoices/render-invoice";
 
 /** Everything the invoice PDF needs. Shared by the download and the email. */
@@ -46,6 +50,12 @@ export type InvoiceForDocument = Prisma.InvoiceGetPayload<{
   include: typeof invoiceDocumentInclude;
 }>;
 
+function invoicePayLink(invoiceId: string): string | null {
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL;
+
+  return appUrl ? invoicePayUrl(appUrl, invoiceId) : null;
+}
+
 export function buildInvoiceDocumentData(
   invoice: InvoiceForDocument,
 ): InvoiceDocumentData {
@@ -86,6 +96,8 @@ export function buildInvoiceDocumentData(
     billedToCountry: billedTo.country,
 
     manuscriptTitle: invoice.submission?.title ?? "Article Processing Charge",
+
+    payUrl: isInvoicePayable(invoice.status) ? invoicePayLink(invoice.id) : null,
 
     latestPayment: latestPayment
       ? {

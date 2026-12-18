@@ -22,6 +22,8 @@ const PUBLIC_ROUTES = [
   "/issues",
   "/peer-review",
   "/privacy",
+  // Signed invoice pay links, for payers who can't sign in.
+  "/pay",
   "/publication-ethics",
   "/resources",
   "/reviewer-centre",

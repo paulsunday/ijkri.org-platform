@@ -26,6 +26,9 @@ export type InvoiceDocumentData = {
 
   manuscriptTitle: string;
 
+  /** Signed link to pay online through Paystack, while the invoice is payable. */
+  payUrl: string | null;
+
   latestPayment: {
     reference: string;
     status: string;
@@ -228,6 +231,16 @@ function buildInvoiceHtml(data: InvoiceDocumentData): string {
     </table>
 
     ${paymentSection}
+
+    ${
+      data.payUrl
+        ? `<div style="margin-top:28px; padding:16px 18px; border:1px solid #bbf7d0; background:#f0fdf4; border-radius:8px;">
+      <p style="margin:0 0 10px; font-size:13px; font-weight:600; color:#14532d;">Pay online with Paystack</p>
+      <a href="${escapeHtml(data.payUrl)}" style="display:inline-block; padding:8px 16px; background:#15803d; color:#ffffff; border-radius:6px; font-size:13px; font-weight:600; text-decoration:none;">Pay this invoice</a>
+      <p style="margin:10px 0 0; font-size:11px; color:#334155; word-break:break-all;">Or open this link: <a href="${escapeHtml(data.payUrl)}" style="color:#15803d;">${escapeHtml(data.payUrl)}</a></p>
+    </div>`
+        : ""
+    }
 
     <p style="margin-top:48px; font-size:11px; color:#94a3b8; border-top:1px solid #e2e8f0; padding-top:16px;">
       This invoice was generated automatically by ${escapeHtml(data.journalName)} and reflects the Article Processing Charge

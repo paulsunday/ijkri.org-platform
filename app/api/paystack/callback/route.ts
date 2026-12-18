@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import {
+    invoicePayPath,
+    isPayLinkReference,
+} from "@/lib/invoices/pay-link";
 import { completePayment } from "@/lib/payments/complete-payment";
 import {
     paystackAmountCovers,
@@ -25,6 +29,7 @@ function getApplicationUrl(request: NextRequest) {
 
 type RedirectablePayment = {
     purpose: string;
+    internalReference: string;
     invoice: {
         id: string;
     } | null;
@@ -40,10 +45,30 @@ type RedirectablePayment = {
     } | null;
 };
 
-/** Payment status/success page, which also re-checks with Paystack. */
-function statusPageUrl(request: NextRequest, reference: string) {
+/**
+ * Where the payer lands after Paystack: the payment status page, which
+ * also re-checks with Paystack. A payment started from an invoice's pay
+ * link goes back to that link's page instead, because the payer may not
+ * be able to sign in to the account the payment belongs to.
+ */
+function statusPageUrl(
+    request: NextRequest,
+    payment: {
+        internalReference: string;
+        invoice: { id: string } | null;
+    },
+) {
+    if (payment.invoice && isPayLinkReference(payment.internalReference)) {
+        const url = new URL(
+            invoicePayPath(payment.invoice.id),
+            getApplicationUrl(request),
+        );
+        url.searchParams.set("payment", "success");
+        return url;
+    }
+
     const url = new URL("/payment/status", getApplicationUrl(request));
-    url.searchParams.set("reference", reference);
+    url.searchParams.set("reference", payment.internalReference);
     return url;
 }
 
@@ -79,6 +104,11 @@ function buildRedirectUrl({
         path = `/articles/${payment.articlePurchase.article.slug}`;
     } else if (payment.purpose === "RESEARCH_TOOLKIT") {
         path = "/toolkit";
+    } else if (
+        payment.invoice &&
+        isPayLinkReference(payment.internalReference)
+    ) {
+        path = invoicePayPath(payment.invoice.id);
     } else if (payment.invoice) {
         path = `/author/invoices/${payment.invoice.id}`;
     }
@@ -220,7 +250,7 @@ export async function GET(
      */
     if (payment.status === "PAID") {
         return NextResponse.redirect(
-            statusPageUrl(request, payment.internalReference),
+            statusPageUrl(request, payment),
         );
     }
 
@@ -547,7 +577,7 @@ export async function GET(
         });
 
         return NextResponse.redirect(
-            statusPageUrl(request, payment.internalReference),
+            statusPageUrl(request, payment),
         );
     } catch (error) {
         const failureReason =
@@ -588,7 +618,7 @@ export async function GET(
         // The status page re-checks with Paystack, so a temporary
         // verification error doesn't leave a paying student stuck.
         return NextResponse.redirect(
-            statusPageUrl(request, payment.internalReference),
+            statusPageUrl(request, payment),
         );
     }
 }

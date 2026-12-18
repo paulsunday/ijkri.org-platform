@@ -6,6 +6,10 @@ import {
   buildInvoiceDocumentData,
   invoiceDocumentInclude,
 } from "@/lib/invoices/invoice-document";
+import {
+  invoicePayUrl,
+  isInvoicePayable,
+} from "@/lib/invoices/pay-link";
 import { renderInvoicePdf } from "@/lib/invoices/render-invoice";
 import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
@@ -68,6 +72,9 @@ export async function emailInvoice({
       : null,
     addresseeName:
       invoice.submission?.submissionAuthors[0]?.fullName ?? null,
+    payUrl: isInvoicePayable(invoice.status)
+      ? invoicePayUrl(appUrl, invoice.id)
+      : null,
     contactUrl: `${appUrl}/contact`,
     hasAttachment: Boolean(attachments),
   });
