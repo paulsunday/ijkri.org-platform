@@ -1416,8 +1416,7 @@ export function invoiceCopyEmail({
   amount,
   currency,
   dueDate,
-  billedToName,
-  invoiceUrl,
+  addresseeName,
   contactUrl,
   hasAttachment,
 }: {
@@ -1427,17 +1426,16 @@ export function invoiceCopyEmail({
   amount: string;
   currency: string;
   dueDate: string | null;
-  billedToName: string;
-  invoiceUrl: string;
+  /** The corresponding author the invoice is made out to. */
+  addresseeName: string | null;
   contactUrl: string;
   hasAttachment: boolean;
 }) {
   const total = displayMoney(amount, currency);
 
   const howToPay =
-    `To pay online, sign in to the IJKRI account that submitted the ` +
-    `manuscript (${billedToName}) and open the invoice. If you don't have ` +
-    `access to that account, contact us and we will help you pay.`;
+    `To pay this invoice, contact the journal using the link below and ` +
+    `we will help you complete the payment.`;
 
   return {
     subject: `${journalShortName}: Invoice ${invoiceNumber}${
@@ -1445,7 +1443,7 @@ export function invoiceCopyEmail({
     }`,
 
     text: [
-      "Hello,",
+      addresseeName ? `Dear ${addresseeName},` : "Hello,",
       "",
       `This is the article processing charge invoice for a manuscript accepted by ${selectedJournalName}.`,
       "",
@@ -1456,14 +1454,13 @@ export function invoiceCopyEmail({
       ...(hasAttachment ? ["", "The invoice is attached as a PDF."] : []),
       "",
       howToPay,
-      `Open the invoice: ${invoiceUrl}`,
       `Contact us: ${contactUrl}`,
     ].join("\n"),
 
     html: emailLayout({
       heading: "Article processing charge invoice",
       content: `
-        <p>Hello,</p>
+        <p>${addresseeName ? `Dear ${escapeHtml(addresseeName)},` : "Hello,"}</p>
 
         <p>
           This is the article processing charge invoice for a manuscript
@@ -1486,9 +1483,7 @@ export function invoiceCopyEmail({
 
         <p>${escapeHtml(howToPay)}</p>
 
-        ${emailButton({ url: invoiceUrl, label: "Open Invoice" })}
-
-        <p><a href="${escapeHtml(contactUrl)}">Contact the journal</a></p>
+        ${emailButton({ url: contactUrl, label: "Contact the Journal" })}
       `,
     }),
   };

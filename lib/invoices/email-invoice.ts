@@ -66,8 +66,8 @@ export async function emailInvoice({
           year: "numeric",
         })
       : null,
-    billedToName: invoice.user.name,
-    invoiceUrl: `${appUrl}/author/invoices/${invoice.id}`,
+    addresseeName:
+      invoice.submission?.submissionAuthors[0]?.fullName ?? null,
     contactUrl: `${appUrl}/contact`,
     hasAttachment: Boolean(attachments),
   });

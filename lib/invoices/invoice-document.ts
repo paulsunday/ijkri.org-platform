@@ -13,6 +13,19 @@ export const invoiceDocumentInclude = {
   submission: {
     select: {
       title: true,
+      // The invoice is made out to the corresponding author, not to the
+      // account that submitted the manuscript (often an editor or admin).
+      submissionAuthors: {
+        where: { isCorresponding: true },
+        orderBy: { sortOrder: "asc" },
+        take: 1,
+        select: {
+          fullName: true,
+          email: true,
+          affiliation: true,
+          country: true,
+        },
+      },
     },
   },
   user: {
@@ -37,6 +50,18 @@ export function buildInvoiceDocumentData(
   invoice: InvoiceForDocument,
 ): InvoiceDocumentData {
   const latestPayment = invoice.payments[0] ?? null;
+  const correspondingAuthor = invoice.submission?.submissionAuthors[0];
+
+  // Falls back to the submitting account only when the manuscript has no
+  // corresponding author on record.
+  const billedTo = correspondingAuthor
+    ? {
+        name: correspondingAuthor.fullName,
+        email: correspondingAuthor.email,
+        affiliation: correspondingAuthor.affiliation,
+        country: correspondingAuthor.country,
+      }
+    : invoice.user;
 
   return {
     invoiceNumber: invoice.invoiceNumber,
@@ -55,10 +80,10 @@ export function buildInvoiceDocumentData(
     journalContactEmail: invoice.journal.contactEmail,
     journalWebsiteUrl: invoice.journal.websiteUrl,
 
-    billedToName: invoice.user.name,
-    billedToEmail: invoice.user.email,
-    billedToAffiliation: invoice.user.affiliation,
-    billedToCountry: invoice.user.country,
+    billedToName: billedTo.name,
+    billedToEmail: billedTo.email,
+    billedToAffiliation: billedTo.affiliation,
+    billedToCountry: billedTo.country,
 
     manuscriptTitle: invoice.submission?.title ?? "Article Processing Charge",
 

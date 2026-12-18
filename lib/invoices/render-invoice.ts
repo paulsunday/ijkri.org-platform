@@ -20,7 +20,7 @@ export type InvoiceDocumentData = {
   journalWebsiteUrl: string | null;
 
   billedToName: string;
-  billedToEmail: string;
+  billedToEmail: string | null;
   billedToAffiliation: string | null;
   billedToCountry: string | null;
 
@@ -172,7 +172,11 @@ function buildInvoiceHtml(data: InvoiceDocumentData): string {
         <td style="vertical-align:top; width:50%;">
           <p style="margin:0 0 6px; font-size:11px; letter-spacing:0.04em; text-transform:uppercase; color:#64748b;">Billed To</p>
           <p style="margin:0; font-size:14px; font-weight:600;">${escapeHtml(data.billedToName)}</p>
-          <p style="margin:2px 0 0; font-size:13px; color:#334155;">${escapeHtml(data.billedToEmail)}</p>
+          ${
+            data.billedToEmail
+              ? `<p style="margin:2px 0 0; font-size:13px; color:#334155;">${escapeHtml(data.billedToEmail)}</p>`
+              : ""
+          }
           ${
             data.billedToAffiliation
               ? `<p style="margin:2px 0 0; font-size:13px; color:#334155;">${escapeHtml(data.billedToAffiliation)}</p>`

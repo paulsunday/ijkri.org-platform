@@ -46,20 +46,20 @@ describe("invoiceCopyEmail", () => {
     amount: "97.00",
     currency: "USD",
     dueDate: "23 December 2026",
-    billedToName: "Super Admin",
-    invoiceUrl: "https://ijkri.org/author/invoices/inv1",
+    addresseeName: "Victor Ifeanyi Eneh",
     contactUrl: "https://ijkri.org/contact",
     hasAttachment: true,
   };
 
-  it("states the amount, due date and whose account can pay", () => {
+  it("states the amount, due date and how to pay", () => {
     const result = invoiceCopyEmail(input);
 
     expect(result.subject).toContain("APC-2026-1216-ABC123");
     for (const body of [result.text, result.html]) {
       expect(body).toContain("$97.00");
       expect(body).toContain("23 December 2026");
-      expect(body).toContain("Super Admin");
+      expect(body).toContain("contact the journal");
+      expect(body).toContain("Dear Victor Ifeanyi Eneh,");
       expect(body).toContain("attached as a PDF");
     }
     expect(result.html).not.toContain("<b>benefits</b>");
