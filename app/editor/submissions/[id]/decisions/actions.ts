@@ -17,6 +17,7 @@ import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
 import { renderAcceptanceLetterPdf } from "@/lib/letters/render-acceptance-letter";
 import { emailInvoice } from "@/lib/invoices/email-invoice";
+import { invoicePayUrl } from "@/lib/invoices/pay-link";
 import { createApcInvoice } from "@/lib/payments/create-apc-invoice";
 import type { Invoice } from "@/lib/generated/prisma";
 import { recordReferralEvent } from "@/lib/ambassador/referral-events";
@@ -505,7 +506,9 @@ export async function sendEditorialDecision(formData: FormData) {
               year: "numeric",
             })
             : null,
-          invoiceUrl: `${appUrl}/author/invoices/${acceptedInvoice.id}`,
+          // The signed pay link works whoever opens it, so an author
+          // whose manuscript an admin submitted can still pay.
+          invoiceUrl: invoicePayUrl(appUrl, acceptedInvoice.id),
         }
         : null,
     });
