@@ -108,21 +108,6 @@ const nextConfig: NextConfig = {
     ],
   },
 
-  async redirects() {
-    return [
-      /*
-       * The 2026 issues were renumbered from Volume 10 to Volume 3 in
-       * November 2026. Search engines still had the old addresses, which
-       * returned 404s; send them, and any old links, to the new ones.
-       */
-      {
-        source: "/issues/ijkri-volume-10-issue-:issue(\\d+)-2026",
-        destination: "/issues/ijkri-volume-3-issue-:issue-2026",
-        permanent: true,
-      },
-    ];
-  },
-
   async headers() {
     return [
       {
