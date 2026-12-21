@@ -104,6 +104,19 @@ describe("resolveCheckoutPrice", () => {
         expect(price.exchangeRate).toBeNull();
     });
 
+    it("charges APC invoices their exact amount, without the card fee", () => {
+        const price = resolveCheckoutPrice({
+            baseAmount: d(97),
+            baseCurrency: "USD",
+            chosenCurrency: "USD",
+            ngnExchangeRate: null,
+            addCardFee: false,
+        });
+
+        expect(price.currency).toBe("USD");
+        expect(price.amount.toFixed(2)).toBe("97.00");
+    });
+
     it("converts to Naira and rounds up to a whole Naira", () => {
         const price = resolveCheckoutPrice({
             baseAmount: d("2.00"),

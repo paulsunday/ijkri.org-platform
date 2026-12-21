@@ -1287,6 +1287,7 @@ export function manuscriptAcceptedEmail({
   reviewerComments,
   submissionUrl,
   apc,
+  apcWaived = false,
 }: {
   authorName: string;
   journalName: string;
@@ -1294,6 +1295,8 @@ export function manuscriptAcceptedEmail({
   decisionComments: string;
   reviewerComments?: (string | null | undefined)[];
   submissionUrl: string;
+  /** True when an administrator waived the APC at acceptance. */
+  apcWaived?: boolean;
   apc?: {
     invoiceNumber: string;
     amount: string;
@@ -1321,7 +1324,12 @@ export function manuscriptAcceptedEmail({
       apc.dueDate ? `Due by ${apc.dueDate}` : "",
       `Pay your invoice: ${apc.invoiceUrl}`,
     ].filter(Boolean)
-    : [];
+    : apcWaived
+      ? [
+        "",
+        "Article Processing Charge: waived. No payment is required.",
+      ]
+      : [];
 
   return {
     subject: `${journalShortName}: Your manuscript has been accepted`,
@@ -1376,7 +1384,12 @@ export function manuscriptAcceptedEmail({
                 : "") +
               `<br />Please pay this invoice from your author dashboard so your article can proceed to publication.`,
           })
-          : ""
+          : apcWaived
+            ? informationBox({
+              title: "Article Processing Charge",
+              content: "The Article Processing Charge for this manuscript has been <strong>waived</strong>. No payment is required.",
+            })
+            : ""
         }
 
         ${apc

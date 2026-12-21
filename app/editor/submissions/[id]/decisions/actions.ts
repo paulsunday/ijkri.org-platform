@@ -4,8 +4,13 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 
-import { isSuperAdmin, requireAnyActionRole } from "@/lib/auth/permissions";
-import { EDITORIAL_ROLES } from "@/lib/auth/role-groups";
+import {
+  hasRequiredRole,
+  isSuperAdmin,
+  requireAnyActionRole,
+} from "@/lib/auth/permissions";
+import { ADMIN_ROLES, EDITORIAL_ROLES } from "@/lib/auth/role-groups";
+import { sendPublicationAgreement } from "@/lib/agreements/send-agreement";
 import { sendEmail } from "@/lib/email/send-email";
 import {
   manuscriptAcceptedEmail,
@@ -129,6 +134,11 @@ export async function sendEditorialDecision(formData: FormData) {
     formData.get("revisionDeadline") || "",
   ).trim();
 
+  // An administrator may waive the APC while accepting, so the author is
+  // never sent an invoice to pay.
+  const waiveApc = formData.get("waiveApc") === "on";
+  const apcWaiverReason = String(formData.get("apcWaiverReason") || "").trim();
+
   if (!submissionId) {
     throw new Error("Submission ID is missing.");
   }
@@ -141,6 +151,20 @@ export async function sendEditorialDecision(formData: FormData) {
     throw new Error(
       "A decision letter or comments to the author are required.",
     );
+  }
+
+  if (waiveApc) {
+    if (decision !== "ACCEPTED") {
+      throw new Error("The APC can only be waived when accepting the manuscript.");
+    }
+
+    if (!hasRequiredRole(editor.roles, ADMIN_ROLES)) {
+      throw new Error("Only an administrator can waive the APC.");
+    }
+
+    if (!apcWaiverReason) {
+      throw new Error("Give a reason for waiving the APC.");
+    }
   }
 
   let revisionDeadline: Date | null = null;
@@ -358,7 +382,42 @@ export async function sendEditorialDecision(formData: FormData) {
     if (decision === "ACCEPTED" && submission.journal.apcEnabled) {
       const result = await createApcInvoice(tx, submissionId);
       invoice = result.invoice;
+
+      if (waiveApc && invoice.status !== "PAID" && invoice.status !== "WAIVED") {
+        const previousStatus = invoice.status;
+
+        invoice = await tx.invoice.update({
+          where: { id: invoice.id },
+          data: {
+            status: "WAIVED",
+            waivedAt: new Date(),
+            waivedAmount: invoice.amount,
+            waivedReason: apcWaiverReason,
+            waivedById: editor.id,
+          },
+        });
+
+        await tx.activityLog.create({
+          data: {
+            userId: editor.id,
+            action: "UPDATE",
+            entity: "Invoice",
+            entityId: invoice.id,
+            metadata: {
+              event: "APC_INVOICE_WAIVED",
+              invoiceNumber: invoice.invoiceNumber,
+              submissionId,
+              previousStatus,
+              waivedAmount: invoice.amount.toFixed(2),
+              waiverReason: apcWaiverReason,
+              waivedAtAcceptance: true,
+            },
+          },
+        });
+      }
     }
+
+    const apcWaived = invoice?.status === "WAIVED";
 
     if (submission.referrerReviewerId) {
       await recordReferralEvent(tx, {
@@ -388,16 +447,20 @@ export async function sendEditorialDecision(formData: FormData) {
 
         title:
           decision === "ACCEPTED" && invoice
-            ? "Article Accepted – APC Invoice Issued"
+            ? apcWaived
+              ? "Article Accepted – APC Waived"
+              : "Article Accepted – APC Invoice Issued"
             : decisionTitle,
 
         message:
           decision === "ACCEPTED" && invoice
-            ? `Your manuscript has been accepted. APC Invoice ${invoice.invoiceNumber} has been issued for ${displayMoney(invoice.amount, invoice.currency)}.`
+            ? apcWaived
+              ? "Your manuscript has been accepted. The Article Processing Charge has been waived, so no payment is required."
+              : `Your manuscript has been accepted. APC Invoice ${invoice.invoiceNumber} has been issued for ${displayMoney(invoice.amount, invoice.currency)}.`
             : decisionMessage,
 
         link:
-          decision === "ACCEPTED" && invoice
+          decision === "ACCEPTED" && invoice && !apcWaived
             ? `/author/invoices/${invoice.id}`
             : authorNotificationLink,
       },
@@ -483,8 +546,11 @@ export async function sendEditorialDecision(formData: FormData) {
         currency: true,
         dueAt: true,
         recipientEmails: true,
+        status: true,
       },
     });
+
+    const acceptedApcWaived = acceptedInvoice?.status === "WAIVED";
 
     const emailContent = manuscriptAcceptedEmail({
       authorName:
@@ -494,7 +560,8 @@ export async function sendEditorialDecision(formData: FormData) {
       decisionComments: comments,
       reviewerComments,
       submissionUrl,
-      apc: acceptedInvoice
+      apcWaived: acceptedApcWaived,
+      apc: acceptedInvoice && !acceptedApcWaived
         ? {
           invoiceNumber: acceptedInvoice.invoiceNumber,
           amount: acceptedInvoice.amount.toFixed(2),
@@ -561,7 +628,11 @@ export async function sendEditorialDecision(formData: FormData) {
 
     // The submitting account has the invoice in the email above; everyone
     // else on the invoice gets their own copy.
-    if (acceptedInvoice && acceptedInvoice.recipientEmails.length > 0) {
+    if (
+      acceptedInvoice &&
+      !acceptedApcWaived &&
+      acceptedInvoice.recipientEmails.length > 0
+    ) {
       after(async () => {
         try {
           await emailInvoice({
@@ -572,6 +643,21 @@ export async function sendEditorialDecision(formData: FormData) {
         } catch (error) {
           logger.error("Invoice copies could not be sent", error, {
             event: "INVOICE_COPIES_FAILED",
+            submissionId,
+          });
+        }
+      });
+    }
+
+    // A waived APC is settled, so the publication agreement goes out now,
+    // as it does when an administrator waives an invoice later.
+    if (acceptedApcWaived) {
+      after(async () => {
+        try {
+          await sendPublicationAgreement(submissionId);
+        } catch (error) {
+          logger.error("Failed to send publication agreement after APC waiver", error, {
+            event: "AGREEMENT_SEND_FAILED",
             submissionId,
           });
         }

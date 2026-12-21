@@ -68,6 +68,8 @@ export async function startInvoiceCheckout({
         baseCurrency: invoice.currency,
         chosenCurrency,
         ngnExchangeRate: invoice.journal.ngnExchangeRate,
+        // Authors pay the invoice amount only, never processing fees.
+        addCardFee: false,
     });
 
     /*
@@ -85,6 +87,7 @@ export async function startInvoiceCheckout({
             userId: invoice.userId,
             provider: "PAYSTACK",
             currency: price.currency,
+            amount: price.amount,
             customerEmail: payerEmail,
             internalReference: {
                 startsWith: referencePrefix,

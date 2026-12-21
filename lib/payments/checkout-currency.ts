@@ -98,12 +98,18 @@ export function resolveCheckoutPrice({
     chosenCurrency,
     ngnExchangeRate,
     supportedCurrencies,
+    addCardFee = true,
 }: {
     baseAmount: Prisma.Decimal;
     baseCurrency: CheckoutCurrency;
     chosenCurrency: CheckoutCurrency | null;
     ngnExchangeRate: Prisma.Decimal | null;
     supportedCurrencies?: CheckoutCurrency[];
+    /**
+     * Whether the payer covers Paystack's USD card fee. Authors don't:
+     * APC invoices are charged at exactly their amount.
+     */
+    addCardFee?: boolean;
 }): CheckoutPrice {
     const offered = getOfferedCheckoutCurrencies({
         baseCurrency,
@@ -124,7 +130,10 @@ export function resolveCheckoutPrice({
 
     if (currency === baseCurrency) {
         return {
-            amount: currency === "USD" ? withCardFee(baseAmount) : baseAmount,
+            amount:
+                currency === "USD" && addCardFee
+                    ? withCardFee(baseAmount)
+                    : baseAmount,
             currency,
             exchangeRate: null,
         };

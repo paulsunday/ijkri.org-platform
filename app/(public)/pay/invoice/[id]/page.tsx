@@ -175,6 +175,7 @@ export default async function PayInvoicePage({
                         <input type="hidden" name="t" value={t} />
 
                         <CurrencyChoice
+                            includeCardFee={false}
                             baseAmount={invoice.amount}
                             baseCurrency={invoice.currency}
                             ngnExchangeRate={invoice.journal.ngnExchangeRate}

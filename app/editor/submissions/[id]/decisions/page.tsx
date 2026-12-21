@@ -2,10 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import {
+  hasRequiredRole,
   isSuperAdmin,
   requireAnyRole,
 } from "@/lib/auth/permissions";
-import { EDITORIAL_ROLES } from "@/lib/auth/role-groups";
+import { ADMIN_ROLES, EDITORIAL_ROLES } from "@/lib/auth/role-groups";
+import { displayMoney } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 
 import {
@@ -820,6 +822,50 @@ export default async function EditorialDecisionPage({
                   placeholder="Dear Author, after considering the reviewer reports from the current review round..."
                 />
               </div>
+
+              {submission.journal.apcEnabled &&
+                hasRequiredRole(editor.roles, ADMIN_ROLES) && (
+                  <fieldset className="rounded-lg border border-amber-200 bg-amber-50 p-4">
+                    <legend className="px-1 font-semibold">
+                      Article Processing Charge
+                    </legend>
+
+                    <label className="flex items-start gap-3">
+                      <input
+                        type="checkbox"
+                        name="waiveApc"
+                        className="mt-1 h-4 w-4"
+                      />
+                      <span>
+                        Waive the APC (
+                        {displayMoney(
+                          submission.journal.apcAmount,
+                          submission.journal.currency,
+                        )}
+                        ) for this manuscript
+                        <span className="block text-sm text-gray-600">
+                          Only applies when accepting. The author is told
+                          no payment is required, and no invoice is emailed.
+                        </span>
+                      </span>
+                    </label>
+
+                    <label
+                      htmlFor="apcWaiverReason"
+                      className="mt-4 mb-2 block text-sm font-semibold"
+                    >
+                      Reason for the waiver
+                    </label>
+
+                    <input
+                      id="apcWaiverReason"
+                      name="apcWaiverReason"
+                      type="text"
+                      className="w-full rounded-lg border bg-white p-3"
+                      placeholder="e.g. Invited paper, or author from a low-income country"
+                    />
+                  </fieldset>
+                )}
 
               <button
                 type="submit"
