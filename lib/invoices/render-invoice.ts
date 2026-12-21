@@ -30,6 +30,9 @@ export type InvoiceDocumentData = {
   discountAmount: number | null;
   amountDue: number;
 
+  /** The journal's bank details for paying by transfer, while payable. */
+  bankTransferDetails: string | null;
+
   /** Signed link to pay online through Paystack, while the invoice is payable. */
   payUrl: string | null;
 
@@ -262,6 +265,20 @@ function buildInvoiceHtml(data: InvoiceDocumentData): string {
       <p style="margin:0 0 10px; font-size:13px; font-weight:600; color:#14532d;">Pay online with Paystack</p>
       <a href="${escapeHtml(data.payUrl)}" style="display:inline-block; padding:8px 16px; background:#15803d; color:#ffffff; border-radius:6px; font-size:13px; font-weight:600; text-decoration:none;">Pay this invoice</a>
       <p style="margin:10px 0 0; font-size:11px; color:#334155; word-break:break-all;">Or open this link: <a href="${escapeHtml(data.payUrl)}" style="color:#15803d;">${escapeHtml(data.payUrl)}</a></p>
+    </div>`
+        : ""
+    }
+
+    ${
+      data.bankTransferDetails
+        ? `<div style="margin-top:16px; padding:16px 18px; border:1px solid #e2e8f0; background:#f8fafc; border-radius:8px;">
+      <p style="margin:0 0 8px; font-size:13px; font-weight:600; color:#0f172a;">Or pay by bank transfer</p>
+      <p style="margin:0; font-size:12px; color:#334155; white-space:pre-line;">${escapeHtml(data.bankTransferDetails)}</p>
+      <p style="margin:10px 0 0; font-size:11px; color:#64748b;">Use the invoice number ${escapeHtml(data.invoiceNumber)} as the payment reference${
+        data.journalContactEmail
+          ? ` and email proof of payment to ${escapeHtml(data.journalContactEmail)}`
+          : ""
+      }.</p>
     </div>`
         : ""
     }

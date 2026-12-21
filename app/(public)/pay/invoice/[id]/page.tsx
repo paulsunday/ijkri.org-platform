@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import BankTransferDetails from "@/components/payments/BankTransferDetails";
 import CurrencyChoice from "@/components/payments/CurrencyChoice";
 import {
     isInvoicePayable,
@@ -48,7 +49,7 @@ function loadInvoice(id: string) {
             currency: true,
             dueAt: true,
             paidAt: true,
-            journal: { select: { name: true, ngnExchangeRate: true } },
+            journal: { select: { name: true, ngnExchangeRate: true, bankTransferDetails: true } },
             submission: {
                 select: {
                     title: true,
@@ -197,6 +198,13 @@ export default async function PayInvoicePage({
                             Pay with Paystack
                         </button>
                     </form>
+                )}
+
+                {payable && (
+                    <BankTransferDetails
+                        details={invoice.journal.bankTransferDetails}
+                        invoiceNumber={invoice.invoiceNumber}
+                    />
                 )}
 
                 <p className="mt-8 text-sm text-slate-500">

@@ -372,6 +372,13 @@ export async function updateJournalSettings(
 
     const invoiceDueDays = Number(formData.get("invoiceDueDays"));
 
+    const bankTransferDetails =
+        String(formData.get("bankTransferDetails") || "").trim() || null;
+
+    if (bankTransferDetails && bankTransferDetails.length > 1000) {
+        throw new Error("Bank transfer details must be 1,000 characters or fewer.");
+    }
+
     if (
         !Number.isInteger(invoiceDueDays) ||
         invoiceDueDays < 1 ||
@@ -518,6 +525,7 @@ export async function updateJournalSettings(
                 articlePrice,
                 invoiceCopyEmails,
                 invoiceDueDays,
+                bankTransferDetails,
                 ngnExchangeRate,
                 ...paymentSwitches,
                 currency: currencyValue as

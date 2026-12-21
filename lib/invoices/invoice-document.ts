@@ -16,6 +16,7 @@ export const invoiceDocumentInclude = {
       name: true,
       contactEmail: true,
       websiteUrl: true,
+      bankTransferDetails: true,
     },
   },
   submission: {
@@ -106,6 +107,10 @@ export function buildInvoiceDocumentData(
 
     discountAmount: invoiceDiscount(invoice)?.toNumber() ?? null,
     amountDue: invoiceAmountDue(invoice).toNumber(),
+
+    bankTransferDetails: isInvoicePayable(invoice.status)
+      ? invoice.journal.bankTransferDetails?.trim() || null
+      : null,
 
     payUrl: isInvoicePayable(invoice.status) ? invoicePayLink(invoice.id) : null,
 

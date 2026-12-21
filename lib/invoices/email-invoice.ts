@@ -76,6 +76,9 @@ export async function emailInvoice({
     payUrl: isInvoicePayable(invoice.status)
       ? invoicePayUrl(appUrl, invoice.id)
       : null,
+    bankTransferDetails: isInvoicePayable(invoice.status)
+      ? invoice.journal.bankTransferDetails
+      : null,
     contactUrl: `${appUrl}/contact`,
     hasAttachment: Boolean(attachments),
   });

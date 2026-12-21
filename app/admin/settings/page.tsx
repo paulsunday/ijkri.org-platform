@@ -185,6 +185,7 @@ export default async function AdminSettingsPage({
           articlePrice: formatDecimal(journal.articlePrice),
           invoiceCopyEmails: journal.invoiceCopyEmails,
           invoiceDueDays: journal.invoiceDueDays,
+          bankTransferDetails: journal.bankTransferDetails ?? "",
           ngnExchangeRate: journal.ngnExchangeRate
             ? journal.ngnExchangeRate.toString()
             : "",

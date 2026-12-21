@@ -43,6 +43,7 @@ type JournalForSettings = {
   articlePrice: string;
   invoiceCopyEmails: string[];
   invoiceDueDays: number;
+  bankTransferDetails: string;
   ngnExchangeRate: string;
   apcEnabled: boolean;
   articlesPaid: boolean;
@@ -386,6 +387,33 @@ export function SettingsForm({
             <p className="mt-1.5 text-xs text-slate-500">
               The submitting account and the corresponding author always
               receive the invoice.
+            </p>
+          </div>
+
+          <div className="md:col-span-3">
+            <label
+              htmlFor="bankTransferDetails"
+              className="mb-1.5 block text-sm font-semibold text-slate-700"
+            >
+              Bank transfer details
+            </label>
+
+            <textarea
+              id="bankTransferDetails"
+              name="bankTransferDetails"
+              rows={6}
+              maxLength={1000}
+              placeholder={"Bank name\nAccount name\nAccount number\nSWIFT/BIC code\nBank address"}
+              defaultValue={journal.bankTransferDetails}
+              disabled={pending}
+              className="w-full rounded-lg border px-3 py-2.5 font-mono text-sm"
+            />
+
+            <p className="mt-1.5 text-xs text-slate-500">
+              Printed on unpaid APC invoices, their emails and the pay
+              page, so authors abroad can pay by bank transfer. Leave empty
+              to offer card payment only. Record transfers you receive
+              with &quot;Record manual payment&quot; on the Invoices page.
             </p>
           </div>
         </div>

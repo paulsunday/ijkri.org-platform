@@ -1422,6 +1422,30 @@ export function manuscriptAcceptedEmail({
 }
 
 /** Invoice copy for the corresponding author and other named recipients. */
+/** "Or pay by bank transfer" for invoice emails, when the journal offers it. */
+function bankTransferSection(
+  details: string | null | undefined,
+  invoiceNumber: string,
+): { text: string[]; html: string } {
+  const trimmed = details?.trim();
+
+  if (!trimmed) {
+    return { text: [], html: "" };
+  }
+
+  const reference = `Use the invoice number ${invoiceNumber} as the payment reference.`;
+
+  return {
+    text: ["", "Or pay by bank transfer:", trimmed, reference],
+    html: informationBox({
+      title: "Or pay by bank transfer",
+      content:
+        `<span style="white-space:pre-line;">${escapeHtml(trimmed)}</span>` +
+        `<br /><br />${escapeHtml(reference)}`,
+    }),
+  };
+}
+
 export function invoiceCopyEmail({
   journalName: selectedJournalName,
   manuscriptTitle,
@@ -1431,6 +1455,7 @@ export function invoiceCopyEmail({
   dueDate,
   addresseeName,
   payUrl,
+  bankTransferDetails,
   contactUrl,
   hasAttachment,
 }: {
@@ -1444,6 +1469,8 @@ export function invoiceCopyEmail({
   addresseeName: string | null;
   /** Signed Paystack pay link; null once the invoice can't be paid online. */
   payUrl: string | null;
+  /** The journal's bank details, when it accepts bank transfers. */
+  bankTransferDetails?: string | null;
   contactUrl: string;
   hasAttachment: boolean;
 }) {
@@ -1455,6 +1482,8 @@ export function invoiceCopyEmail({
       `contact the journal and we will help.`
     : `To pay this invoice, contact the journal using the link below and ` +
       `we will help you complete the payment.`;
+
+  const bankTransfer = bankTransferSection(bankTransferDetails, invoiceNumber);
 
   return {
     subject: `${journalShortName}: Invoice ${invoiceNumber}${
@@ -1474,6 +1503,8 @@ export function invoiceCopyEmail({
       "",
       howToPay,
       ...(payUrl ? [`Pay with Paystack: ${payUrl}`] : []),
+      ...bankTransfer.text,
+      "",
       `Contact us: ${contactUrl}`,
     ].join("\n"),
 
@@ -1509,6 +1540,8 @@ export function invoiceCopyEmail({
         <p><a href="${escapeHtml(contactUrl)}">Contact the journal</a></p>`
             : emailButton({ url: contactUrl, label: "Contact the Journal" })
         }
+
+        ${bankTransfer.html}
       `,
     }),
   };
@@ -1527,6 +1560,7 @@ export function invoiceDiscountEmail({
   addresseeName,
   discountNote,
   payUrl,
+  bankTransferDetails,
   contactUrl,
   hasAttachment,
 }: {
@@ -1542,6 +1576,8 @@ export function invoiceDiscountEmail({
   /** Why the discount was given, in a sentence or two. */
   discountNote: string;
   payUrl: string | null;
+  /** The journal's bank details, when it accepts bank transfers. */
+  bankTransferDetails?: string | null;
   contactUrl: string;
   hasAttachment: boolean;
 }) {
@@ -1557,6 +1593,8 @@ export function invoiceDiscountEmail({
       `link below. You don't need to sign in.`
     : `To pay, contact the journal using the link below and we will help ` +
       `you complete the payment.`;
+
+  const bankTransfer = bankTransferSection(bankTransferDetails, invoiceNumber);
 
   return {
     subject: `${journalShortName}: ${discount} discount on invoice ${invoiceNumber}`,
@@ -1578,6 +1616,8 @@ export function invoiceDiscountEmail({
       "",
       howToPay,
       ...(payUrl ? [`Pay with Paystack: ${payUrl}`] : []),
+      ...bankTransfer.text,
+      "",
       `Contact us: ${contactUrl}`,
     ].join("\n"),
 
@@ -1614,6 +1654,8 @@ export function invoiceDiscountEmail({
         <p><a href="${escapeHtml(contactUrl)}">Contact the journal</a></p>`
             : emailButton({ url: contactUrl, label: "Contact the Journal" })
         }
+
+        ${bankTransfer.html}
       `,
     }),
   };

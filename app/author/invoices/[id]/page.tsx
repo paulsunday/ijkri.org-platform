@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import BankTransferDetails from "@/components/payments/BankTransferDetails";
 import CurrencyChoice from "@/components/payments/CurrencyChoice";
 import { requireAnyRole } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/prisma";
@@ -76,6 +77,7 @@ export default async function InvoiceDetailsPage({
                     id: true,
                     name: true,
                     ngnExchangeRate: true,
+                    bankTransferDetails: true,
                 },
             },
 
@@ -181,6 +183,13 @@ export default async function InvoiceDetailsPage({
                         </p>
                     </div>
                 </div>
+
+                {(invoice.status === "PENDING" || invoice.status === "OVERDUE") && (
+                    <BankTransferDetails
+                        details={invoice.journal.bankTransferDetails}
+                        invoiceNumber={invoice.invoiceNumber}
+                    />
+                )}
 
                 <hr className="my-8" />
 

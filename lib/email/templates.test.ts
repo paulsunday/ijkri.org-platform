@@ -82,4 +82,23 @@ describe("invoiceCopyEmail", () => {
       expect(body).not.toContain("/pay/invoice/");
     }
   });
+
+  it("adds bank transfer details when the journal offers them", () => {
+    const result = invoiceCopyEmail({
+      ...input,
+      bankTransferDetails: "Bank: Example Bank\nAccount: 0000000000",
+    });
+
+    for (const body of [result.text, result.html]) {
+      expect(body).toContain("Or pay by bank transfer");
+      expect(body).toContain("Example Bank");
+      expect(body).toContain("APC-2026-1216-ABC123");
+    }
+  });
+
+  it("leaves bank transfer out when no details are set", () => {
+    const result = invoiceCopyEmail(input);
+
+    expect(result.text).not.toContain("bank transfer");
+  });
 });
