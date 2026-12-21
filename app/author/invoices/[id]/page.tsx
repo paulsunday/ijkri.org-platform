@@ -6,6 +6,7 @@ import { requireAnyRole } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/prisma";
 import { initializeInvoicePayment } from "../actions";
 import { displayMoney } from "@/lib/money";
+import { invoiceAmountDue, invoiceDiscount } from "@/lib/invoices/amount-due";
 
 function formatStatus(value: string) {
     return value
@@ -150,8 +151,24 @@ export default async function InvoiceDetailsPage({
                         </p>
 
                         <p className="text-2xl font-bold">
-                            {displayMoney(invoice.amount, invoice.currency)}
+                            {displayMoney(
+                                invoiceDiscount(invoice)
+                                    ? invoiceAmountDue(invoice)
+                                    : invoice.amount,
+                                invoice.currency,
+                            )}
                         </p>
+
+                        {invoiceDiscount(invoice) && (
+                            <p className="text-sm text-green-700">
+                                Includes a{" "}
+                                {displayMoney(
+                                    invoiceDiscount(invoice)!,
+                                    invoice.currency,
+                                )}{" "}
+                                discount
+                            </p>
+                        )}
                     </div>
 
                     <div>
@@ -239,7 +256,7 @@ export default async function InvoiceDetailsPage({
                                 />
 
                                 <CurrencyChoice
-                                    baseAmount={invoice.amount}
+                                    baseAmount={invoiceAmountDue(invoice)}
                                     baseCurrency={invoice.currency}
                                     ngnExchangeRate={
                                         invoice.journal.ngnExchangeRate

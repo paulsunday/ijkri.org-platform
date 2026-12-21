@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { after } from "next/server";
 
 import {
@@ -119,7 +119,35 @@ async function deliverDecisionEmail({
   }
 }
 
+/**
+ * Records a decision. A problem (a missing field, a failed check, a save
+ * error) is shown on the decision page instead of the generic error
+ * screen, which hides the reason in production.
+ */
 export async function sendEditorialDecision(formData: FormData) {
+  try {
+    await issueEditorialDecision(formData);
+  } catch (error) {
+    unstable_rethrow(error);
+
+    logger.error("Editorial decision could not be recorded", error, {
+      event: "EDITORIAL_DECISION_FAILED",
+    });
+
+    const submissionId = String(formData.get("submissionId") || "").trim();
+    const message = (
+      error instanceof Error && error.message
+        ? error.message
+        : "The decision could not be recorded. Please try again."
+    ).slice(0, 400);
+
+    redirect(
+      `/editor/submissions/${encodeURIComponent(submissionId)}/decisions?error=${encodeURIComponent(message)}`,
+    );
+  }
+}
+
+async function issueEditorialDecision(formData: FormData) {
   const editor = await requireAnyActionRole(EDITORIAL_ROLES);
 
   const submissionId = String(formData.get("submissionId") || "").trim();

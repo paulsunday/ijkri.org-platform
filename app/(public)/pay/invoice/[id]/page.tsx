@@ -7,6 +7,7 @@ import {
     isInvoicePayable,
     isValidInvoicePayToken,
 } from "@/lib/invoices/pay-link";
+import { invoiceAmountDue, invoiceDiscount } from "@/lib/invoices/amount-due";
 import { displayMoney } from "@/lib/money";
 import { autoReconcilePaystackPayments } from "@/lib/payments/auto-reconcile";
 import { prisma } from "@/lib/prisma";
@@ -43,6 +44,7 @@ function loadInvoice(id: string) {
             invoiceNumber: true,
             status: true,
             amount: true,
+            waivedAmount: true,
             currency: true,
             dueAt: true,
             paidAt: true,
@@ -97,6 +99,8 @@ export default async function PayInvoicePage({
     const billedTo =
         invoice.submission?.submissionAuthors[0]?.fullName ?? null;
     const payable = isInvoicePayable(invoice.status);
+    const discount = invoiceDiscount(invoice);
+    const amountDue = invoiceAmountDue(invoice);
 
     return (
         <main className="mx-auto max-w-3xl px-6 py-12">
@@ -152,8 +156,14 @@ export default async function PayInvoicePage({
                     <div>
                         <dt className="text-sm text-slate-500">Amount</dt>
                         <dd className="text-2xl font-bold">
-                            {displayMoney(invoice.amount, invoice.currency)}
+                            {displayMoney(discount ? amountDue : invoice.amount, invoice.currency)}
                         </dd>
+                        {discount && (
+                            <dd className="text-sm text-green-700">
+                                {displayMoney(invoice.amount, invoice.currency)} less a{" "}
+                                {displayMoney(discount, invoice.currency)} discount
+                            </dd>
+                        )}
                     </div>
 
                     <div className="sm:col-span-2">
@@ -175,7 +185,7 @@ export default async function PayInvoicePage({
                         <input type="hidden" name="t" value={t} />
 
                         <CurrencyChoice
-                            baseAmount={invoice.amount}
+                            baseAmount={amountDue}
                             baseCurrency={invoice.currency}
                             ngnExchangeRate={invoice.journal.ngnExchangeRate}
                         />

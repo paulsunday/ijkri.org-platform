@@ -1,6 +1,7 @@
 import { randomUUID } from "crypto";
 
 import type { Prisma } from "@/lib/generated/prisma";
+import { invoiceAmountDue } from "@/lib/invoices/amount-due";
 import {
     resolveCheckoutPrice,
     type CheckoutCurrency,
@@ -14,6 +15,8 @@ export type CheckoutInvoice = {
     userId: string;
     invoiceNumber: string;
     amount: Prisma.Decimal;
+    waivedAmount: Prisma.Decimal | null;
+    status: string;
     currency: Parameters<typeof resolveCheckoutPrice>[0]["baseCurrency"];
     journal: {
         ngnExchangeRate: Prisma.Decimal | null;
@@ -56,15 +59,18 @@ export async function startInvoiceCheckout({
     referencePrefix: string;
     callbackUrl: string;
 }): Promise<string> {
+    // The APC less any discount an administrator has given.
+    const amountDue = invoiceAmountDue(invoice);
+
     if (
-        !Number.isFinite(invoice.amount.toNumber()) ||
-        invoice.amount.toNumber() <= 0
+        !Number.isFinite(amountDue.toNumber()) ||
+        amountDue.toNumber() <= 0
     ) {
         throw new Error("The invoice amount is invalid.");
     }
 
     const price = resolveCheckoutPrice({
-        baseAmount: invoice.amount,
+        baseAmount: amountDue,
         baseCurrency: invoice.currency,
         chosenCurrency,
         ngnExchangeRate: invoice.journal.ngnExchangeRate,

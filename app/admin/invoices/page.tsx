@@ -7,9 +7,11 @@ import { prisma } from "@/lib/prisma";
 import {
   InvoiceRecipientsForm,
   RecordManualPaymentForm,
+  DiscountInvoiceForm,
   WaiveInvoiceForm,
 } from "./InvoiceForms";
 import { displayMoney } from "@/lib/money";
+import { invoiceAmountDue, invoiceDiscount } from "@/lib/invoices/amount-due";
 
 // Emailing an invoice renders its PDF first.
 export const maxDuration = 60;
@@ -220,6 +222,13 @@ export default async function AdminInvoicesPage() {
                       <p className="font-medium">
                         {displayMoney(invoice.amount, invoice.currency)}
                       </p>
+
+                      {invoiceDiscount(invoice) && (
+                        <p className="text-sm text-green-700">
+                          {displayMoney(invoiceDiscount(invoice)!, invoice.currency)} discount;{" "}
+                          {displayMoney(invoiceAmountDue(invoice), invoice.currency)} due
+                        </p>
+                      )}
                     </div>
 
                     <div>
@@ -283,6 +292,10 @@ export default async function AdminInvoicesPage() {
 
                       {canRecordManualPayment && (
                         <RecordManualPaymentForm invoiceId={invoice.id} />
+                      )}
+
+                      {canRecordManualPayment && (
+                        <DiscountInvoiceForm invoiceId={invoice.id} />
                       )}
 
                       {canWaive && (

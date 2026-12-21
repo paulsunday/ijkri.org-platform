@@ -10,6 +10,7 @@ import {
   invoicePayUrl,
   isInvoicePayable,
 } from "@/lib/invoices/pay-link";
+import { invoiceAmountDue } from "@/lib/invoices/amount-due";
 import { renderInvoicePdf } from "@/lib/invoices/render-invoice";
 import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
@@ -61,7 +62,7 @@ export async function emailInvoice({
     journalName: invoice.journal.name,
     manuscriptTitle: invoice.submission.title,
     invoiceNumber: invoice.invoiceNumber,
-    amount: invoice.amount.toFixed(2),
+    amount: invoiceAmountDue(invoice).toFixed(2),
     currency: invoice.currency,
     dueDate: invoice.dueAt
       ? invoice.dueAt.toLocaleDateString("en-GB", {

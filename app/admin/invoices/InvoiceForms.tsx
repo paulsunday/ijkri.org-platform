@@ -4,6 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import {
+  applyInvoiceDiscount,
   recordManualPayment,
   updateInvoiceRecipients,
   waiveInvoice,
@@ -168,6 +169,56 @@ export function RecordManualPaymentForm({
         className="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800 disabled:opacity-50"
       >
         {pending ? "Recording…" : "Mark as Paid"}
+      </button>
+    </form>
+  );
+}
+
+export function DiscountInvoiceForm({ invoiceId }: { invoiceId: string }) {
+  const router = useRouter();
+  const [state, formAction, pending] = useActionState(
+    applyInvoiceDiscount,
+    IDLE_STATE,
+  );
+
+  useEffect(() => {
+    if (state.success) {
+      router.refresh();
+    }
+  }, [state.success, router]);
+
+  return (
+    <form action={formAction} className="space-y-3 rounded-xl bg-green-50 p-5">
+      <input type="hidden" name="invoiceId" value={invoiceId} />
+
+      <h4 className="font-semibold text-green-900">Give a discount</h4>
+
+      <ActionBanner state={state} />
+
+      <input
+        name="discountAmount"
+        required
+        inputMode="decimal"
+        disabled={pending}
+        placeholder="Amount off, e.g. 10"
+        className="w-full rounded-lg border bg-white p-2.5 text-sm disabled:opacity-50"
+      />
+
+      <textarea
+        name="discountReason"
+        required
+        rows={2}
+        disabled={pending}
+        placeholder="Reason, e.g. Low-income country discount (required)"
+        className="w-full rounded-lg border bg-white p-2.5 text-sm disabled:opacity-50"
+      />
+
+      <button
+        type="submit"
+        disabled={pending}
+        className="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800 disabled:opacity-50"
+      >
+        {pending ? "Saving…" : "Apply Discount"}
       </button>
     </form>
   );

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { requireAnyActionRole } from "@/lib/auth/permissions";
 import { ADMIN_ROLES } from "@/lib/auth/role-groups";
+import { Prisma } from "@/lib/generated/prisma";
 import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
 import { emailInvoice } from "@/lib/invoices/email-invoice";
@@ -176,6 +177,93 @@ export async function waiveInvoice(
     await sendAgreementSafely(invoice.submissionId);
 
     return `Invoice ${invoice.invoiceNumber} waived.`;
+    });
+}
+
+/**
+ * Takes an amount off an unpaid APC invoice, for example for an author
+ * from a low-income country. The invoice stays payable for the rest: the
+ * discount is kept as its waived amount.
+ */
+export async function applyInvoiceDiscount(
+    _previousState: InvoiceActionState,
+    formData: FormData,
+): Promise<InvoiceActionState> {
+    return runInvoiceAction(async () => {
+    const administrator = await requireAnyActionRole(ADMIN_ROLES);
+
+    const invoiceId = String(formData.get("invoiceId") || "").trim();
+    const discountReason = String(formData.get("discountReason") || "").trim();
+    const discountValue = String(formData.get("discountAmount") || "").trim();
+
+    if (!/^\d+(\.\d{1,2})?$/.test(discountValue)) {
+        throw new Error("Enter the discount as an amount, such as 10 or 10.50.");
+    }
+
+    if (!discountReason) {
+        throw new Error("A reason for the discount is required.");
+    }
+
+    const discount = new Prisma.Decimal(discountValue);
+    const invoice = await loadInvoiceForAction(invoiceId);
+
+    if (invoice.status !== "PENDING" && invoice.status !== "OVERDUE") {
+        throw new Error("Only an unpaid invoice can be discounted.");
+    }
+
+    if (discount.lessThanOrEqualTo(0) || discount.greaterThanOrEqualTo(invoice.amount)) {
+        throw new Error(
+            `The discount must be more than 0 and less than ${invoice.amount.toFixed(2)}. To remove the whole charge, waive the invoice instead.`,
+        );
+    }
+
+    await prisma.$transaction(async (tx) => {
+        await tx.invoice.update({
+            where: { id: invoice.id },
+            data: {
+                waivedAmount: discount,
+                waivedReason: discountReason,
+                waivedAt: new Date(),
+                waivedById: administrator.id,
+            },
+        });
+
+        // Checkouts already started were priced without the discount.
+        await tx.payment.updateMany({
+            where: {
+                invoiceId: invoice.id,
+                status: { in: ["PENDING", "PROCESSING"] },
+            },
+            data: {
+                status: "CANCELLED",
+                cancelledAt: new Date(),
+                providerStatus: "superseded",
+                failureReason: "The invoice was discounted.",
+            },
+        });
+
+        await tx.activityLog.create({
+            data: {
+                userId: administrator.id,
+                action: "UPDATE",
+                entity: "Invoice",
+                entityId: invoice.id,
+                metadata: {
+                    event: "APC_INVOICE_DISCOUNTED",
+                    invoiceNumber: invoice.invoiceNumber,
+                    submissionId: invoice.submissionId,
+                    previousDiscount: invoice.waivedAmount?.toFixed(2) ?? null,
+                    discount: discount.toFixed(2),
+                    amountDue: invoice.amount.minus(discount).toFixed(2),
+                    discountReason,
+                },
+            },
+        });
+    });
+
+    refreshInvoicePages(invoice.id, invoice.submissionId);
+
+    return `Invoice ${invoice.invoiceNumber} discounted by ${discount.toFixed(2)}; ${invoice.amount.minus(discount).toFixed(2)} is now due.`;
     });
 }
 

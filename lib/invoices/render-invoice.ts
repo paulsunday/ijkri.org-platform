@@ -26,6 +26,10 @@ export type InvoiceDocumentData = {
 
   manuscriptTitle: string;
 
+  /** Discount given on an invoice still to be paid, and what remains due. */
+  discountAmount: number | null;
+  amountDue: number;
+
   /** Signed link to pay online through Paystack, while the invoice is payable. */
   payUrl: string | null;
 
@@ -82,7 +86,7 @@ function buildInvoiceHtml(data: InvoiceDocumentData): string {
   const statusColor = STATUS_COLORS[data.status] ?? "#334155";
 
   const waivedRow =
-    data.waivedAt || data.waivedAmount
+    data.discountAmount === null && (data.waivedAt || data.waivedAmount)
       ? `
     <tr>
       <td style="padding:6px 0; color:#64748b;">Waived</td>
@@ -217,6 +221,23 @@ function buildInvoiceHtml(data: InvoiceDocumentData): string {
             formatMoney(data.amount, data.currency),
           )}</td>
         </tr>
+        ${
+          data.discountAmount !== null
+            ? `<tr style="border-bottom:1px solid #e2e8f0;">
+          <td style="padding:14px 0; font-size:13px;">
+            Discount
+            ${
+              data.waivedReason
+                ? `<br /><span style="color:#64748b; font-size:12px;">${escapeHtml(data.waivedReason)}</span>`
+                : ""
+            }
+          </td>
+          <td style="padding:14px 0; text-align:right; font-size:13px; color:#15803d;">-${escapeHtml(
+            formatMoney(data.discountAmount, data.currency),
+          )}</td>
+        </tr>`
+            : ""
+        }
       </tbody>
     </table>
 
@@ -224,7 +245,10 @@ function buildInvoiceHtml(data: InvoiceDocumentData): string {
       <tr>
         <td style="padding:6px 0; text-align:right; font-size:13px; color:#64748b; width:80%;">Total Due</td>
         <td style="padding:6px 0; text-align:right; font-size:16px; font-weight:700; width:20%;">${escapeHtml(
-          formatMoney(data.amount, data.currency),
+          formatMoney(
+            data.discountAmount !== null ? data.amountDue : data.amount,
+            data.currency,
+          ),
         )}</td>
       </tr>
       ${waivedRow}

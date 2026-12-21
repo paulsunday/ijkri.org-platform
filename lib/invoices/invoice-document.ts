@@ -3,6 +3,10 @@ import {
   invoicePayUrl,
   isInvoicePayable,
 } from "@/lib/invoices/pay-link";
+import {
+  invoiceAmountDue,
+  invoiceDiscount,
+} from "@/lib/invoices/amount-due";
 import type { InvoiceDocumentData } from "@/lib/invoices/render-invoice";
 
 /** Everything the invoice PDF needs. Shared by the download and the email. */
@@ -96,6 +100,9 @@ export function buildInvoiceDocumentData(
     billedToCountry: billedTo.country,
 
     manuscriptTitle: invoice.submission?.title ?? "Article Processing Charge",
+
+    discountAmount: invoiceDiscount(invoice)?.toNumber() ?? null,
+    amountDue: invoiceAmountDue(invoice).toNumber(),
 
     payUrl: isInvoicePayable(invoice.status) ? invoicePayLink(invoice.id) : null,
 

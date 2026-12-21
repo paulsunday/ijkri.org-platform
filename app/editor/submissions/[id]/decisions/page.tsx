@@ -23,6 +23,7 @@ type PageProps = {
   params: Promise<{
     id: string;
   }>;
+  searchParams: Promise<{ error?: string }>;
 };
 
 
@@ -74,7 +75,10 @@ function recommendationStyle(
 
 export default async function EditorialDecisionPage({
   params,
+  searchParams,
 }: PageProps) {
+  const { error: decisionError } = await searchParams;
+
   const editor =
     await requireAnyRole(EDITORIAL_ROLES);
 
@@ -730,6 +734,15 @@ export default async function EditorialDecisionPage({
               Make Decision After Round{" "}
               {currentRound}
             </h2>
+
+            {decisionError && (
+              <p
+                role="alert"
+                className="mt-4 rounded-lg bg-red-50 p-4 text-sm font-medium text-red-800"
+              >
+                The decision was not recorded: {decisionError}
+              </p>
+            )}
 
             <p className="mt-2 text-sm text-gray-600">
               Decision will be recorded by{" "}
