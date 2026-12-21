@@ -44,7 +44,10 @@ export const invoiceDocumentInclude = {
       country: true,
     },
   },
+  // Only completed payments: an abandoned or unfinished checkout isn't
+  // money received and mustn't appear as "Amount Paid".
   payments: {
+    where: { status: "PAID" },
     orderBy: { createdAt: "desc" },
     take: 1,
   },

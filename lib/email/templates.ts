@@ -1514,6 +1514,111 @@ export function invoiceCopyEmail({
   };
 }
 
+/** Tells the corresponding author their APC invoice has been discounted. */
+export function invoiceDiscountEmail({
+  journalName: selectedJournalName,
+  manuscriptTitle,
+  invoiceNumber,
+  currency,
+  originalAmount,
+  discountAmount,
+  amountDue,
+  dueDate,
+  addresseeName,
+  discountNote,
+  payUrl,
+  contactUrl,
+  hasAttachment,
+}: {
+  journalName: string;
+  manuscriptTitle: string;
+  invoiceNumber: string;
+  currency: string;
+  originalAmount: string;
+  discountAmount: string;
+  amountDue: string;
+  dueDate: string | null;
+  addresseeName: string | null;
+  /** Why the discount was given, in a sentence or two. */
+  discountNote: string;
+  payUrl: string | null;
+  contactUrl: string;
+  hasAttachment: boolean;
+}) {
+  const original = displayMoney(originalAmount, currency);
+  const discount = displayMoney(discountAmount, currency);
+  const due = displayMoney(amountDue, currency);
+  const greeting = addresseeName ? `Dear ${addresseeName},` : "Hello,";
+  const intro =
+    `We have applied a ${discount} discount to the article processing ` +
+    `charge for your manuscript accepted by ${selectedJournalName}.`;
+  const howToPay = payUrl
+    ? `You can pay the reduced amount online through Paystack using the ` +
+      `link below. You don't need to sign in.`
+    : `To pay, contact the journal using the link below and we will help ` +
+      `you complete the payment.`;
+
+  return {
+    subject: `${journalShortName}: ${discount} discount on invoice ${invoiceNumber}`,
+
+    text: [
+      greeting,
+      "",
+      intro,
+      "",
+      discountNote,
+      "",
+      `Manuscript: ${manuscriptTitle}`,
+      `Invoice: ${invoiceNumber}`,
+      `Original APC: ${original}`,
+      `Discount: -${discount}`,
+      `Amount now due: ${due}`,
+      ...(dueDate ? [`Due by: ${dueDate}`] : []),
+      ...(hasAttachment ? ["", "The updated invoice is attached as a PDF."] : []),
+      "",
+      howToPay,
+      ...(payUrl ? [`Pay with Paystack: ${payUrl}`] : []),
+      `Contact us: ${contactUrl}`,
+    ].join("\n"),
+
+    html: emailLayout({
+      heading: "Discount on your APC invoice",
+      content: `
+        <p>${escapeHtml(greeting)}</p>
+
+        <p>${escapeHtml(intro)}</p>
+
+        <p>${escapeHtml(discountNote)}</p>
+
+        ${informationBox({
+          title: "Manuscript title",
+          content: escapeHtml(manuscriptTitle),
+        })}
+
+        ${informationBox({
+          title: `Invoice ${invoiceNumber}`,
+          content:
+            `Original APC: ${escapeHtml(original)}<br />` +
+            `Discount: -${escapeHtml(discount)}<br />` +
+            `<strong>Amount now due: ${escapeHtml(due)}</strong>` +
+            (dueDate ? `, by ${escapeHtml(dueDate)}` : ""),
+        })}
+
+        ${hasAttachment ? "<p>The updated invoice is attached as a PDF.</p>" : ""}
+
+        <p>${escapeHtml(howToPay)}</p>
+
+        ${
+          payUrl
+            ? `${emailButton({ url: payUrl, label: `Pay ${due} with Paystack` })}
+        <p><a href="${escapeHtml(contactUrl)}">Contact the journal</a></p>`
+            : emailButton({ url: contactUrl, label: "Contact the Journal" })
+        }
+      `,
+    }),
+  };
+}
+
 export function manuscriptReceivedEmail({
   authorName,
   journalName: selectedJournalName,
