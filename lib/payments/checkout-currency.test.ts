@@ -7,8 +7,6 @@ import {
     getSupportedCheckoutCurrencies,
     parseCheckoutCurrency,
     resolveCheckoutPrice,
-    USD_CARD_FEE_RATE,
-    withCardFee,
 } from "./checkout-currency";
 
 const d = (value: number | string) => new Prisma.Decimal(value);
@@ -70,27 +68,8 @@ describe("getOfferedCheckoutCurrencies", () => {
     });
 });
 
-describe("withCardFee", () => {
-    it.each([
-        ["2.00", "2.09"],
-        ["5.00", "5.22"],
-        ["97.00", "101.25"],
-    ])("charges %s as %s", (price, total) => {
-        expect(withCardFee(d(price)).toFixed(2)).toBe(total);
-    });
-
-    it("always leaves the journal at least the price after Paystack's fee", () => {
-        for (const price of ["0.50", "2.00", "5.00", "13.37", "97.00", "250.00"]) {
-            const total = withCardFee(d(price));
-            const received = total.minus(total.mul(USD_CARD_FEE_RATE));
-
-            expect(received.greaterThanOrEqualTo(d(price))).toBe(true);
-        }
-    });
-});
-
 describe("resolveCheckoutPrice", () => {
-    it("charges the USD price with the card fee built in", () => {
+    it("charges the USD price alone, with no card fee", () => {
         const price = resolveCheckoutPrice({
             baseAmount: d(97),
             baseCurrency: "USD",
@@ -100,21 +79,8 @@ describe("resolveCheckoutPrice", () => {
         });
 
         expect(price.currency).toBe("USD");
-        expect(price.amount.toString()).toBe("101.25");
-        expect(price.exchangeRate).toBeNull();
-    });
-
-    it("charges APC invoices their exact amount, without the card fee", () => {
-        const price = resolveCheckoutPrice({
-            baseAmount: d(97),
-            baseCurrency: "USD",
-            chosenCurrency: "USD",
-            ngnExchangeRate: null,
-            addCardFee: false,
-        });
-
-        expect(price.currency).toBe("USD");
         expect(price.amount.toFixed(2)).toBe("97.00");
+        expect(price.exchangeRate).toBeNull();
     });
 
     it("converts to Naira and rounds up to a whole Naira", () => {

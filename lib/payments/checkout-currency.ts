@@ -19,32 +19,6 @@ export function parseCheckoutCurrency(
     return null;
 }
 
-/**
- * Paystack's fee on USD card payments (3.9%) plus 7.5% VAT on that fee.
- * Prices are grossed up by this so the journal still receives the full
- * price; Paystack must not also pass its fees to the customer.
- */
-export const USD_CARD_FEE_RATE = 0.039 * 1.075;
-
-/**
- * The price a payer is charged in USD: the item's price with Paystack's
- * card fee built in, rounded up to the cent so the journal never
- * receives less than the price.
- */
-export function withCardFee(amount: Prisma.Decimal): Prisma.Decimal {
-    return amount
-        .div(1 - USD_CARD_FEE_RATE)
-        .toDecimalPlaces(2, 0 /* ROUND_UP */);
-}
-
-/** What a payer is charged for an item priced in `currency`. */
-export function checkoutTotal(
-    amount: Prisma.Decimal,
-    currency: string,
-): Prisma.Decimal {
-    return currency === "USD" ? withCardFee(amount) : amount;
-}
-
 export type CheckoutPrice = {
     amount: Prisma.Decimal;
     currency: CheckoutCurrency;
@@ -98,18 +72,12 @@ export function resolveCheckoutPrice({
     chosenCurrency,
     ngnExchangeRate,
     supportedCurrencies,
-    addCardFee = true,
 }: {
     baseAmount: Prisma.Decimal;
     baseCurrency: CheckoutCurrency;
     chosenCurrency: CheckoutCurrency | null;
     ngnExchangeRate: Prisma.Decimal | null;
     supportedCurrencies?: CheckoutCurrency[];
-    /**
-     * Whether the payer covers Paystack's USD card fee. Authors don't:
-     * APC invoices are charged at exactly their amount.
-     */
-    addCardFee?: boolean;
 }): CheckoutPrice {
     const offered = getOfferedCheckoutCurrencies({
         baseCurrency,
@@ -130,10 +98,9 @@ export function resolveCheckoutPrice({
 
     if (currency === baseCurrency) {
         return {
-            amount:
-                currency === "USD" && addCardFee
-                    ? withCardFee(baseAmount)
-                    : baseAmount,
+            // Payers are charged the price alone; the journal bears
+            // Paystack's processing fees.
+            amount: baseAmount,
             currency,
             exchangeRate: null,
         };

@@ -68,8 +68,6 @@ export async function startInvoiceCheckout({
         baseCurrency: invoice.currency,
         chosenCurrency,
         ngnExchangeRate: invoice.journal.ngnExchangeRate,
-        // Authors pay the invoice amount only, never processing fees.
-        addCardFee: false,
     });
 
     /*

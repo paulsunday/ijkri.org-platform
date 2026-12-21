@@ -7,7 +7,6 @@ import { prisma } from "@/lib/prisma";
 
 import { initializeSubscriptionPayment } from "./actions";
 import { displayMoney } from "@/lib/money";
-import { checkoutTotal } from "@/lib/payments/checkout-currency";
 
 type PageProps = {
     params: Promise<{
@@ -122,7 +121,7 @@ export default async function SubscribePage({
 
                     <p className="text-2xl font-bold">
                         {displayMoney(
-                            checkoutTotal(journal.subscriptionAmount, journal.currency),
+                            journal.subscriptionAmount,
                             journal.currency,
                         )}
                         <span className="text-sm font-normal text-gray-500">

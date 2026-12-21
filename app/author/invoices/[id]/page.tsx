@@ -239,7 +239,6 @@ export default async function InvoiceDetailsPage({
                                 />
 
                                 <CurrencyChoice
-                            includeCardFee={false}
                                     baseAmount={invoice.amount}
                                     baseCurrency={invoice.currency}
                                     ngnExchangeRate={
