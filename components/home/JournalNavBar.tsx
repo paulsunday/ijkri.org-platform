@@ -50,8 +50,8 @@ function buildNavGroups(journalSlug: string | null): NavGroup[] {
 }
 
 /**
- * Journal-level navigation band: breadcrumb, four grouped menus and
- * an in-journal search. Uses <details> so menus work without JavaScript.
+ * Journal-level navigation band: breadcrumb and four grouped menus
+ * (site search lives in the header). Uses <details> so menus work without JavaScript.
  */
 export default function JournalNavBar({ journalSlug }: { journalSlug: string | null }) {
   const navGroups = buildNavGroups(journalSlug);
@@ -110,24 +110,6 @@ export default function JournalNavBar({ journalSlug }: { journalSlug: string | n
             ))}
           </nav>
 
-          <form action="/search" role="search" className="flex flex-1 lg:max-w-md lg:ml-auto">
-            <label htmlFor="journal-search" className="sr-only">
-              Search IJKRI articles
-            </label>
-            <input
-              id="journal-search"
-              name="q"
-              type="search"
-              placeholder="Search titles, authors, keywords, DOI"
-              className="min-w-0 flex-1 rounded-l-md border-0 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-2 focus:outline-amber-500"
-            />
-            <button
-              type="submit"
-              className="rounded-r-md bg-amber-500 px-4 text-sm font-semibold text-slate-950 hover:bg-amber-400"
-            >
-              Search
-            </button>
-          </form>
         </div>
       </div>
     </div>
