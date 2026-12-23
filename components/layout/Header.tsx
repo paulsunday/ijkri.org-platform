@@ -129,6 +129,29 @@ export default async function Header() {
             </div>
           </Link>
 
+          <form
+            action="/search"
+            role="search"
+            className="order-last flex w-full lg:order-none lg:w-auto lg:max-w-sm lg:flex-1"
+          >
+            <label htmlFor="site-search" className="sr-only">
+              Search IJKRI articles
+            </label>
+            <input
+              id="site-search"
+              name="q"
+              type="search"
+              placeholder="Search articles, authors, keywords, DOI"
+              className="min-w-0 flex-1 rounded-l-lg border border-r-0 border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+            />
+            <button
+              type="submit"
+              className="rounded-r-lg bg-slate-950 px-4 text-sm font-semibold text-white transition hover:bg-slate-800"
+            >
+              Search
+            </button>
+          </form>
+
           <div className="flex flex-wrap items-center gap-3">
             {user && isSuperAdmin(user) && <AdminQuickNav />}
 
