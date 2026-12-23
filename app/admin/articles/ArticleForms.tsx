@@ -51,6 +51,8 @@ type ArticleForUpdate = {
   doi: string | null;
   pdfUrl: string | null;
   issn: string | null;
+  startPage: number | null;
+  endPage: number | null;
   accessType: string;
   status: string;
   /** Decimal as string; "" = uses the journal's article price. */
@@ -241,6 +243,46 @@ export function UpdateArticleForm({
             type="url"
             defaultValue={article.pdfUrl || ""}
             placeholder="https://..."
+            disabled={fieldsDisabled}
+            className="w-full rounded-lg border bg-white p-3 disabled:opacity-50"
+          />
+        </div>
+      </div>
+
+      <div className="grid gap-5 md:grid-cols-2">
+        <div>
+          <label
+            htmlFor={`startPage-${article.id}`}
+            className="mb-2 block font-semibold"
+          >
+            First Page
+          </label>
+
+          <input
+            id={`startPage-${article.id}`}
+            name="startPage"
+            type="number"
+            min={1}
+            defaultValue={article.startPage ?? ""}
+            disabled={fieldsDisabled}
+            className="w-full rounded-lg border bg-white p-3 disabled:opacity-50"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor={`endPage-${article.id}`}
+            className="mb-2 block font-semibold"
+          >
+            Last Page
+          </label>
+
+          <input
+            id={`endPage-${article.id}`}
+            name="endPage"
+            type="number"
+            min={1}
+            defaultValue={article.endPage ?? ""}
             disabled={fieldsDisabled}
             className="w-full rounded-lg border bg-white p-3 disabled:opacity-50"
           />
@@ -499,15 +541,18 @@ type EditableAuthor = {
   fullName: string;
   email: string | null;
   affiliation: string | null;
+  country: string | null;
 };
 
 export function UpdateArticleAuthorsForm({
   articleId,
   authors,
+  countries,
   canEdit,
 }: {
   articleId: string;
   authors: EditableAuthor[];
+  countries: readonly string[];
   canEdit: boolean;
 }) {
   const router = useRouter();
@@ -543,7 +588,7 @@ export function UpdateArticleAuthorsForm({
           <fieldset
             key={author.id}
             disabled={!canEdit || pending}
-            className="grid gap-3 rounded-lg bg-gray-50 p-4 sm:grid-cols-3 disabled:opacity-60"
+            className="grid gap-3 rounded-lg bg-gray-50 p-4 sm:grid-cols-2 disabled:opacity-60"
           >
             <legend className="text-sm font-semibold text-gray-700">
               Author {index + 1}
@@ -576,6 +621,26 @@ export function UpdateArticleAuthorsForm({
                 defaultValue={author.affiliation ?? ""}
                 className="w-full rounded-lg border bg-white p-2"
               />
+            </label>
+
+            <label className="text-sm">
+              <span className="mb-1 block font-medium">Country</span>
+              <select
+                key={author.country ?? ""}
+                name={`country-${author.id}`}
+                defaultValue={author.country ?? ""}
+                className="w-full rounded-lg border bg-white p-2"
+              >
+                <option value="">Not set</option>
+                {author.country && !countries.includes(author.country) && (
+                  <option value={author.country}>{author.country}</option>
+                )}
+                {countries.map((country) => (
+                  <option key={country} value={country}>
+                    {country}
+                  </option>
+                ))}
+              </select>
             </label>
           </fieldset>
         ))}

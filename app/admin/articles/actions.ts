@@ -1,5 +1,6 @@
 "use server";
 
+import { COUNTRIES } from "@/lib/constants/countries";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 
@@ -171,8 +172,19 @@ export async function updateArticle(
         formData.get("publishedAt") || "",
     ).trim();
 
+    const startPage = correctedPage(formData.get("startPage"), "first");
+    const endPage = correctedPage(formData.get("endPage"), "last");
+
     if (!articleId) {
         throw new Error("Article ID is missing.");
+    }
+
+    if (endPage && !startPage) {
+        throw new Error("Enter the first page as well as the last page.");
+    }
+
+    if (startPage && endPage && endPage < startPage) {
+        throw new Error("The last page cannot be before the first page.");
     }
 
     if (!title) {
@@ -194,6 +206,8 @@ export async function updateArticle(
             slug: true,
             doi: true,
             issn: true,
+            startPage: true,
+            endPage: true,
             status: true,
             submissionId: true,
         },
@@ -387,6 +401,8 @@ export async function updateArticle(
                     issn: issn || null,
                     pdfUrl: pdfUrl || null,
                     publishedAt,
+                    startPage,
+                    endPage,
                     accessType:
                         accessType as (typeof validAccessTypes)[number],
                     ...priceUpdate,
@@ -478,6 +494,10 @@ export async function updateArticle(
                         doi: doi || null,
                         previousIssn: article.issn,
                         issn: issn || null,
+                        previousStartPage: article.startPage,
+                        startPage,
+                        previousEndPage: article.endPage,
+                        endPage,
                         publishedAt:
                             publishedAt?.toISOString() || null,
                     },
@@ -837,6 +857,7 @@ export async function updateArticleAuthors(
                     fullName: true,
                     email: true,
                     affiliation: true,
+                    country: true,
                 },
             },
         },
@@ -870,6 +891,9 @@ export async function updateArticleAuthors(
         const affiliation = String(
             formData.get(`affiliation-${author.id}`) ?? author.affiliation ?? "",
         ).trim();
+        const country = String(
+            formData.get(`country-${author.id}`) ?? author.country ?? "",
+        ).trim();
 
         if (!fullName) {
             throw new Error("Every author needs a name.");
@@ -879,16 +903,26 @@ export async function updateArticleAuthors(
             throw new Error(`"${email}" is not a valid email address.`);
         }
 
+        if (
+            country &&
+            country !== author.country &&
+            !(COUNTRIES as readonly string[]).includes(country)
+        ) {
+            throw new Error("Choose a country from the list.");
+        }
+
         const next = {
             fullName,
             email: email || null,
             affiliation: affiliation || null,
+            country: country || null,
         };
 
         const changed =
             next.fullName !== author.fullName ||
             next.email !== author.email ||
-            next.affiliation !== author.affiliation;
+            next.affiliation !== author.affiliation ||
+            next.country !== author.country;
 
         return changed ? [{ id: author.id, previous: author, next }] : [];
     });
@@ -919,6 +953,7 @@ export async function updateArticleAuthors(
                             fullName: change.previous.fullName,
                             email: change.previous.email,
                             affiliation: change.previous.affiliation,
+                            country: change.previous.country,
                         },
                         next: change.next,
                     })),
@@ -1249,6 +1284,22 @@ export async function deleteArticle(
     return "Article deleted.";
     }, { action: "deleteArticle" });
 }
+/** Blank clears the page number; anything else must be a whole number. */
+function correctedPage(
+    value: FormDataEntryValue | null,
+    label: "first" | "last",
+) {
+    const raw = String(value ?? "").trim();
+
+    if (!raw) return null;
+
+    if (!/^[1-9]\d{0,5}$/.test(raw)) {
+        throw new Error(`The ${label} page must be a whole number.`);
+    }
+
+    return Number(raw);
+}
+
 function optionalPage(value: FormDataEntryValue | null) {
     const page = Number.parseInt(String(value ?? "").trim(), 10);
 

@@ -1,3 +1,4 @@
+import { COUNTRIES } from "@/lib/constants/countries";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { isSuperAdmin, requireAnyRole } from "@/lib/auth/permissions";
@@ -410,6 +411,8 @@ export default async function AdminArticlesPage() {
                       doi: article.doi,
                       pdfUrl: article.pdfUrl,
                       issn: article.issn,
+                      startPage: article.startPage,
+                      endPage: article.endPage,
                       accessType: article.accessType,
                       status: article.status,
                       price: article.price ? article.price.toFixed(2) : "",
@@ -435,7 +438,9 @@ export default async function AdminArticlesPage() {
                         fullName: author.fullName,
                         email: author.email,
                         affiliation: author.affiliation,
+                        country: author.country,
                       }))}
+                      countries={COUNTRIES}
                       canEdit={canEditArticle}
                     />
                   )}
