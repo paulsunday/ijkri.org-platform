@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Fragment } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -223,6 +224,29 @@ async function getPublishedArticle(slug: string) {
   });
 }
 
+const CC_BY_LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/";
+
+/**
+ * Highwire author tags in Google Scholar's required order: each
+ * citation_author followed by that author's institution and ORCID.
+ * Institutions and ORCIDs are only given for articles that came
+ * through the submission system, whose authorship the journal has
+ * on record; other articles get names only.
+ */
+function scholarAuthorTags(article: {
+  submissionId: string | null;
+  authors: { id: string; fullName: string; affiliation: string | null; orcid: string | null }[];
+}) {
+  const withIdentity = Boolean(article.submissionId);
+
+  return article.authors.map((author) => ({
+    key: author.id,
+    name: author.fullName,
+    institution: withIdentity ? author.affiliation?.trim() || null : null,
+    orcid: withIdentity ? normalizeOrcid(author.orcid) : null,
+  }));
+}
+
 function normalizeOrcid(
   orcid: string | null | undefined,
 ): string | null {
@@ -400,7 +424,8 @@ export async function generateMetadata({
      */
     other: compactMeta({
       citation_title: article.title,
-      citation_author: authorNames,
+      // citation_author (with institution and ORCID) is rendered in the
+      // page body so each author's tags stay together; see scholarAuthorTags.
       citation_publication_date: publishedDate,
       citation_online_date: publishedDate,
       citation_journal_title: article.journal.name,
@@ -417,6 +442,10 @@ export async function generateMetadata({
       // The page shows only the abstract; the full text is in the PDF.
       citation_language: "en",
       citation_keywords: keywordNames.length > 0 ? keywordNames.join("; ") : null,
+      // Lets Scholar link this article's citations to the works it cites.
+      citation_reference: article.submissionId
+        ? article.references.map((reference) => reference.citation.trim()).filter(Boolean)
+        : null,
 
       "DC.title": article.title,
       "DC.creator": authorNames,
@@ -428,6 +457,9 @@ export async function generateMetadata({
       "DC.type": "Text.Serial.Journal",
       "DC.subject": keywordNames,
       "DC.description": description,
+      "DC.rights": isArticlePaid(article, article.journal)
+        ? null
+        : "Creative Commons Attribution 4.0 International (CC BY 4.0)",
     }),
   };
 }
@@ -558,6 +590,8 @@ export default async function PublicArticlePage({
 
     inLanguage: "en",
 
+    ...(isPaid ? {} : { license: CC_BY_LICENSE_URL }),
+
     image: `${siteUrl}/opengraph-image.png`,
 
     url: canonicalUrl,
@@ -648,6 +682,19 @@ export default async function PublicArticlePage({
 
   return (
     <main className="bg-slate-50">
+      {/* React hoists these into <head>, in this order. */}
+      {scholarAuthorTags(article).map((author) => (
+        <Fragment key={author.key}>
+          <meta name="citation_author" content={author.name} />
+          {author.institution && (
+            <meta name="citation_author_institution" content={author.institution} />
+          )}
+          {author.orcid && (
+            <meta name="citation_author_orcid" content={`https://orcid.org/${author.orcid}`} />
+          )}
+        </Fragment>
+      ))}
+
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
