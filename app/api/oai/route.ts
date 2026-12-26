@@ -23,6 +23,7 @@ const RESUMPTION_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
 type OaiArticle = {
     id: string;
     slug: string;
+    status: string;
     title: string;
     abstract: string;
     doi: string | null;
@@ -52,6 +53,7 @@ type OaiArticle = {
 const ARTICLE_SELECT = {
     id: true,
     slug: true,
+    status: true,
     title: true,
     abstract: true,
     doi: true,
@@ -267,7 +269,29 @@ ${subjects}
     </metadata>`;
 }
 
+/*
+ * Published articles, plus ones that were public once and have since been
+ * taken down. The latter are reported as deleted records so harvesters
+ * (BASE, CORE, OpenAIRE…) remove their copies.
+ */
+const HARVESTABLE_ARTICLES = {
+    OR: [
+        { status: "PUBLISHED" as const },
+        { publishedAt: { not: null } },
+    ],
+};
+
 function renderRecord(article: OaiArticle): string {
+    if (article.status !== "PUBLISHED") {
+        return `  <record>
+    <header status="deleted">
+      <identifier>${escapeXml(articleIdentifier(article.id))}</identifier>
+      <datestamp>${toUtcDatestamp(article.updatedAt)}</datestamp>
+      <setSpec>${escapeXml(article.journal.slug)}</setSpec>
+    </header>
+  </record>`;
+    }
+
     const header = `    <header>
       <identifier>${escapeXml(articleIdentifier(article.id))}</identifier>
       <datestamp>${toUtcDatestamp(article.updatedAt)}</datestamp>
@@ -343,7 +367,7 @@ async function handleIdentify(): Promise<string> {
     <protocolVersion>2.0</protocolVersion>
     <adminEmail>${escapeXml(adminEmail)}</adminEmail>
     <earliestDatestamp>${earliestDatestamp}</earliestDatestamp>
-    <deletedRecord>no</deletedRecord>
+    <deletedRecord>transient</deletedRecord>
     <granularity>YYYY-MM-DDThh:mm:ssZ</granularity>
   </Identify>`;
 }
@@ -419,7 +443,7 @@ async function handleGetRecord(
     const article = await prisma.article.findFirst({
         where: {
             id: articleId,
-            status: "PUBLISHED",
+            ...HARVESTABLE_ARTICLES,
         },
         select: ARTICLE_SELECT,
     });
@@ -469,7 +493,7 @@ async function handleListRecords(
     }
 
     const where = {
-        status: "PUBLISHED" as const,
+        ...HARVESTABLE_ARTICLES,
 
         ...(set
             ? {
@@ -479,9 +503,11 @@ async function handleListRecords(
             }
             : {}),
 
+        // Filter on the record datestamp (last change), as OAI-PMH requires,
+        // so incremental harvests also pick up withdrawals.
         ...(from || until
             ? {
-                publishedAt: {
+                updatedAt: {
                     ...(from ? { gte: new Date(from) } : {}),
                     ...(until ? { lte: new Date(until) } : {}),
                 },
@@ -492,9 +518,10 @@ async function handleListRecords(
     const articles = await prisma.article.findMany({
         where,
         select: ARTICLE_SELECT,
-        orderBy: {
-            publishedAt: "asc",
-        },
+        orderBy: [
+            { updatedAt: "asc" as const },
+            { id: "asc" as const },
+        ],
         skip: offset,
         take: PAGE_SIZE + 1,
     });
