@@ -344,7 +344,7 @@ export async function generateMetadata({
 
   if (!article) {
     return {
-      title: "Article Not Found",
+      title: "Article Not Available",
 
       robots: {
         index: false,

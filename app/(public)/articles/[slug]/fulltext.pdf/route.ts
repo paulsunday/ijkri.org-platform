@@ -60,7 +60,7 @@ export async function GET(
   });
 
   if (!article) {
-    return new NextResponse("PDF not found.", { status: 404 });
+    return new NextResponse("This article is not available.", { status: 404 });
   }
 
   // Articles from the editorial workflow: the production-file route

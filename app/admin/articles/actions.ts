@@ -1175,6 +1175,123 @@ export async function changeArticleStatus(
     }, { action: "changeArticleStatus" });
 }
 
+/**
+ * Archives several articles in one go. Nothing is deleted, so submissions,
+ * reviews, authors and PDFs stay available for any later investigation.
+ */
+export async function archiveArticles(
+    _previousState: FormActionState,
+    formData: FormData,
+): Promise<FormActionState> {
+    return runFormAction(async () => {
+    const administrator =
+        await requireAnyActionRole(ADMIN_ROLES);
+
+    const articleIds = [
+        ...new Set(
+            formData
+                .getAll("articleId")
+                .map((value) => String(value).trim())
+                .filter(Boolean),
+        ),
+    ];
+
+    if (articleIds.length === 0) {
+        throw new Error("Select at least one article.");
+    }
+
+    const articles = await prisma.article.findMany({
+        where: {
+            id: { in: articleIds },
+        },
+        select: {
+            id: true,
+            slug: true,
+            status: true,
+            journalId: true,
+            submissionId: true,
+        },
+    });
+
+    if (articles.length !== articleIds.length) {
+        throw new Error(
+            "Some selected articles no longer exist. Refresh the page and try again.",
+        );
+    }
+
+    for (const journalId of new Set(
+        articles.map((article) => article.journalId),
+    )) {
+        await verifyArticleAdminPermission(
+            administrator.id,
+            journalId,
+        );
+    }
+
+    const toArchive = articles.filter(
+        (article) => article.status !== "ARCHIVED",
+    );
+
+    if (toArchive.length === 0) {
+        throw new Error("The selected articles are already archived.");
+    }
+
+    // Only published articles have a submission status to roll back.
+    const submissionIds = toArchive.flatMap((article) =>
+        article.status === "PUBLISHED" && article.submissionId
+            ? [article.submissionId]
+            : [],
+    );
+
+    await prisma.$transaction(async (tx) => {
+        await tx.article.updateMany({
+            where: {
+                id: { in: toArchive.map((article) => article.id) },
+            },
+            data: {
+                status: "ARCHIVED",
+            },
+        });
+
+        if (submissionIds.length > 0) {
+            await tx.submission.updateMany({
+                where: {
+                    id: { in: submissionIds },
+                },
+                data: {
+                    status: "READY_FOR_PUBLICATION",
+                },
+            });
+        }
+
+        await tx.activityLog.createMany({
+            data: toArchive.map((article) => ({
+                userId: administrator.id,
+                action: "UPDATE" as const,
+                entity: "Article",
+                entityId: article.id,
+                metadata: {
+                    event: "ARTICLE_STATUS_CHANGED",
+                    previousStatus: article.status,
+                    newStatus: "ARCHIVED",
+                    bulk: true,
+                },
+            })),
+        });
+    });
+
+    refreshArticlePages();
+
+    for (const article of toArchive) {
+        revalidatePath(`/articles/${article.slug}`);
+    }
+
+    return `${toArchive.length} ${
+        toArchive.length === 1 ? "article" : "articles"
+    } removed from the public site. All records were kept.`;
+    }, { action: "archiveArticles" });
+}
+
 export async function deleteArticle(
     _previousState: FormActionState,
     formData: FormData,

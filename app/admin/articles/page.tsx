@@ -15,6 +15,7 @@ import {
   UpdateArticleAuthorsForm,
   UpdateCorrespondingAuthorForm,
 } from "./ArticleForms";
+import { BulkArchiveForm } from "./BulkArchiveForm";
 import { QuickPublishForm } from "./QuickPublishForm";
 import { displayMoney } from "@/lib/money";
 
@@ -239,6 +240,22 @@ export default async function AdminArticlesPage() {
           </p>
         </article>
       </section>
+
+      <BulkArchiveForm
+        articles={articles
+          .filter((article) => article.status !== "ARCHIVED")
+          .map((article) => ({
+            id: article.id,
+            title: article.title,
+            authorNames:
+              article.authors.map((author) => author.fullName).join(", ") ||
+              "Author information unavailable",
+            issueLabel: article.issue
+              ? `Volume ${article.issue.volume.number}, Issue ${article.issue.number}`
+              : "No issue",
+            status: article.status,
+          }))}
+      />
 
       <section className="rounded-xl border bg-white p-6 shadow-sm">
         <h2 className="text-xl font-semibold">
