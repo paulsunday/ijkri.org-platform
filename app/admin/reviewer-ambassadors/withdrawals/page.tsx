@@ -50,9 +50,9 @@ export default async function AdminWithdrawalsPage() {
       <h1 className="mt-4 text-3xl font-bold">Withdrawal Requests</h1>
 
       <p className="mt-2 max-w-2xl text-sm text-slate-600">
-        Note: reviewer wallets are denominated in US dollars. Payouts are sent
-        to the reviewer&apos;s bank account via Paystack. Confirm the correct
-        payout amount before approving.
+        Reviewer wallets are kept in US dollars. Payouts are sent in Naira
+        to the reviewer&apos;s Nigerian bank account via Paystack: enter the
+        Naira amount to send when you approve each withdrawal.
       </p>
 
       <div className="mt-8">
@@ -89,7 +89,13 @@ export default async function AdminWithdrawalsPage() {
                   </p>
                 </div>
 
-                <WithdrawalReviewActions withdrawalId={withdrawal.id} />
+                <WithdrawalReviewActions
+                  withdrawalId={withdrawal.id}
+                  walletAmountLabel={formatMoney(
+                    withdrawal.amount.toString(),
+                    withdrawal.currency,
+                  )}
+                />
               </div>
             </div>
           ))}

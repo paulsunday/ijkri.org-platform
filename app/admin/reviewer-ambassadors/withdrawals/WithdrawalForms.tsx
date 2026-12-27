@@ -9,8 +9,11 @@ import { approveWithdrawal, rejectWithdrawal } from "./actions";
 
 export function WithdrawalReviewActions({
   withdrawalId,
+  walletAmountLabel,
 }: {
   withdrawalId: string;
+  /** The requested amount from the dollar wallet, e.g. "$50.00". */
+  walletAmountLabel: string;
 }) {
   const router = useRouter();
 
@@ -44,8 +47,19 @@ export function WithdrawalReviewActions({
         </div>
       )}
 
-      <form action={approveAction}>
+      <form action={approveAction} className="flex flex-col gap-2">
         <input type="hidden" name="withdrawalId" value={withdrawalId} />
+        <label className="text-xs font-semibold text-slate-700">
+          Naira to send for {walletAmountLabel}
+          <input
+            name="nairaAmount"
+            inputMode="decimal"
+            placeholder="e.g. 80000"
+            required
+            disabled={anyPending}
+            className="mt-1 w-full rounded-lg border p-2 text-sm font-normal"
+          />
+        </label>
         <button
           type="submit"
           disabled={anyPending}

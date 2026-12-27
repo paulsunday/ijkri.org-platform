@@ -203,6 +203,12 @@ export default async function ReviewerWalletPage({ searchParams }: Props) {
                 {ambassador.payoutAccount.accountNumber.slice(-4)}
               </p>
             )}
+
+            <p className="mt-2 text-sm text-slate-600">
+              Your balance is kept in US dollars. Withdrawals are paid in
+              Naira into your Nigerian bank account; the journal confirms the
+              Naira amount when it approves your request.
+            </p>
           </div>
 
           <div className="rounded-xl border bg-white p-6 shadow-sm">

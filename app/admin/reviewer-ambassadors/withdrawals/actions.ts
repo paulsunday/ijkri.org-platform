@@ -8,6 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
 import { initiateTransfer } from "@/lib/payments/initiate-transfer";
 import { reverseWithdrawalHold } from "@/lib/ambassador/wallet";
+import { parseNairaPayout } from "@/lib/ambassador/payout-amount";
 import {
   runFormAction,
   type FormActionState,
@@ -57,9 +58,13 @@ export async function approveWithdrawal(
       throw new Error("This reviewer's payout account is not fully set up yet.");
     }
 
+    // The wallet is in US dollars; the transfer goes out in Naira at the
+    // amount the admin confirmed.
+    const nairaAmount = parseNairaPayout(formData.get("nairaAmount"));
+
     try {
       const transfer = await initiateTransfer({
-        amount: Number(withdrawal.amount),
+        amount: nairaAmount,
         recipientCode: withdrawal.payoutAccount.paystackRecipientCode,
         reference: withdrawal.internalReference,
         reason: `Ambassador withdrawal ${withdrawal.internalReference}`,
@@ -86,6 +91,10 @@ export async function approveWithdrawal(
             metadata: {
               event: "WITHDRAWAL_APPROVED",
               transferCode: transfer.data.transfer_code,
+              walletAmount: withdrawal.amount.toString(),
+              walletCurrency: withdrawal.currency,
+              payoutAmount: nairaAmount,
+              payoutCurrency: "NGN",
             },
           },
         });

@@ -21,10 +21,9 @@ export type PaystackTransferResponse = {
  * app/api/paystack/webhook/route.ts.
  *
  * Note: Paystack Transfers to Nigerian bank accounts settle in NGN.
- * This platform's wallet balances are denominated in USD (per product
- * decision), so the amount sent here is the wallet's numeric balance,
- * not an FX-converted NGN figure — an administrator must confirm the
- * correct payout amount before approving a withdrawal.
+ * Wallet balances are in USD, so callers pass the Naira amount the
+ * administrator entered when approving the withdrawal, never the
+ * wallet's dollar figure.
  */
 export async function initiateTransfer({
     amount,
