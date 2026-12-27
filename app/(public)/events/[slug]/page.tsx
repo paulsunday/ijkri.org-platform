@@ -49,7 +49,7 @@ async function getEvent(slug: string) {
   const journal = await prisma.journal.findFirst({
     where: { isActive: true },
     orderBy: { createdAt: "asc" },
-    select: { id: true, currency: true, ngnExchangeRate: true },
+    select: { id: true, currency: true },
   });
 
   if (!journal) {
@@ -140,7 +140,6 @@ export default async function EventDetailPage({
     event.fee.greaterThan(0) &&
     getOfferedCheckoutCurrencies({
       baseCurrency: event.journal.currency,
-      ngnExchangeRate: event.journal.ngnExchangeRate,
     }).length > 0;
 
   const hasCompleted = eventHasEnded(event);
@@ -345,7 +344,6 @@ export default async function EventDetailPage({
                     <CurrencyChoice
                       baseAmount={event.fee}
                       baseCurrency={event.journal.currency}
-                      ngnExchangeRate={event.journal.ngnExchangeRate}
                     />
 
                     <button

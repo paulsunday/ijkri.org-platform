@@ -45,7 +45,6 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
                         articlePrice: true,
                         articlesPaid: true,
                         currency: true,
-                        ngnExchangeRate: true,
                     },
                 },
             },

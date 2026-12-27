@@ -52,7 +52,6 @@ export async function initializeInvoicePayment(
                 select: {
                     id: true,
                     name: true,
-                    ngnExchangeRate: true,
                 },
             },
             submission: {

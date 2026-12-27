@@ -186,9 +186,6 @@ export default async function AdminSettingsPage({
           invoiceCopyEmails: journal.invoiceCopyEmails,
           invoiceDueDays: journal.invoiceDueDays,
           bankTransferDetails: journal.bankTransferDetails ?? "",
-          ngnExchangeRate: journal.ngnExchangeRate
-            ? journal.ngnExchangeRate.toString()
-            : "",
           apcEnabled: journal.apcEnabled,
           articlesPaid: journal.articlesPaid,
           toolkitPaid: journal.toolkitPaid,

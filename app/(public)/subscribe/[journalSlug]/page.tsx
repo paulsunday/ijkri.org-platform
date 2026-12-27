@@ -46,7 +46,6 @@ export default async function SubscribePage({
             name: true,
             currency: true,
             subscriptionAmount: true,
-            ngnExchangeRate: true,
             isActive: true,
         },
     });
@@ -171,7 +170,6 @@ export default async function SubscribePage({
                             <CurrencyChoice
                                 baseAmount={journal.subscriptionAmount}
                                 baseCurrency={journal.currency}
-                                ngnExchangeRate={journal.ngnExchangeRate}
                             />
 
                             <button

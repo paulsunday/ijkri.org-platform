@@ -30,7 +30,7 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
         const journal = await prisma.journal.findFirst({
             where: { isActive: true },
             orderBy: { createdAt: "asc" },
-            select: { id: true, currency: true, ngnExchangeRate: true },
+            select: { id: true, currency: true },
         });
 
         const event = journal

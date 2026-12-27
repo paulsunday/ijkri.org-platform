@@ -402,9 +402,6 @@ export async function updateJournalSettings(
         );
     }
 
-    // Payments are taken in US dollars only: no conversion rate.
-    const ngnExchangeRate = null;
-
     const currencyValue = String(
         formData.get("currency") || "",
     ).trim();
@@ -539,7 +536,6 @@ export async function updateJournalSettings(
                 invoiceCopyEmails,
                 invoiceDueDays,
                 bankTransferDetails,
-                ngnExchangeRate,
                 ...paymentSwitches,
                 currency: currencyValue as
                     (typeof CURRENCIES)[number],

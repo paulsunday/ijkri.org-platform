@@ -49,7 +49,7 @@ function loadInvoice(id: string) {
             currency: true,
             dueAt: true,
             paidAt: true,
-            journal: { select: { name: true, ngnExchangeRate: true, bankTransferDetails: true } },
+            journal: { select: { name: true, bankTransferDetails: true } },
             submission: {
                 select: {
                     title: true,
@@ -188,7 +188,6 @@ export default async function PayInvoicePage({
                         <CurrencyChoice
                             baseAmount={amountDue}
                             baseCurrency={invoice.currency}
-                            ngnExchangeRate={invoice.journal.ngnExchangeRate}
                         />
 
                         <button

@@ -75,7 +75,6 @@ export async function initializeSubscriptionPayment(
             isActive: true,
             subscriptionAmount: true,
             currency: true,
-            ngnExchangeRate: true,
         },
     });
 
@@ -101,7 +100,6 @@ export async function initializeSubscriptionPayment(
         baseAmount: journal.subscriptionAmount,
         baseCurrency: journal.currency,
         chosenCurrency: parseCheckoutCurrency(formData.get("currency")),
-        ngnExchangeRate: journal.ngnExchangeRate,
     });
 
     /*
@@ -190,7 +188,6 @@ export async function initializeSubscriptionPayment(
 
             amount: price.amount,
             currency: price.currency,
-            exchangeRate: price.exchangeRate,
 
             customerEmail: user.email,
             internalReference,

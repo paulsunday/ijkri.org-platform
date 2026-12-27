@@ -150,7 +150,6 @@ export default async function TopicPage({ params }: TopicPageProps) {
             select: {
                 toolkitPrice: true,
                 currency: true,
-                ngnExchangeRate: true,
                 apcEnabled: true,
                 freePublicationEnabled: true,
             },

@@ -5,7 +5,6 @@ import type { Prisma } from "@/lib/generated/prisma";
 import {
     getOfferedCheckoutCurrencies,
     PAYMENTS_UNAVAILABLE_MESSAGE,
-    type CheckoutCurrency,
 } from "@/lib/payments/checkout-currency";
 
 /** Shown in place of the full text for readers without access. */
@@ -15,7 +14,6 @@ export default function ArticlePaywall({
     isLoggedIn,
     price,
     currency,
-    ngnExchangeRate,
     message,
     messageIsError,
 }: {
@@ -23,14 +21,13 @@ export default function ArticlePaywall({
     journalSlug: string;
     isLoggedIn: boolean;
     price: Prisma.Decimal;
-    currency: CheckoutCurrency;
-    ngnExchangeRate: Prisma.Decimal | null;
+    currency: string;
     message?: string;
     messageIsError?: boolean;
 }) {
     const canPay =
         price.greaterThan(0) &&
-        getOfferedCheckoutCurrencies({ baseCurrency: currency, ngnExchangeRate })
+        getOfferedCheckoutCurrencies({ baseCurrency: currency })
             .length > 0;
 
     return (
@@ -81,7 +78,6 @@ export default function ArticlePaywall({
                     <CurrencyChoice
                         baseAmount={price}
                         baseCurrency={currency}
-                        ngnExchangeRate={ngnExchangeRate}
                     />
 
                     <button

@@ -8,7 +8,6 @@ import { autoReconcilePaystackPayments } from "@/lib/payments/auto-reconcile";
 import {
     parseCheckoutCurrency,
     resolveCheckoutPrice,
-    type CheckoutCurrency,
 } from "@/lib/payments/checkout-currency";
 import { initializePaystackPayment } from "@/lib/payments/initialize-payment";
 import { prisma } from "@/lib/prisma";
@@ -68,8 +67,7 @@ export async function startItemCheckout({
     user: { id: string; email: string };
     journal: {
         id: string;
-        currency: CheckoutCurrency;
-        ngnExchangeRate: Prisma.Decimal | null;
+        currency: string;
     };
     item: PaidItem;
     baseAmount: Prisma.Decimal;
@@ -101,7 +99,6 @@ export async function startItemCheckout({
             baseAmount,
             baseCurrency: journal.currency,
             chosenCurrency: parseCheckoutCurrency(currencyValue),
-            ngnExchangeRate: journal.ngnExchangeRate,
         });
     } catch (error) {
         return withPaymentMessage(
@@ -158,7 +155,6 @@ export async function startItemCheckout({
             status: "PENDING",
             amount: price.amount,
             currency: price.currency,
-            exchangeRate: price.exchangeRate,
             customerEmail: user.email,
             internalReference,
             initiatedAt: new Date(),

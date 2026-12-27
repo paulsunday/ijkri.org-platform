@@ -43,7 +43,6 @@ export async function payInvoiceFromLink(formData: FormData) {
         where: { id: invoiceId },
         include: {
             user: { select: { email: true, isActive: true } },
-            journal: { select: { ngnExchangeRate: true } },
             submission: {
                 select: {
                     submissionAuthors: {

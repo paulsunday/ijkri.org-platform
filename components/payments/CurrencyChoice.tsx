@@ -3,14 +3,11 @@ import {
     formatCheckoutMoney,
     getOfferedCheckoutCurrencies,
     PAYMENTS_UNAVAILABLE_MESSAGE,
-    type CheckoutCurrency,
 } from "@/lib/payments/checkout-currency";
 
 type CurrencyChoiceProps = {
     baseAmount: Prisma.Decimal;
-    baseCurrency: CheckoutCurrency;
-    // Kept for existing callers; payments are taken in US dollars only.
-    ngnExchangeRate?: Prisma.Decimal | null;
+    baseCurrency: string;
     tone?: "light" | "dark";
 };
 
@@ -27,7 +24,6 @@ export default function CurrencyChoice({
 
     const offered = getOfferedCheckoutCurrencies({
         baseCurrency,
-        ngnExchangeRate: null,
     });
 
     if (!offered.includes("USD")) {

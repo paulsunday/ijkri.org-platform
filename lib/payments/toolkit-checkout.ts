@@ -58,7 +58,6 @@ export async function startToolkitCheckout(
             toolkitPrice: true,
             toolkitPaid: true,
             currency: true,
-            ngnExchangeRate: true,
         },
     });
 
@@ -88,7 +87,6 @@ export async function startToolkitCheckout(
             baseAmount: journal.toolkitPrice,
             baseCurrency: journal.currency,
             chosenCurrency: parseCheckoutCurrency(currencyValue),
-            ngnExchangeRate: journal.ngnExchangeRate,
         });
     } catch (error) {
         return paymentErrorUrl(
@@ -203,7 +201,6 @@ export async function startToolkitCheckout(
 
             amount: price.amount,
             currency: price.currency,
-            exchangeRate: price.exchangeRate,
 
             customerEmail: user.email,
             internalReference,

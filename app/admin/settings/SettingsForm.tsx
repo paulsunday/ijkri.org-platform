@@ -44,7 +44,6 @@ type JournalForSettings = {
   invoiceCopyEmails: string[];
   invoiceDueDays: number;
   bankTransferDetails: string;
-  ngnExchangeRate: string;
   apcEnabled: boolean;
   articlesPaid: boolean;
   toolkitPaid: boolean;

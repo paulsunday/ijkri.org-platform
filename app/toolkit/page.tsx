@@ -113,7 +113,6 @@ export default async function ToolkitPage({ searchParams }: ToolkitPageProps) {
             id: true,
             toolkitPrice: true,
             currency: true,
-            ngnExchangeRate: true,
             apcEnabled: true,
             freePublicationEnabled: true,
         },

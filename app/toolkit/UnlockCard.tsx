@@ -3,13 +3,11 @@ import type { Prisma } from "@/lib/generated/prisma";
 import {
     getOfferedCheckoutCurrencies,
     PAYMENTS_UNAVAILABLE_MESSAGE,
-    type CheckoutCurrency,
 } from "@/lib/payments/checkout-currency";
 
 export type ToolkitPricing = {
     toolkitPrice: Prisma.Decimal;
-    currency: CheckoutCurrency;
-    ngnExchangeRate: Prisma.Decimal | null;
+    currency: string;
 };
 
 /** Paywall call-to-action for the full workbench. */
@@ -25,7 +23,6 @@ export default function UnlockCard({
     const canPay =
         getOfferedCheckoutCurrencies({
             baseCurrency: pricing.currency,
-            ngnExchangeRate: pricing.ngnExchangeRate,
         }).length > 0;
 
     return (
@@ -56,7 +53,6 @@ export default function UnlockCard({
                 <CurrencyChoice
                     baseAmount={pricing.toolkitPrice}
                     baseCurrency={pricing.currency}
-                    ngnExchangeRate={pricing.ngnExchangeRate}
                     tone="dark"
                 />
 

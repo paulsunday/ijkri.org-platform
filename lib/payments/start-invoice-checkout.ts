@@ -17,10 +17,7 @@ export type CheckoutInvoice = {
     amount: Prisma.Decimal;
     waivedAmount: Prisma.Decimal | null;
     status: string;
-    currency: Parameters<typeof resolveCheckoutPrice>[0]["baseCurrency"];
-    journal: {
-        ngnExchangeRate: Prisma.Decimal | null;
-    };
+    currency: string;
 };
 
 function generatePaymentReference(
@@ -73,7 +70,6 @@ export async function startInvoiceCheckout({
         baseAmount: amountDue,
         baseCurrency: invoice.currency,
         chosenCurrency,
-        ngnExchangeRate: invoice.journal.ngnExchangeRate,
     });
 
     /*
@@ -154,7 +150,6 @@ export async function startInvoiceCheckout({
 
             amount: price.amount,
             currency: price.currency,
-            exchangeRate: price.exchangeRate,
 
             customerEmail: payerEmail,
             internalReference,

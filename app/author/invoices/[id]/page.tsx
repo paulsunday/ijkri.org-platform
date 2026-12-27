@@ -76,7 +76,6 @@ export default async function InvoiceDetailsPage({
                 select: {
                     id: true,
                     name: true,
-                    ngnExchangeRate: true,
                     bankTransferDetails: true,
                 },
             },
@@ -267,9 +266,6 @@ export default async function InvoiceDetailsPage({
                                 <CurrencyChoice
                                     baseAmount={invoiceAmountDue(invoice)}
                                     baseCurrency={invoice.currency}
-                                    ngnExchangeRate={
-                                        invoice.journal.ngnExchangeRate
-                                    }
                                 />
 
                                 <button

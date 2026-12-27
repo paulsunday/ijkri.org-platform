@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { Prisma } from "@/lib/generated/prisma";
 
@@ -6,119 +6,42 @@ import {
     getOfferedCheckoutCurrencies,
     getSupportedCheckoutCurrencies,
     parseCheckoutCurrency,
+    PAYMENTS_UNAVAILABLE_MESSAGE,
     resolveCheckoutPrice,
 } from "./checkout-currency";
 
 const d = (value: number | string) => new Prisma.Decimal(value);
 
-const BOTH = ["NGN", "USD"] as const;
-
-afterEach(() => {
-    vi.unstubAllEnvs();
-});
-
 describe("parseCheckoutCurrency", () => {
-    it("accepts USD and NGN in any case", () => {
-        expect(parseCheckoutCurrency("ngn")).toBe("NGN");
-        expect(parseCheckoutCurrency(" USD ")).toBe("USD");
+    it("accepts USD in any case", () => {
+        expect(parseCheckoutCurrency(" usd ")).toBe("USD");
     });
 
-    it("returns null for missing or unknown values", () => {
-        expect(parseCheckoutCurrency(null)).toBeNull();
+    it("rejects Naira and anything else", () => {
+        expect(parseCheckoutCurrency("NGN")).toBeNull();
         expect(parseCheckoutCurrency("EUR")).toBeNull();
+        expect(parseCheckoutCurrency(null)).toBeNull();
     });
 });
 
-describe("getSupportedCheckoutCurrencies", () => {
-    it("charges US Dollars only", () => {
-        vi.stubEnv("PAYSTACK_SUPPORTED_CURRENCIES", "NGN");
+describe("checkout currencies", () => {
+    it("charges US dollars only", () => {
         expect(getSupportedCheckoutCurrencies()).toEqual(["USD"]);
-    });
-});
-
-describe("getOfferedCheckoutCurrencies", () => {
-    it("hides USD when the merchant only accepts Naira", () => {
-        expect(
-            getOfferedCheckoutCurrencies({
-                baseCurrency: "USD",
-                ngnExchangeRate: d(1600),
-                supportedCurrencies: ["NGN"],
-            }),
-        ).toEqual(["NGN"]);
-    });
-
-    it("offers nothing when Naira-only and no rate is set", () => {
-        expect(
-            getOfferedCheckoutCurrencies({
-                baseCurrency: "USD",
-                ngnExchangeRate: null,
-                supportedCurrencies: ["NGN"],
-            }),
-        ).toEqual([]);
-    });
-
-    it("offers both once USD is enabled and a rate is set", () => {
-        expect(
-            getOfferedCheckoutCurrencies({
-                baseCurrency: "USD",
-                ngnExchangeRate: d(1600),
-                supportedCurrencies: [...BOTH],
-            }),
-        ).toEqual(["USD", "NGN"]);
+        expect(getOfferedCheckoutCurrencies({ baseCurrency: "USD" })).toEqual(["USD"]);
+        expect(getOfferedCheckoutCurrencies({ baseCurrency: "NGN" })).toEqual([]);
     });
 });
 
 describe("resolveCheckoutPrice", () => {
-    it("charges the USD price alone, with no card fee", () => {
-        const price = resolveCheckoutPrice({
-            baseAmount: d(97),
-            baseCurrency: "USD",
-            chosenCurrency: "USD",
-            ngnExchangeRate: d(1550),
-            supportedCurrencies: [...BOTH],
-        });
-
+    it("charges the dollar price unchanged", () => {
+        const price = resolveCheckoutPrice({ baseAmount: d("97"), baseCurrency: "USD", chosenCurrency: null });
         expect(price.currency).toBe("USD");
-        expect(price.amount.toFixed(2)).toBe("97.00");
-        expect(price.exchangeRate).toBeNull();
+        expect(price.amount.toString()).toBe("97");
     });
 
-    it("converts to Naira and rounds up to a whole Naira", () => {
-        const price = resolveCheckoutPrice({
-            baseAmount: d("2.00"),
-            baseCurrency: "USD",
-            chosenCurrency: "NGN",
-            ngnExchangeRate: d("1550.2500"),
-            supportedCurrencies: [...BOTH],
-        });
-
-        expect(price.currency).toBe("NGN");
-        expect(price.amount.toString()).toBe("3101");
-        expect(price.exchangeRate?.toString()).toBe("1550.25");
-    });
-
-    it("falls back to Naira when USD is chosen but not accepted", () => {
-        const price = resolveCheckoutPrice({
-            baseAmount: d(2),
-            baseCurrency: "USD",
-            chosenCurrency: "USD",
-            ngnExchangeRate: d(1600),
-            supportedCurrencies: ["NGN"],
-        });
-
-        expect(price.currency).toBe("NGN");
-        expect(price.amount.toString()).toBe("3200");
-    });
-
-    it("refuses when no currency can be charged", () => {
-        expect(() =>
-            resolveCheckoutPrice({
-                baseAmount: d(6),
-                baseCurrency: "USD",
-                chosenCurrency: null,
-                ngnExchangeRate: null,
-                supportedCurrencies: ["NGN"],
-            }),
-        ).toThrow(/isn't available yet/);
+    it("refuses a journal priced in another currency", () => {
+        expect(() => resolveCheckoutPrice({ baseAmount: d("97"), baseCurrency: "NGN" })).toThrow(
+            PAYMENTS_UNAVAILABLE_MESSAGE,
+        );
     });
 });

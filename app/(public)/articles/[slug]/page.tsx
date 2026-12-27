@@ -1069,7 +1069,6 @@ export default async function PublicArticlePage({
                 isLoggedIn={Boolean(viewer)}
                 price={getArticlePrice(article, article.journal)}
                 currency={article.journal.currency}
-                ngnExchangeRate={article.journal.ngnExchangeRate}
                 message={paymentMessage?.slice(0, 300)}
                 messageIsError={paymentStatus === "error"}
               />
