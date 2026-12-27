@@ -17,6 +17,7 @@ import {
   isPublicBlobUrl,
 } from "@/lib/payments/article-pdf";
 import ArticlePaywall from "./ArticlePaywall";
+import TopicToolkitCard from "@/components/toolkit/TopicToolkitCard";
 import ArticleSidebar from "@/components/articles/article-sidebar";
 import ArticleActions from "@/components/articles/article-actions";
 import ShareArticle from "@/components/articles/share-article";
@@ -1066,6 +1067,21 @@ export default async function PublicArticlePage({
                 messageIsError={paymentStatus === "error"}
               />
             )}
+
+            <TopicToolkitCard
+              seed={keywordNames.slice(0, 2).join(" and ")}
+              variable={keywordNames[0]}
+              heading={
+                keywordNames.length > 0
+                  ? `Researching ${keywordNames.slice(0, 2).join(" and ")}?`
+                  : "Writing a project on this subject?"
+              }
+              body={
+                canRead
+                  ? "Build your own research topic from these variables. The free topic checker flags weak wording, then writes your objectives, research questions and hypotheses."
+                  : "Not ready to buy the full text? Build your own research topic from these variables for free, with objectives, research questions and hypotheses."
+              }
+            />
 
             <section
               id="how-to-cite"

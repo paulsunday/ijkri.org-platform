@@ -2,6 +2,9 @@
 
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
+
+import { sanitizeCallbackPath } from "@/lib/auth/safe-callback";
+import { resolveToolkitReferrer } from "@/lib/research-toolkit/referrals";
 import { logger } from "@/lib/logger";
 
 import { sendEmail } from "@/lib/email/send-email";
@@ -47,6 +50,24 @@ export type RegisterState = {
 };
 
 const KEPT_FIELDS = ["name", "email", "affiliation", "country", "phone", "orcid"];
+
+/*
+ * Back to login after registering, keeping where the visitor was heading
+ * (e.g. the topic checker with their topic prefilled).
+ */
+function loginAfterRegistration(formData: FormData) {
+  const callbackUrl = sanitizeCallbackPath(formData.get("callbackUrl"));
+  const params = new URLSearchParams({
+    registered: "true",
+    activationRequired: "true",
+  });
+
+  if (callbackUrl) {
+    params.set("callbackUrl", callbackUrl);
+  }
+
+  return `/login?${params.toString()}`;
+}
 
 export async function registerUser(
   _previousState: RegisterState,
@@ -131,7 +152,7 @@ export async function registerUser(
        * send a new one instead of blocking them.
        */
       await sendActivationEmail({ ...existingUser, email });
-      redirect("/login?registered=true&activationRequired=true");
+      redirect(loginAfterRegistration(formData));
     }
 
     return fail(
@@ -162,6 +183,11 @@ export async function registerUser(
 
   const referral = await resolveReferralCode(referralCodeInput);
 
+  // A student's toolkit share link (counts towards their free unlock).
+  const toolkitReferrerId = await resolveToolkitReferrer(
+    formData.get("toolkitRef"),
+  );
+
   const createdUser = await prisma.$transaction(async (tx) => {
     const user = await tx.user.create({
       data: {
@@ -178,6 +204,7 @@ export async function registerUser(
         referredByReviewerId: referral?.reviewerId,
         referredByCode: referral ? referralCodeInput : null,
         referredAt: referral ? new Date() : null,
+        toolkitReferredById: toolkitReferrerId,
       },
     });
 
@@ -325,5 +352,5 @@ export async function registerUser(
     }
   }
 
-  redirect("/login?registered=true&activationRequired=true");
+  redirect(loginAfterRegistration(formData));
 }

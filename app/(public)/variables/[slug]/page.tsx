@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 
 import { prisma } from "@/lib/prisma";
+import TopicToolkitCard, {
+    topicCheckerHref,
+} from "@/components/toolkit/TopicToolkitCard";
 import { getToolkitJournalId } from "@/lib/research-toolkit/topics";
 import { normalizeGuideContent } from "@/lib/research-toolkit/variable-guide";
 
@@ -152,18 +155,13 @@ export default async function VariableGuidePage({ params }: PageProps) {
 
             <p className="mt-4 text-lg leading-8 text-slate-700">{content.definition}</p>
 
-            <div className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-6">
-                <p className="font-semibold text-amber-950">
-                    Studying {lower}? Turn it into a research topic, objectives
-                    and hypotheses in minutes.
-                </p>
-                <Link
-                    href="/toolkit"
-                    className="mt-3 inline-block rounded-lg bg-amber-500 px-5 py-2.5 font-bold text-slate-950 hover:bg-amber-400"
-                >
-                    Check or build my topic free →
-                </Link>
-            </div>
+            <TopicToolkitCard
+                className="mt-8"
+                seed={guide.name}
+                variable={guide.name}
+                heading={`Studying ${lower}? Turn it into a research topic`}
+                body={`Build a topic around ${lower} in minutes, or check the one you have. You get objectives, research questions and hypotheses with validated scales.`}
+            />
 
             {content.dimensions.length ? (
                 <section className="mt-10">
@@ -246,12 +244,23 @@ export default async function VariableGuidePage({ params }: PageProps) {
                     </h2>
                     <ul className="mt-4 list-disc space-y-2 pl-6 text-slate-800">
                         {content.exampleTopics.map((topic) => (
-                            <li key={topic}>{topic}</li>
+                            <li key={topic}>
+                                {topic}{" "}
+                                <Link
+                                    href={topicCheckerHref(topic)}
+                                    className="whitespace-nowrap text-sm font-semibold text-amber-700 underline hover:text-amber-900"
+                                >
+                                    Check this topic →
+                                </Link>
+                            </li>
                         ))}
                     </ul>
                     <p className="mt-4 text-sm text-slate-600">
                         Like one of these?{" "}
-                        <Link href="/toolkit" className="font-semibold underline">
+                        <Link
+                            href={topicCheckerHref(content.exampleTopics[0])}
+                            className="font-semibold underline"
+                        >
                             Check it free
                         </Link>{" "}
                         and get its specific objectives, research questions and

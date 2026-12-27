@@ -211,6 +211,18 @@ export default async function SubmissionDetailsPage({
 
           <div>
             <p className="text-sm font-semibold text-slate-500">
+              Publication Option
+            </p>
+
+            <p className="mt-1">
+              {submission.publicationOption === "FREE_PUBLICATION"
+                ? "Free publication (no APC, paid to read)"
+                : "Open access (APC, free to read)"}
+            </p>
+          </div>
+
+          <div>
+            <p className="text-sm font-semibold text-slate-500">
               Status
             </p>
 

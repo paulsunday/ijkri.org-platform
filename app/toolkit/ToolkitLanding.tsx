@@ -59,10 +59,19 @@ export type LandingVariableGuide = { slug: string; name: string };
 
 export default function ToolkitLanding({
     variableGuides = [],
+    toolkitRef,
 }: {
     variableGuides?: LandingVariableGuide[];
+    /** Set when the visitor arrived through a student's share link. */
+    toolkitRef?: string;
 }) {
-    const signupHref = "/register";
+    const signupParams = new URLSearchParams({ callbackUrl: "/toolkit" });
+
+    if (toolkitRef) {
+        signupParams.set("tref", toolkitRef);
+    }
+
+    const signupHref = `/register?${signupParams.toString()}`;
     const loginHref = `/login?callbackUrl=${encodeURIComponent("/toolkit")}`;
 
     const structuredData = [
@@ -270,6 +279,24 @@ export default function ToolkitLanding({
                         </Link>
                         .
                     </p>
+                </div>
+
+                <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 text-center">
+                    <h2 className="text-xl font-bold">
+                        Lecturers and project supervisors
+                    </h2>
+
+                    <p className="mt-2 text-slate-600">
+                        Get the full workbench free to guide your students
+                        through topic formulation.
+                    </p>
+
+                    <Link
+                        href="/toolkit/lecturers"
+                        className="mt-4 inline-block rounded-lg border border-slate-950 px-6 py-3 font-semibold text-slate-950 hover:bg-slate-50"
+                    >
+                        Request lecturer access
+                    </Link>
                 </div>
             </section>
         </main>

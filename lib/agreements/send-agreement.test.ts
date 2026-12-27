@@ -131,6 +131,28 @@ describe("sendPublicationAgreement", () => {
     expect(sendEmailMock.mock.calls[0][0].to).toBe("jane@example.com");
   });
 
+  it("uses the journal's default licence for an open access submission", async () => {
+    submissionFindUniqueMock.mockResolvedValue(
+      makeSubmission({ publicationOption: "OPEN_ACCESS" }),
+    );
+
+    await sendPublicationAgreement("submission_1");
+
+    expect(agreementCreateMock.mock.calls[0][0].data.licenseType).toBe("CC_BY_4");
+  });
+
+  it("uses copyright transfer for a free publication submission, whatever the default", async () => {
+    submissionFindUniqueMock.mockResolvedValue(
+      makeSubmission({ publicationOption: "FREE_PUBLICATION" }),
+    );
+
+    await sendPublicationAgreement("submission_1");
+
+    const { data } = agreementCreateMock.mock.calls[0][0];
+    expect(data.licenseType).toBe("COPYRIGHT_TRANSFER");
+    expect(data.agreementText).not.toContain("CC BY 4.0");
+  });
+
   it("sends a tokenized signing link to every co-author with an email in ALL_AUTHORS mode", async () => {
     submissionFindUniqueMock.mockResolvedValue(
       makeSubmission({

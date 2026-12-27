@@ -4,7 +4,10 @@ import { COUNTRIES } from "@/lib/constants/countries";
 import { HoneypotField } from "@/components/forms/honeypot-field";
 import { TurnstileWidget } from "@/components/forms/turnstile-widget";
 
+import { displayMoney } from "@/lib/money";
+import { prisma } from "@/lib/prisma";
 import { pendingManuscriptPrefix } from "@/lib/storage/manuscript-direct-upload";
+import { isFreePublicationOffered } from "@/lib/submissions/publication-option";
 
 import { SubmitManuscriptForm } from "./SubmitManuscriptForm";
 
@@ -18,6 +21,21 @@ export default async function SubmitManuscriptPage({
   const user = await requireAnyRole(AUTHOR_ROLES);
 
   const { ref } = await searchParams;
+
+  const journal = await prisma.journal.findUnique({
+    where: { slug: "IJKRI" },
+    select: {
+      apcEnabled: true,
+      freePublicationEnabled: true,
+      apcAmount: true,
+      articlePrice: true,
+      currency: true,
+    },
+  });
+
+  const offerFreePublication = journal
+    ? isFreePublicationOffered(journal)
+    : false;
 
   return (
     <main className="container mx-auto max-w-5xl px-6 py-12">
@@ -411,6 +429,65 @@ export default async function SubmitManuscriptPage({
           </p>
 
         </div>
+
+        {/* ===========================
+            PUBLICATION OPTION
+        ============================ */}
+
+        {journal && offerFreePublication ? (
+          <fieldset className="space-y-4 rounded-xl border p-6">
+            <legend className="px-1 text-2xl font-semibold">
+              Publication option
+            </legend>
+
+            <p className="text-sm text-gray-600">
+              Choose how your article is published if it is accepted. Peer
+              review is the same for both options.
+            </p>
+
+            <label className="flex cursor-pointer items-start gap-3 rounded-lg border p-4 has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50">
+              <input
+                type="radio"
+                name="publicationOption"
+                value="OPEN_ACCESS"
+                defaultChecked
+                required
+                className="mt-1"
+              />
+              <span>
+                <span className="block font-semibold">
+                  Open access: {displayMoney(journal.apcAmount, journal.currency)}{" "}
+                  APC on acceptance
+                </span>
+                <span className="mt-1 block text-sm text-gray-600">
+                  Anyone can read and download your article free, under a
+                  CC BY licence. Open access articles are read and cited
+                  more.
+                </span>
+              </span>
+            </label>
+
+            <label className="flex cursor-pointer items-start gap-3 rounded-lg border p-4 has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50">
+              <input
+                type="radio"
+                name="publicationOption"
+                value="FREE_PUBLICATION"
+                className="mt-1"
+              />
+              <span>
+                <span className="block font-semibold">
+                  Free publication: no APC
+                </span>
+                <span className="mt-1 block text-sm text-gray-600">
+                  You pay nothing to publish. The abstract stays free for
+                  everyone, and readers buy the full text (
+                  {displayMoney(journal.articlePrice, journal.currency)} per
+                  article) or read it with a subscription.
+                </span>
+              </span>
+            </label>
+          </fieldset>
+        ) : null}
 
         {/* ===========================
             DECLARATIONS

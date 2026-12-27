@@ -1288,6 +1288,7 @@ export function manuscriptAcceptedEmail({
   submissionUrl,
   apc,
   apcWaived = false,
+  freePublication = false,
 }: {
   authorName: string;
   journalName: string;
@@ -1297,6 +1298,8 @@ export function manuscriptAcceptedEmail({
   submissionUrl: string;
   /** True when an administrator waived the APC at acceptance. */
   apcWaived?: boolean;
+  /** The author chose free publication: no APC, article paid to read. */
+  freePublication?: boolean;
   apc?: {
     invoiceNumber: string;
     amount: string;
@@ -1324,12 +1327,17 @@ export function manuscriptAcceptedEmail({
       apc.dueDate ? `Due by ${apc.dueDate}` : "",
       `Pay your invoice: ${apc.invoiceUrl}`,
     ].filter(Boolean)
-    : apcWaived
+    : apcWaived && freePublication
       ? [
         "",
-        "Article Processing Charge: waived. No payment is required.",
+        "Free publication: no Article Processing Charge is due. The abstract will be free for everyone; readers buy the full text or read it with a subscription.",
       ]
-      : [];
+      : apcWaived
+        ? [
+          "",
+          "Article Processing Charge: waived. No payment is required.",
+        ]
+        : [];
 
   return {
     subject: `${journalShortName}: Your manuscript has been accepted`,
@@ -1384,12 +1392,17 @@ export function manuscriptAcceptedEmail({
                 : "") +
               `<br />Please pay this invoice from your author dashboard so your article can proceed to publication.`,
           })
-          : apcWaived
+          : apcWaived && freePublication
             ? informationBox({
-              title: "Article Processing Charge",
-              content: "The Article Processing Charge for this manuscript has been <strong>waived</strong>. No payment is required.",
+              title: "Free publication",
+              content: "You chose free publication, so <strong>no Article Processing Charge is due</strong>. The abstract will be free for everyone; readers buy the full text or read it with a subscription.",
             })
-            : ""
+            : apcWaived
+              ? informationBox({
+                title: "Article Processing Charge",
+                content: "The Article Processing Charge for this manuscript has been <strong>waived</strong>. No payment is required.",
+              })
+              : ""
         }
 
         ${apc
@@ -2732,6 +2745,102 @@ export function callForPapersEmail({
         <p style="font-size:12px;color:#64748b;">
           You are receiving this because you have an author account with the
           ${escapeHtml(journalName)}.
+        </p>
+      `,
+    }),
+  };
+}
+
+/** Stage of a toolkit follow-up email: 1 = 3 months, 2 = 6 months, 3 = 12 months. */
+export type ToolkitFollowUpStage = 1 | 2 | 3;
+
+const TOOLKIT_FOLLOW_UP_COPY: Record<
+  ToolkitFollowUpStage,
+  { subject: string; heading: string; paragraphs: string[] }
+> = {
+  1: {
+    subject: "How is your project going?",
+    heading: "How is your project going?",
+    paragraphs: [
+      "A few months ago you used the IJKRI Topic Workbench to shape your research topic. We hope Chapter One came together well.",
+      "When your project is finished, you can turn it into a peer-reviewed journal article. A published article strengthens your CV, your postgraduate applications and your job search.",
+    ],
+  },
+  2: {
+    subject: "Finished your project? Turn it into a journal article",
+    heading: "Turn your project into a journal article",
+    paragraphs: [
+      "If you have finished or defended your project, now is a good time to publish it. Most of the work is already done: your literature review, methodology and results only need to be shortened into article form.",
+      "Our author guidelines explain the format, and every manuscript gets double-blind peer review.",
+    ],
+  },
+  3: {
+    subject: "Publish your research with IJKRI",
+    heading: "Your research deserves readers",
+    paragraphs: [
+      "It has been a year since you formulated your topic with the IJKRI Topic Workbench. If your project, dissertation or thesis is complete, we would be glad to consider it for publication.",
+      "This is the last reminder we will send about it.",
+    ],
+  },
+};
+
+export function toolkitFollowUpEmail({
+  name,
+  appUrl,
+  stage,
+  freePublication,
+  unsubscribeUrl,
+}: {
+  name: string;
+  appUrl: string;
+  stage: ToolkitFollowUpStage;
+  /** Whether the journal offers free publication (no APC). */
+  freePublication: boolean;
+  unsubscribeUrl: string;
+}) {
+  const copy = TOOLKIT_FOLLOW_UP_COPY[stage];
+  const submitUrl = `${appUrl}/author/submit`;
+  const guidelinesUrl = `${appUrl}/author-guidelines`;
+  const freeLine = freePublication
+    ? "You can choose free publication: no article processing charge."
+    : "";
+
+  return {
+    subject: `${journalShortName}: ${copy.subject}`,
+
+    text: [
+      `Hello ${name},`,
+      "",
+      ...copy.paragraphs.flatMap((paragraph) => [paragraph, ""]),
+      ...(freeLine ? [freeLine, ""] : []),
+      `Submit your manuscript: ${submitUrl}`,
+      `Author guidelines: ${guidelinesUrl}`,
+      "",
+      `${journalName}`,
+      "",
+      `You received this because you used the IJKRI Topic Workbench. Stop these emails: ${unsubscribeUrl}`,
+    ].join("\n"),
+
+    html: emailLayout({
+      heading: copy.heading,
+      content: `
+        <p>Hello ${escapeHtml(name)},</p>
+
+        ${copy.paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("\n")}
+
+        ${freeLine ? `<p><strong>${escapeHtml(freeLine)}</strong></p>` : ""}
+
+        ${emailButton({ url: submitUrl, label: "Submit your manuscript" })}
+
+        <p>
+          Read the
+          <a href="${escapeHtml(guidelinesUrl)}" style="color:#2563eb;">author guidelines</a>
+          before you submit.
+        </p>
+
+        <p style="margin-top:28px;font-size:12px;color:#64748b;">
+          You received this because you used the IJKRI Topic Workbench.
+          <a href="${escapeHtml(unsubscribeUrl)}" style="color:#64748b;">Stop these emails</a>.
         </p>
       `,
     }),

@@ -21,7 +21,8 @@ type RateLimitName =
   | "certificate-download"
   | "bank-resolve"
   | "general-api"
-  | "toolkit-ai";
+  | "toolkit-ai"
+  | "lecturer-access";
 
 type RateLimitResult = {
   success: boolean;
@@ -99,6 +100,8 @@ const limiters: Record<RateLimitName, Ratelimit | null> = {
   // AI-backed toolkit actions; protects the free Gemini quota now that
   // the checker and builder are open to unpaid users.
   "toolkit-ai": createLimiter(15, "1 h", "toolkit-ai"),
+
+  "lecturer-access": createLimiter(3, "1 d", "lecturer-access"),
 };
 
 export async function checkRateLimit(

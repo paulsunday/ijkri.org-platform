@@ -113,6 +113,17 @@ export default async function EditorSubmissionDetailsPage({
         <div className="grid gap-5 md:grid-cols-2">
           <div>
             <p className="text-sm text-slate-500">
+              Publication option
+            </p>
+            <p className="font-medium">
+              {submission.publicationOption === "FREE_PUBLICATION"
+                ? "Free publication (no APC, paid to read)"
+                : "Open access (APC, free to read)"}
+            </p>
+          </div>
+
+          <div>
+            <p className="text-sm text-slate-500">
               Author
             </p>
             <p className="font-medium">

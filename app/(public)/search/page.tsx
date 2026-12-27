@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import Link from "next/link";
+
+import TopicToolkitCard from "@/components/toolkit/TopicToolkitCard";
 import { prisma } from "@/lib/prisma";
 import { articlePdfPath } from "@/lib/payments/article-pdf";
 import { Container } from "@/components/layout/container";
@@ -209,6 +211,19 @@ export default async function SearchPage({
           </button>
         </div>
       </form>
+
+      {query ? (
+        <TopicToolkitCard
+          seed={query}
+          heading={`Turn “${query.slice(0, 80)}” into a researchable topic`}
+          body="Searching for a project topic? Check it free: the topic checker flags missing variables and vague wording, then writes your objectives, research questions and hypotheses."
+        />
+      ) : (
+        <TopicToolkitCard
+          tone="light"
+          heading="Looking for a project topic?"
+        />
+      )}
 
       {!query ? (
         <>

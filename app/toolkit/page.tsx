@@ -6,6 +6,15 @@ import { autoReconcilePaystackPayments } from "@/lib/payments/auto-reconcile";
 import { hasToolkitAccess } from "@/lib/payments/toolkit-access";
 import { prisma } from "@/lib/prisma";
 
+import PublishNextCard from "@/components/toolkit/PublishNextCard";
+import ShareToolkitPanel from "@/components/toolkit/ShareToolkitPanel";
+import {
+    getToolkitReferralProgress,
+    parseToolkitRef,
+    toolkitShareUrl,
+} from "@/lib/research-toolkit/referrals";
+import { isFreePublicationOffered } from "@/lib/submissions/publication-option";
+
 import ToolkitLanding from "./ToolkitLanding";
 import UnlockCard from "./UnlockCard";
 
@@ -47,7 +56,7 @@ const RESERVATION_STATUS_LABEL: Record<string, string> = {
 };
 
 type ToolkitPageProps = {
-    searchParams: Promise<{ payment?: string; message?: string }>;
+    searchParams: Promise<{ payment?: string; message?: string; tref?: string }>;
 };
 
 const PAYMENT_BANNER: Record<string, { style: string; fallback: string }> = {
@@ -70,7 +79,7 @@ const PAYMENT_BANNER: Record<string, { style: string; fallback: string }> = {
 };
 
 export default async function ToolkitPage({ searchParams }: ToolkitPageProps) {
-    const { payment, message } = await searchParams;
+    const { payment, message, tref } = await searchParams;
     let banner = payment ? PAYMENT_BANNER[payment] : undefined;
 
     const user = await getCurrentUser();
@@ -84,7 +93,12 @@ export default async function ToolkitPage({ searchParams }: ToolkitPageProps) {
             take: 24,
         });
 
-        return <ToolkitLanding variableGuides={variableGuides} />;
+        return (
+            <ToolkitLanding
+                variableGuides={variableGuides}
+                toolkitRef={parseToolkitRef(tref) ?? undefined}
+            />
+        );
     }
 
     const journal = await prisma.journal.findFirst({
@@ -99,6 +113,8 @@ export default async function ToolkitPage({ searchParams }: ToolkitPageProps) {
             toolkitPrice: true,
             currency: true,
             ngnExchangeRate: true,
+            apcEnabled: true,
+            freePublicationEnabled: true,
         },
     });
 
@@ -148,6 +164,11 @@ export default async function ToolkitPage({ searchParams }: ToolkitPageProps) {
     if (autoUnlocked) {
         banner = PAYMENT_BANNER.success;
     }
+
+    const referral = await getToolkitReferralProgress(user.id, journal.id);
+    const appUrl = (
+        process.env.NEXT_PUBLIC_APP_URL || "https://www.ijkri.org"
+    ).replace(/\/+$/, "");
 
     const topics = await prisma.researchTopic.findMany({
         where: {
@@ -286,6 +307,30 @@ export default async function ToolkitPage({ searchParams }: ToolkitPageProps) {
                     ))}
                 </div>
             )}
+
+            <div className="mt-10 grid gap-6 lg:grid-cols-2">
+                <ShareToolkitPanel
+                    shareUrl={toolkitShareUrl(appUrl, user.id)}
+                    remaining={referral.remaining}
+                    activated={referral.activated}
+                    unlocked={access}
+                />
+
+                <PublishNextCard
+                    freePublication={isFreePublicationOffered(journal)}
+                />
+            </div>
+
+            <p className="mt-6 text-sm text-slate-600">
+                Lecturer or project supervisor?{" "}
+                <Link
+                    href="/toolkit/lecturers"
+                    className="font-semibold text-amber-700 underline"
+                >
+                    Get free access to guide your students
+                </Link>
+                .
+            </p>
         </main>
     );
 }

@@ -192,6 +192,9 @@ export default async function AdminSettingsPage({
           apcEnabled: journal.apcEnabled,
           articlesPaid: journal.articlesPaid,
           toolkitPaid: journal.toolkitPaid,
+          freePublicationEnabled: journal.freePublicationEnabled,
+          toolkitFollowUpEmailsEnabled: journal.toolkitFollowUpEmailsEnabled,
+          toolkitReferralsForUnlock: journal.toolkitReferralsForUnlock,
         }}
         canSwitchPayments={isSuperAdmin}
         settings={

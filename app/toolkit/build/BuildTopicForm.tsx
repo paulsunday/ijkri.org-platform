@@ -51,10 +51,23 @@ function UseTopicButton() {
     );
 }
 
-export default function BuildTopicForm() {
+export default function BuildTopicForm({
+    initialIndependent = "",
+    initialDependent = "",
+}: {
+    initialIndependent?: string;
+    initialDependent?: string;
+}) {
     const [state, formAction, pending] = useActionState(
         generateTopicCandidates,
-        INITIAL_STATE,
+        {
+            ...INITIAL_STATE,
+            values: {
+                ...INITIAL_STATE.values,
+                independentVariables: initialIndependent,
+                dependentVariables: initialDependent,
+            },
+        },
     );
 
     const { values } = state;

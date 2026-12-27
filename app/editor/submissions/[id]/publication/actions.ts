@@ -1,5 +1,10 @@
 "use server";
 
+import {
+    articleIsPaidForOption,
+    type PublicationOptionValue,
+} from "@/lib/submissions/publication-option";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
@@ -21,6 +26,17 @@ function slugify(value: string) {
         .trim()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-+|-+$/g, "");
+}
+
+function publicationAccess(option: PublicationOptionValue) {
+    const isPaid = articleIsPaidForOption(option);
+
+    return {
+        isPaid,
+        accessType: isPaid
+            ? ("SUBSCRIPTION_OR_PAY_PER_VIEW" as const)
+            : ("OPEN_ACCESS" as const),
+    };
 }
 
 export async function publishSubmission(
@@ -354,6 +370,11 @@ export async function publishSubmission(
                             submission.journalId,
                         issueId,
                         submissionId,
+                        // Free publication: paid to read. Open access
+                        // (APC paid): free to read.
+                        ...publicationAccess(
+                            submission.publicationOption,
+                        ),
                         title:
                             submission.title,
                         slug:

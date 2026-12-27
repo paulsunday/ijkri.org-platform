@@ -23,7 +23,15 @@ const PASSWORD_RULES = [
  * Short sign-up: name, email, password and the policy box. Extra profile
  * details are optional and folded away. Typed values survive an error.
  */
-export function RegisterForm({ referralCode }: { referralCode?: string }) {
+export function RegisterForm({
+  referralCode,
+  callbackUrl,
+  toolkitRef,
+}: {
+  referralCode?: string;
+  callbackUrl?: string;
+  toolkitRef?: string;
+}) {
   const [state, formAction, pending] = useActionState(registerUser, INITIAL_STATE);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -49,6 +57,14 @@ export function RegisterForm({ referralCode }: { referralCode?: string }) {
             </span>
           )}
         </div>
+      )}
+
+      {callbackUrl && (
+        <input type="hidden" name="callbackUrl" value={callbackUrl} />
+      )}
+
+      {toolkitRef && (
+        <input type="hidden" name="toolkitRef" value={toolkitRef} />
       )}
 
       {referralCode && (

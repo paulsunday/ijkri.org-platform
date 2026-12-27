@@ -86,8 +86,12 @@ export async function sendPublicationAgreement(
     submission.journal.settings?.agreementSignatureMode ??
     "CORRESPONDING_AUTHOR_ONLY";
 
+  // Free-publication articles are sold to readers, so the publisher needs
+  // the copyright; a CC BY licence would let anyone redistribute them.
   const licenseType =
-    submission.journal.settings?.defaultLicenseType ?? "COPYRIGHT_TRANSFER";
+    submission.publicationOption === "FREE_PUBLICATION"
+      ? "COPYRIGHT_TRANSFER"
+      : submission.journal.settings?.defaultLicenseType ?? "COPYRIGHT_TRANSFER";
 
   const correspondingAuthor =
     submission.submissionAuthors.find(

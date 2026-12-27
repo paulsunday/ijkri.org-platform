@@ -147,6 +147,9 @@ export async function sendEditorialDecision(formData: FormData) {
   }
 }
 
+const FREE_PUBLICATION_WAIVER_REASON =
+  "Free publication chosen by the author at submission: no APC, article paid to read.";
+
 async function issueEditorialDecision(formData: FormData) {
   const editor = await requireAnyActionRole(EDITORIAL_ROLES);
 
@@ -411,7 +414,19 @@ async function issueEditorialDecision(formData: FormData) {
       const result = await createApcInvoice(tx, submissionId);
       invoice = result.invoice;
 
-      if (waiveApc && invoice.status !== "PAID" && invoice.status !== "WAIVED") {
+      // Authors who chose free publication pay no APC; their article is
+      // paid to read instead.
+      const freePublication =
+        submission.publicationOption === "FREE_PUBLICATION";
+      const waiverReason = waiveApc
+        ? apcWaiverReason
+        : FREE_PUBLICATION_WAIVER_REASON;
+
+      if (
+        (waiveApc || freePublication) &&
+        invoice.status !== "PAID" &&
+        invoice.status !== "WAIVED"
+      ) {
         const previousStatus = invoice.status;
 
         invoice = await tx.invoice.update({
@@ -420,7 +435,7 @@ async function issueEditorialDecision(formData: FormData) {
             status: "WAIVED",
             waivedAt: new Date(),
             waivedAmount: invoice.amount,
-            waivedReason: apcWaiverReason,
+            waivedReason: waiverReason,
             waivedById: editor.id,
           },
         });
@@ -437,8 +452,9 @@ async function issueEditorialDecision(formData: FormData) {
               submissionId,
               previousStatus,
               waivedAmount: invoice.amount.toFixed(2),
-              waiverReason: apcWaiverReason,
+              waiverReason,
               waivedAtAcceptance: true,
+              freePublication: !waiveApc && freePublication,
             },
           },
         });
@@ -483,7 +499,9 @@ async function issueEditorialDecision(formData: FormData) {
         message:
           decision === "ACCEPTED" && invoice
             ? apcWaived
-              ? "Your manuscript has been accepted. The Article Processing Charge has been waived, so no payment is required."
+              ? submission.publicationOption === "FREE_PUBLICATION"
+                ? "Your manuscript has been accepted for free publication. No Article Processing Charge is due. Readers will buy the full text or read it with a subscription."
+                : "Your manuscript has been accepted. The Article Processing Charge has been waived, so no payment is required."
               : `Your manuscript has been accepted. APC Invoice ${invoice.invoiceNumber} has been issued for ${displayMoney(invoice.amount, invoice.currency)}.`
             : decisionMessage,
 
@@ -589,6 +607,7 @@ async function issueEditorialDecision(formData: FormData) {
       reviewerComments,
       submissionUrl,
       apcWaived: acceptedApcWaived,
+      freePublication: submission.publicationOption === "FREE_PUBLICATION",
       apc: acceptedInvoice && !acceptedApcWaived
         ? {
           invoiceNumber: acceptedInvoice.invoiceNumber,

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import TopicToolkitCard from "@/components/toolkit/TopicToolkitCard";
 
 import ArticleList, { type ArticleListItem } from "@/components/home/ArticleList";
 import IssueCover from "@/components/home/IssueCover";
@@ -314,6 +315,12 @@ export default async function PublicHomePage() {
             >
               Submit Manuscript
             </Link>
+            <Link
+              href="/toolkit"
+              className="inline-flex items-center justify-center rounded-lg border-2 border-amber-500 bg-white px-4 py-1.5 text-sm font-bold text-amber-900 transition hover:bg-amber-50"
+            >
+              Check your topic (free)
+            </Link>
             <ShareJournalButton title={journalName} url={siteUrl} />
           </div>
         </div>
@@ -345,6 +352,12 @@ export default async function PublicHomePage() {
               </Link>
             </div>
           </div>
+
+          {/* Topic Workbench */}
+          <TopicToolkitCard
+            heading="Will your project topic pass?"
+            body="Type your working topic and the free checker flags a missing variable, vague phrasing and unmeasurable constructs, then writes your specific objectives, research questions and hypotheses. No topic yet? Build one from your variables."
+          />
 
           {/* Journal overview */}
           <section aria-labelledby="overview-heading">

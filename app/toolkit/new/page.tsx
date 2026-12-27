@@ -8,9 +8,19 @@ export const metadata: Metadata = {
     title: "Start New Topic — Research Topic Formulation Workbench",
 };
 
-export default async function NewTopicPage() {
+type NewTopicPageProps = {
+    searchParams: Promise<{ topic?: string | string[] }>;
+};
+
+export default async function NewTopicPage({ searchParams }: NewTopicPageProps) {
     // Free to try; only login is required.
     await requireCurrentUser();
+
+    // Prefilled from the toolkit cards around the site (?topic=...).
+    const { topic } = await searchParams;
+    const initialTopic = (Array.isArray(topic) ? topic[0] : topic ?? "")
+        .trim()
+        .slice(0, 300);
 
     return (
         <main className="mx-auto max-w-3xl px-6 py-16 lg:px-8">
@@ -29,7 +39,7 @@ export default async function NewTopicPage() {
                 phrasing.
             </p>
 
-            <NewTopicForm />
+            <NewTopicForm initialTopic={initialTopic} />
         </main>
     );
 }

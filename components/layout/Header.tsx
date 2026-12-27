@@ -192,6 +192,13 @@ export default async function Header() {
             )}
 
             <Link
+              href="/toolkit"
+              className="rounded-lg border-2 border-amber-500 bg-amber-50 px-4 py-1.5 text-sm font-bold text-amber-900 transition hover:bg-amber-100"
+            >
+              Check your topic (free)
+            </Link>
+
+            <Link
               href="/author/submit"
               className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-amber-400"
             >

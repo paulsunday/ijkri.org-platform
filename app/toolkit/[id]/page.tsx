@@ -9,6 +9,14 @@ import { prisma } from "@/lib/prisma";
 import type { FormulationPlan } from "@/lib/research-toolkit/formulation-plan";
 import type { Finding } from "@/lib/research-toolkit/rules";
 
+import PublishNextCard from "@/components/toolkit/PublishNextCard";
+import ShareToolkitPanel from "@/components/toolkit/ShareToolkitPanel";
+import {
+    getToolkitReferralProgress,
+    toolkitShareUrl,
+} from "@/lib/research-toolkit/referrals";
+import { isFreePublicationOffered } from "@/lib/submissions/publication-option";
+
 import UnlockCard from "../UnlockCard";
 import FormulationPlanView from "./FormulationPlanView";
 import PlanPreview, { type PlanPreviewData } from "./PlanPreview";
@@ -142,9 +150,18 @@ export default async function TopicPage({ params }: TopicPageProps) {
                 toolkitPrice: true,
                 currency: true,
                 ngnExchangeRate: true,
+                apcEnabled: true,
+                freePublicationEnabled: true,
             },
         }),
     ]);
+
+    const referral = objectives
+        ? await getToolkitReferralProgress(user.id, topic.journalId)
+        : null;
+    const appUrl = (
+        process.env.NEXT_PUBLIC_APP_URL || "https://www.ijkri.org"
+    ).replace(/\/+$/, "");
 
     // Free taster: only these fields are rendered, so the rest of the
     // plan never reaches an unpaid user's browser.
@@ -368,6 +385,25 @@ export default async function TopicPage({ params }: TopicPageProps) {
                             </div>
                         )}
                     </section>
+
+                    {objectives && referral ? (
+                        <div className="mt-10 space-y-6">
+                            <PublishNextCard
+                                freePublication={
+                                    pricing
+                                        ? isFreePublicationOffered(pricing)
+                                        : false
+                                }
+                            />
+
+                            <ShareToolkitPanel
+                                shareUrl={toolkitShareUrl(appUrl, user.id)}
+                                remaining={referral.remaining}
+                                activated={referral.activated}
+                                unlocked={paid}
+                            />
+                        </div>
+                    ) : null}
                 </>
             ) : null}
         </main>

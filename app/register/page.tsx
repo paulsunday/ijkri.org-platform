@@ -1,11 +1,16 @@
 import { privatePageMetadata } from "@/lib/seo/page-metadata";
 import Link from "next/link";
 
+import { sanitizeCallbackPath } from "@/lib/auth/safe-callback";
+import { parseToolkitRef } from "@/lib/research-toolkit/referrals";
+
 import { RegisterForm } from "./RegisterForm";
 
 type RegisterPageProps = {
     searchParams: Promise<{
         ref?: string;
+        callbackUrl?: string;
+        tref?: string;
     }>;
 };
 
@@ -16,7 +21,7 @@ export const metadata = privatePageMetadata("Create an Account");
 export default async function RegisterPage({
     searchParams,
 }: RegisterPageProps) {
-    const { ref } = await searchParams;
+    const { ref, callbackUrl, tref } = await searchParams;
 
     return (
         <main className="bg-slate-50">
@@ -100,7 +105,11 @@ export default async function RegisterPage({
                         </p>
                     </div>
 
-                    <RegisterForm referralCode={ref} />
+                    <RegisterForm
+                        referralCode={ref}
+                        callbackUrl={sanitizeCallbackPath(callbackUrl) ?? undefined}
+                        toolkitRef={parseToolkitRef(tref) ?? undefined}
+                    />
 
                     <p className="mt-7 text-center text-sm text-slate-600">
                         Already registered?{" "}

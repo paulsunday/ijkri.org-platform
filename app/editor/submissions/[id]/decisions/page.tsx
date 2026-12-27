@@ -836,7 +836,17 @@ export default async function EditorialDecisionPage({
                 />
               </div>
 
+              {submission.publicationOption === "FREE_PUBLICATION" ? (
+                <p className="rounded-lg border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900">
+                  <strong>Free publication chosen.</strong> The author asked
+                  to publish without an APC. If you accept, the APC is
+                  waived automatically and the published article is paid to
+                  read.
+                </p>
+              ) : null}
+
               {submission.journal.apcEnabled &&
+                submission.publicationOption !== "FREE_PUBLICATION" &&
                 hasRequiredRole(editor.roles, ADMIN_ROLES) && (
                   <fieldset className="rounded-lg border border-amber-200 bg-amber-50 p-4">
                     <legend className="px-1 font-semibold">

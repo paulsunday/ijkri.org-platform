@@ -1,6 +1,8 @@
 ﻿"use server";
 
 import { randomUUID } from "node:crypto";
+
+import { readPublicationOption } from "@/lib/submissions/publication-option";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -626,6 +628,8 @@ async function createSubmission(
         name: true,
         tenantId: true,
         isActive: true,
+        apcEnabled: true,
+        freePublicationEnabled: true,
       },
     });
 
@@ -650,6 +654,8 @@ async function createSubmission(
       "This journal is not currently accepting submissions.",
     );
   }
+
+  const publicationOption = readPublicationOption(formData, journal);
 
   /*
    * Generate the submission ID before uploading so
@@ -767,6 +773,7 @@ async function createSubmission(
             declarationEthicsApproval: declarations.ethicsApproval,
             declarationPolicyConsent: declarations.policyConsent,
             declarationsAcceptedAt: new Date(),
+            publicationOption,
           },
         });
 

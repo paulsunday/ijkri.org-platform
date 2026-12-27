@@ -19,11 +19,15 @@ const INITIAL_STATE: CheckFormulationState = {
     values: { topicText: "", degreeLevel: "", discipline: "" },
 };
 
-export default function NewTopicForm() {
-    const [state, formAction, pending] = useActionState(
-        checkFormulation,
-        INITIAL_STATE,
-    );
+export default function NewTopicForm({
+    initialTopic = "",
+}: {
+    initialTopic?: string;
+}) {
+    const [state, formAction, pending] = useActionState(checkFormulation, {
+        ...INITIAL_STATE,
+        values: { ...INITIAL_STATE.values, topicText: initialTopic },
+    });
 
     return (
         // key re-mounts the fields with the submitted values after an error,

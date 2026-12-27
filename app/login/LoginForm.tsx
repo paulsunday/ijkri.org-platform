@@ -355,7 +355,11 @@ export default function LoginForm({
                 <div className="mt-7 border-t border-slate-200 pt-6 text-center text-sm text-slate-600">
                     New to IJKRI?{" "}
                     <Link
-                        href="/register"
+                        href={
+                            callbackUrl && callbackUrl !== "/post-login"
+                                ? `/register?callbackUrl=${encodeURIComponent(callbackUrl)}`
+                                : "/register"
+                        }
                         className="font-bold text-amber-700 hover:underline"
                     >
                         Create a free account

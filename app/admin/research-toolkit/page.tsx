@@ -127,6 +127,32 @@ export default async function ResearchToolkitAdminPage({
         })
         : [];
 
+    // Lecturer requests for free access (see /toolkit/lecturers).
+    const lecturerRequests = await prisma.activityLog.findMany({
+        where: { entity: "LecturerAccessRequest" },
+        orderBy: { createdAt: "desc" },
+        take: 30,
+        select: { id: true, userId: true, createdAt: true, metadata: true },
+    });
+
+    const lecturerAccess = selectedJournalId && lecturerRequests.length
+        ? await prisma.toolkitAccess.findMany({
+            where: {
+                journalId: selectedJournalId,
+                userId: {
+                    in: lecturerRequests
+                        .map((request) => request.userId)
+                        .filter((id): id is string => Boolean(id)),
+                },
+                grantedAt: { not: null },
+                revokedAt: null,
+            },
+            select: { userId: true },
+        })
+        : [];
+
+    const unlockedLecturers = new Set(lecturerAccess.map((row) => row.userId));
+
     return (
         <main className="space-y-8 p-6 sm:p-8">
             <header>
@@ -324,6 +350,60 @@ export default async function ResearchToolkitAdminPage({
 
                                 <GrantAccessForm journalId={selectedJournal.id} />
                             </div>
+                        </section>
+                    ) : null}
+
+                    {lecturerRequests.length > 0 ? (
+                        <section className="rounded-2xl border border-slate-200 bg-white p-6">
+                            <h2 className="text-2xl font-bold">
+                                Lecturer access requests
+                            </h2>
+
+                            <p className="mt-1 text-sm text-slate-600">
+                                Check the lecturer&apos;s role, then unlock
+                                them with &quot;Grant toolkit access
+                                manually&quot; using their email.
+                            </p>
+
+                            <ul className="mt-4 divide-y divide-slate-200 text-sm">
+                                {lecturerRequests.map((request) => {
+                                    const details = (request.metadata ?? {}) as Record<string, unknown>;
+                                    const text = (key: string) =>
+                                        typeof details[key] === "string" ||
+                                        typeof details[key] === "number"
+                                            ? String(details[key])
+                                            : "";
+
+                                    return (
+                                        <li key={request.id} className="py-3">
+                                            <p className="font-semibold">
+                                                {text("name")} · {text("email")}
+                                                {request.userId &&
+                                                unlockedLecturers.has(request.userId) ? (
+                                                    <span className="ml-2 rounded-full bg-green-100 px-2 py-0.5 text-xs font-bold uppercase text-green-800">
+                                                        Unlocked
+                                                    </span>
+                                                ) : (
+                                                    <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold uppercase text-amber-800">
+                                                        Waiting
+                                                    </span>
+                                                )}
+                                            </p>
+                                            <p className="text-slate-600">
+                                                {text("position")}, {text("department")},{" "}
+                                                {text("institution")} · about{" "}
+                                                {text("studentCount")} students ·{" "}
+                                                {formatDate(request.createdAt)}
+                                            </p>
+                                            {text("note") ? (
+                                                <p className="mt-1 text-slate-500">
+                                                    {text("note")}
+                                                </p>
+                                            ) : null}
+                                        </li>
+                                    );
+                                })}
+                            </ul>
                         </section>
                     ) : null}
 

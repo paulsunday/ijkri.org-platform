@@ -48,6 +48,9 @@ type JournalForSettings = {
   apcEnabled: boolean;
   articlesPaid: boolean;
   toolkitPaid: boolean;
+  freePublicationEnabled: boolean;
+  toolkitFollowUpEmailsEnabled: boolean;
+  toolkitReferralsForUnlock: number;
 };
 
 type SettingsForSettings = {
@@ -448,6 +451,18 @@ export function SettingsForm({
                 checked: journal.toolkitPaid,
                 label: "Research toolkit unlock is paid",
               },
+              {
+                name: "freePublicationEnabled",
+                checked: journal.freePublicationEnabled,
+                label:
+                  "Offer free publication (no APC; the article is paid to read)",
+              },
+              {
+                name: "toolkitFollowUpEmailsEnabled",
+                checked: journal.toolkitFollowUpEmailsEnabled,
+                label:
+                  "Email toolkit users 3, 6 and 12 months later inviting them to publish",
+              },
             ].map((option) => (
               <label key={option.name} className="flex items-center gap-2 text-sm font-medium">
                 <input
@@ -460,6 +475,21 @@ export function SettingsForm({
                 {option.label}
               </label>
             ))}
+
+            <label className="flex flex-wrap items-center gap-2 text-sm font-medium">
+              Free toolkit unlock after
+              <input
+                type="number"
+                name="toolkitReferralsForUnlock"
+                min={0}
+                max={100}
+                defaultValue={journal.toolkitReferralsForUnlock}
+                disabled={pending}
+                className="w-20 rounded-lg border border-slate-300 px-2 py-1"
+              />
+              friends sign up through a student&apos;s share link (0 turns
+              this off)
+            </label>
           </div>
         </section>
       ) : null}

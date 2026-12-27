@@ -5,6 +5,7 @@ import { sendEmail } from "@/lib/email/send-email";
 import { welcomeEmail } from "@/lib/email/templates";
 import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
+import { rewardToolkitReferrer } from "@/lib/research-toolkit/referrals";
 import { enforceRateLimit } from "@/lib/rate-limit";
 
 function hashToken(token: string) {
@@ -145,6 +146,9 @@ export default async function ActivateAccountPage({ params }: Props) {
             email: activated.email,
         });
     }
+
+    // Counts towards a free toolkit unlock for whoever shared their link.
+    await rewardToolkitReferrer(activated.id);
 
     redirect("/login?accountActivated=true");
 }

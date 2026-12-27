@@ -38,28 +38,28 @@ model Publisher {
 }
 
 model Invoice {
-  id            String        @id @default(cuid())
+  id            String @id @default(cuid())
   journalId     String
-  submissionId  String        @unique
+  submissionId  String @unique
   userId        String
-  invoiceNumber String        @unique
+  invoiceNumber String @unique
 
   // Emailed this invoice as well as the submitting account (userId).
   recipientEmails String[] @default([])
 
-  amount        Decimal       @db.Decimal(10, 2)
-  currency      Currency      @default(USD)
-  status        InvoiceStatus @default(PENDING)
-  dueAt         DateTime?
-  paidAt        DateTime?
-  waivedAt      DateTime?
-  waivedAmount  Decimal?      @db.Decimal(10, 2)
-  waivedReason  String?
-  waivedById    String?
-  voidedAt      DateTime?
-  waivedBy      User?         @relation("InvoiceWaiverApprover", fields: [waivedById], references: [id], onDelete: SetNull)
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+  amount       Decimal       @db.Decimal(10, 2)
+  currency     Currency      @default(USD)
+  status       InvoiceStatus @default(PENDING)
+  dueAt        DateTime?
+  paidAt       DateTime?
+  waivedAt     DateTime?
+  waivedAmount Decimal?      @db.Decimal(10, 2)
+  waivedReason String?
+  waivedById   String?
+  voidedAt     DateTime?
+  waivedBy     User?         @relation("InvoiceWaiverApprover", fields: [waivedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
 
   journal    Journal    @relation(fields: [journalId], references: [id], onDelete: Restrict)
   submission Submission @relation(fields: [submissionId], references: [id], onDelete: Restrict)
@@ -307,13 +307,23 @@ model User {
   agreementSignatures AgreementSignature[]
   staticPagesUpdated  StaticPage[]
 
-  toolkitAccess      ToolkitAccess[]
-  eventRegistrations EventRegistration[]
-  researchTopics     ResearchTopic[]
-  topicReservations  TopicReservation[]
+  toolkitAccess         ToolkitAccess[]
+  eventRegistrations    EventRegistration[]
+  researchTopics        ResearchTopic[]
+  topicReservations     TopicReservation[]
+  // Topic toolkit: who shared the toolkit link this student signed up
+  // through (each activated sign-up counts towards a free unlock), and
+  // the "publish your finished project" follow-up emails.
+  toolkitReferredById   String?
+  toolkitReferredBy     User?               @relation("ToolkitReferrals", fields: [toolkitReferredById], references: [id], onDelete: SetNull)
+  toolkitReferrals      User[]              @relation("ToolkitReferrals")
+  toolkitEmailsOptOut   Boolean             @default(false)
+  toolkitFollowUpStage  Int                 @default(0)
+  toolkitFollowUpSentAt DateTime?
 
   @@index([email])
   @@index([referredByReviewerId])
+  @@index([toolkitReferredById])
 }
 
 model PasswordResetToken {
@@ -408,6 +418,16 @@ model Journal {
   articlesPaid           Boolean @default(true)
   toolkitPaid            Boolean @default(true)
   topicReservationMonths Int     @default(9)
+
+  // Authors may choose free publication (no APC); those articles are
+  // paid to read. APC-paid (open access) articles are free to read.
+  freePublicationEnabled       Boolean @default(true)
+  // "Publish your finished project" emails to toolkit users. Off until
+  // a super admin turns them on.
+  toolkitFollowUpEmailsEnabled Boolean @default(false)
+  // Activated sign-ups through a student's toolkit link that earn a
+  // free toolkit unlock. 0 turns referral rewards off.
+  toolkitReferralsForUnlock    Int     @default(3)
 
   toolkitAccess          ToolkitAccess[]
   researchTopics         ResearchTopic[]
@@ -704,6 +724,10 @@ model Submission {
   declarationEthicsApproval     String?
   declarationPolicyConsent      Boolean?
   declarationsAcceptedAt        DateTime?
+
+  // OPEN_ACCESS: the author pays the APC and the article is free to read.
+  // FREE_PUBLICATION: no APC; the published article is paid to read.
+  publicationOption PublicationOption @default(OPEN_ACCESS)
 
   createdAt             DateTime               @default(now())
   updatedAt             DateTime               @updatedAt
@@ -1861,6 +1885,11 @@ enum PaymentProvider {
 enum Currency {
   USD
   NGN
+}
+
+enum PublicationOption {
+  OPEN_ACCESS
+  FREE_PUBLICATION
 }
 
 enum ArticleAccessType {

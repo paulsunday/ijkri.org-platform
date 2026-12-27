@@ -8,9 +8,22 @@ export const metadata: Metadata = {
     title: "Build a Topic from Your Variables — Research Topic Formulation Workbench",
 };
 
-export default async function BuildTopicPage() {
+type BuildTopicPageProps = {
+    searchParams: Promise<{ iv?: string | string[]; dv?: string | string[] }>;
+};
+
+function firstParam(value: string | string[] | undefined) {
+    return (Array.isArray(value) ? value[0] : value ?? "").trim().slice(0, 200);
+}
+
+export default async function BuildTopicPage({
+    searchParams,
+}: BuildTopicPageProps) {
     // Free to try; only login is required.
     await requireCurrentUser();
+
+    // Prefilled from the toolkit cards around the site (?iv=...&dv=...).
+    const { iv, dv } = await searchParams;
 
     return (
         <main className="mx-auto max-w-3xl px-6 py-16 lg:px-8">
@@ -29,7 +42,10 @@ export default async function BuildTopicPage() {
                 validated scales.
             </p>
 
-            <BuildTopicForm />
+            <BuildTopicForm
+                initialIndependent={firstParam(iv)}
+                initialDependent={firstParam(dv)}
+            />
         </main>
     );
 }

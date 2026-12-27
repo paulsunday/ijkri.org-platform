@@ -6,6 +6,7 @@ import OrganizationJsonLd from "@/components/seo/OrganizationJsonLd";
 import CallForPapersPopup from "@/components/layout/CallForPapersPopup";
 import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
+import ToolkitStickyBar from "@/components/toolkit/ToolkitStickyBar";
 import AuthProvider from "@/components/providers/session-provider";
 import { Toaster } from "@/components/ui/toast";
 import { prisma } from "@/lib/prisma";
@@ -275,6 +276,8 @@ export default async function RootLayout({
         {callForPapersAdvert && (
           <CallForPapersPopup {...callForPapersAdvert} />
         )}
+
+        <ToolkitStickyBar />
 
         <Toaster />
 

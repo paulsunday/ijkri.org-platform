@@ -287,6 +287,19 @@ export async function updateJournalSettings(
                 apcEnabled: formData.get("apcEnabled") === "on",
                 articlesPaid: formData.get("articlesPaid") === "on",
                 toolkitPaid: formData.get("toolkitPaid") === "on",
+                freePublicationEnabled:
+                    formData.get("freePublicationEnabled") === "on",
+                toolkitFollowUpEmailsEnabled:
+                    formData.get("toolkitFollowUpEmailsEnabled") === "on",
+                toolkitReferralsForUnlock: Math.min(
+                    100,
+                    Math.max(
+                        0,
+                        Math.trunc(
+                            Number(formData.get("toolkitReferralsForUnlock")) || 0,
+                        ),
+                    ),
+                ),
             }
             : {};
 
