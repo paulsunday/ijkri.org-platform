@@ -56,12 +56,12 @@ export default function LecturerAccessForm() {
                     <label htmlFor="position" className="mb-2 block font-semibold">
                         Position *
                     </label>
-                    <input id="position" name="position" required maxLength={120} className={INPUT_CLASS} placeholder="e.g. Senior Lecturer" />
+                    <input id="position" name="position" required maxLength={120} className={INPUT_CLASS} placeholder="e.g. Associate Professor" />
                 </div>
 
                 <div>
                     <label htmlFor="studentCount" className="mb-2 block font-semibold">
-                        Students you supervise or teach *
+                        People you supervise or teach *
                     </label>
                     <input id="studentCount" name="studentCount" type="number" min={1} max={5000} required className={INPUT_CLASS} placeholder="e.g. 40" />
                 </div>

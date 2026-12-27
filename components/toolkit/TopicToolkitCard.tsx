@@ -41,7 +41,7 @@ export default function TopicToolkitCard({
     seed = "",
     variable,
     heading = "Need a research topic?",
-    body = "Check your project topic free: the checker flags missing variables and vague wording, then writes your objectives, research questions and hypotheses.",
+    body = "Check your research topic free: the checker flags missing variables and vague wording, then writes your objectives, research questions and hypotheses.",
     className = "",
 }: TopicToolkitCardProps) {
     const prefill = seed.trim().slice(0, MAX_SEED_LENGTH);

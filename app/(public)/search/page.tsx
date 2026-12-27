@@ -216,11 +216,11 @@ export default async function SearchPage({
         <TopicToolkitCard
           seed={query}
           heading={`Turn “${query.slice(0, 80)}” into a researchable topic`}
-          body="Searching for a project topic? Check it free: the topic checker flags missing variables and vague wording, then writes your objectives, research questions and hypotheses."
+          body="Looking for a research topic? Check it free: the topic checker flags missing variables and vague wording, then writes your objectives, research questions and hypotheses."
         />
       ) : (
         <TopicToolkitCard
-          heading="Looking for a project topic?"
+          heading="Looking for a research topic?"
         />
       )}
 

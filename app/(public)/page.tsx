@@ -323,7 +323,7 @@ export default async function PublicHomePage() {
         <div className="min-w-0 space-y-12">
           {/* Topic Workbench */}
           <TopicToolkitCard
-            heading="Will your project topic pass?"
+            heading="Is your research topic well formulated?"
             body="Type your working topic and the free checker flags a missing variable, vague phrasing and unmeasurable constructs, then writes your specific objectives, research questions and hypotheses."
           />
 

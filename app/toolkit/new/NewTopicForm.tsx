@@ -2,17 +2,9 @@
 
 import { useActionState } from "react";
 
-import { checkFormulation, type CheckFormulationState } from "./actions";
+import { DEGREE_LEVEL_OPTIONS } from "@/lib/research-toolkit/degree-levels";
 
-const DEGREE_LEVEL_OPTIONS = [
-    { value: "ND", label: "ND" },
-    { value: "HND", label: "HND" },
-    { value: "BSC", label: "BSc" },
-    { value: "PGD", label: "PGD" },
-    { value: "MSC", label: "MSc" },
-    { value: "MPHIL", label: "MPhil" },
-    { value: "PHD", label: "PhD" },
-] as const;
+import { checkFormulation, type CheckFormulationState } from "./actions";
 
 const INITIAL_STATE: CheckFormulationState = {
     message: "",

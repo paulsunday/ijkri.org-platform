@@ -6,6 +6,7 @@ import type { TopicBreakdown } from "@/lib/ai/formulation-checker";
 import { requireCurrentUser } from "@/lib/auth/current-user";
 import { hasToolkitAccess } from "@/lib/payments/toolkit-access";
 import { prisma } from "@/lib/prisma";
+import { degreeLevelLabel } from "@/lib/research-toolkit/degree-levels";
 import type { FormulationPlan } from "@/lib/research-toolkit/formulation-plan";
 import type { Finding } from "@/lib/research-toolkit/rules";
 
@@ -173,7 +174,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
     return (
         <main className="mx-auto max-w-4xl px-6 py-16 lg:px-8">
             <p className="text-sm font-bold uppercase tracking-[0.18em] text-amber-700">
-                {topic.degreeLevel}
+                {degreeLevelLabel(topic.degreeLevel)}
                 {topic.discipline ? ` · ${topic.discipline}` : ""}
             </p>
 

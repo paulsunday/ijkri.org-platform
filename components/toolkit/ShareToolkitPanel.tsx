@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 /*
- * Share buttons for a student's personal toolkit link. Friends who sign
+ * Share buttons for a user's personal toolkit link. Friends who sign
  * up through it count towards a free unlock (see
  * lib/research-toolkit/referrals.ts).
  */
@@ -25,7 +25,7 @@ export default function ShareToolkitPanel({
     const [copied, setCopied] = useState(false);
 
     const message =
-        "I checked my project topic free on IJKRI. It flags weak topics and writes your objectives, research questions and hypotheses:";
+        "I checked my research topic free with the IJKRI Topic Workbench. It flags weak topics and drafts objectives, research questions and hypotheses:";
     const encodedUrl = encodeURIComponent(shareUrl);
     const encodedText = encodeURIComponent(`${message} ${shareUrl}`);
 
@@ -65,21 +65,21 @@ export default function ShareToolkitPanel({
     return (
         <section className="rounded-2xl border border-amber-200 bg-amber-50 p-6">
             <h2 className="text-lg font-bold text-slate-950">
-                Share with your classmates
+                Share with colleagues
             </h2>
 
             <p className="mt-1 text-sm leading-6 text-slate-700">
                 {unlocked
-                    ? "Help your classmates get their topics approved too."
+                    ? "Help colleagues and students sharpen their research topics too."
                     : remaining === null
-                      ? "Help your classmates get their topics approved too."
+                      ? "Help colleagues and students sharpen their research topics too."
                       : remaining === 0
                         ? "Your free unlock is on its way."
                         : `Get the full workbench free: ${remaining} more ${
-                              remaining === 1 ? "friend needs" : "friends need"
+                              remaining === 1 ? "person needs" : "people need"
                           } to sign up through your link and activate their account.`}
                 {activated > 0
-                    ? ` ${activated} ${activated === 1 ? "friend has" : "friends have"} joined so far.`
+                    ? ` ${activated} ${activated === 1 ? "person has" : "people have"} joined so far.`
                     : ""}
             </p>
 

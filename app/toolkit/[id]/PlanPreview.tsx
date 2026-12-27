@@ -133,7 +133,7 @@ export default function PlanPreview({ preview }: { preview: PlanPreviewData }) {
                 {preview.lockedTips > 0 ? (
                     <LockedLine>
                         {preview.lockedTips} tips on what you&apos;ll need
-                        next for Chapter One
+                        next to frame your study
                     </LockedLine>
                 ) : null}
 

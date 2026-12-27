@@ -2,6 +2,8 @@
 
 import { useActionState } from "react";
 
+import { DEGREE_LEVEL_OPTIONS } from "@/lib/research-toolkit/degree-levels";
+
 import { requestTopicSuggestions } from "./actions";
 import { IDLE_SUGGEST_TOPICS_STATE } from "./state";
 
@@ -63,13 +65,11 @@ export function SuggestionsForm() {
                         defaultValue="MSC"
                         className="w-full rounded-lg border border-slate-300 px-4 py-3"
                     >
-                        <option value="ND">ND</option>
-                        <option value="HND">HND</option>
-                        <option value="BSC">BSc</option>
-                        <option value="PGD">PGD</option>
-                        <option value="MSC">MSc</option>
-                        <option value="MPHIL">MPhil</option>
-                        <option value="PHD">PhD</option>
+                        {DEGREE_LEVEL_OPTIONS.map((option) => (
+                            <option key={option.value} value={option.value}>
+                                {option.label}
+                            </option>
+                        ))}
                     </select>
                 </div>
             </div>

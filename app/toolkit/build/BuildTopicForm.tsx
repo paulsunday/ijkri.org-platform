@@ -1,6 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
+
+import { DEGREE_LEVEL_OPTIONS } from "@/lib/research-toolkit/degree-levels";
 import { useFormStatus } from "react-dom";
 
 import {
@@ -8,16 +10,6 @@ import {
     generateTopicCandidates,
     type BuildTopicState,
 } from "./actions";
-
-const DEGREE_LEVEL_OPTIONS = [
-    { value: "ND", label: "ND" },
-    { value: "HND", label: "HND" },
-    { value: "BSC", label: "BSc" },
-    { value: "PGD", label: "PGD" },
-    { value: "MSC", label: "MSc" },
-    { value: "MPHIL", label: "MPhil" },
-    { value: "PHD", label: "PhD" },
-] as const;
 
 const INITIAL_STATE: BuildTopicState = {
     message: "",

@@ -2759,18 +2759,18 @@ const TOOLKIT_FOLLOW_UP_COPY: Record<
   { subject: string; heading: string; paragraphs: string[] }
 > = {
   1: {
-    subject: "How is your project going?",
-    heading: "How is your project going?",
+    subject: "How is your research going?",
+    heading: "How is your research going?",
     paragraphs: [
-      "A few months ago you used the IJKRI Topic Workbench to shape your research topic. We hope Chapter One came together well.",
-      "When your project is finished, you can turn it into a peer-reviewed journal article. A published article strengthens your CV, your postgraduate applications and your job search.",
+      "A few months ago you used the IJKRI Topic Workbench to shape your research topic. We hope your study is progressing well.",
+      "When your study is complete, you can publish it as a peer-reviewed article in IJKRI, an international journal read by researchers worldwide. A published article raises the visibility of your work and strengthens your academic profile.",
     ],
   },
   2: {
-    subject: "Finished your project? Turn it into a journal article",
-    heading: "Turn your project into a journal article",
+    subject: "Finished your study? Turn it into a journal article",
+    heading: "Turn your study into a journal article",
     paragraphs: [
-      "If you have finished or defended your project, now is a good time to publish it. Most of the work is already done: your literature review, methodology and results only need to be shortened into article form.",
+      "If your study, thesis or dissertation is complete, now is a good time to publish it. Most of the work is already done: your literature review, methodology and results only need to be shortened into article form.",
       "Our author guidelines explain the format, and every manuscript gets double-blind peer review.",
     ],
   },
@@ -2778,7 +2778,7 @@ const TOOLKIT_FOLLOW_UP_COPY: Record<
     subject: "Publish your research with IJKRI",
     heading: "Your research deserves readers",
     paragraphs: [
-      "It has been a year since you formulated your topic with the IJKRI Topic Workbench. If your project, dissertation or thesis is complete, we would be glad to consider it for publication.",
+      "It has been a year since you formulated your topic with the IJKRI Topic Workbench. If your study, thesis or dissertation is complete, we would be glad to consider it for publication.",
       "This is the last reminder we will send about it.",
     ],
   },

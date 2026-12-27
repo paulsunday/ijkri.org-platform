@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { autoReconcilePaystackPayments } from "@/lib/payments/auto-reconcile";
 import { hasToolkitAccess } from "@/lib/payments/toolkit-access";
 import { prisma } from "@/lib/prisma";
+import { degreeLevelLabel } from "@/lib/research-toolkit/degree-levels";
 
 import PublishNextCard from "@/components/toolkit/PublishNextCard";
 import ShareToolkitPanel from "@/components/toolkit/ShareToolkitPanel";
@@ -21,20 +22,21 @@ import UnlockCard from "./UnlockCard";
 export const metadata: Metadata = {
     title: "Free Research Topic Checker & Objectives Generator",
     description:
-        "Check your project topic free, build a topic from your variables, and generate specific objectives, research questions and hypotheses with validated scales. For BSc, MSc and PhD students.",
+        "Check your research topic free, build a topic from your variables, and generate specific objectives, research questions and hypotheses with validated scales. For researchers, academics and students worldwide.",
     keywords: [
         "research topic checker",
-        "project topic generator",
+        "research topic generator",
         "specific objectives generator",
         "research questions and hypotheses",
         "validated scales",
-        "project topics for final year students",
+        "thesis and dissertation topics",
+        "research proposal",
     ],
     alternates: { canonical: "/toolkit" },
     openGraph: {
         title: "Free Research Topic Checker & Objectives Generator | IJKRI",
         description:
-            "Will your project topic pass? Check it free, then get your specific objectives, research questions and hypotheses.",
+            "Is your research topic well formulated? Check it free, then get your specific objectives, research questions and hypotheses.",
         url: "/toolkit",
         type: "website",
     },
@@ -270,7 +272,7 @@ export default async function ToolkitPage({ searchParams }: ToolkitPageProps) {
                             <div className="flex flex-wrap items-start justify-between gap-4">
                                 <div>
                                     <p className="text-sm font-semibold text-slate-500">
-                                        {topic.degreeLevel}
+                                        {degreeLevelLabel(topic.degreeLevel)}
                                         {topic.discipline
                                             ? ` · ${topic.discipline}`
                                             : ""}
@@ -321,12 +323,12 @@ export default async function ToolkitPage({ searchParams }: ToolkitPageProps) {
             </div>
 
             <p className="mt-6 text-sm text-slate-600">
-                Lecturer or project supervisor?{" "}
+                Supervisor, lecturer or research lead?{" "}
                 <Link
                     href="/toolkit/lecturers"
                     className="font-semibold text-amber-700 underline"
                 >
-                    Get free access to guide your students
+                    Get free full access
                 </Link>
                 .
             </p>

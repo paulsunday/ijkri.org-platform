@@ -16,7 +16,7 @@ const LecturerRequestSchema = z.object({
     studentCount: z.coerce
         .number()
         .int()
-        .min(1, "How many students do you supervise?")
+        .min(1, "How many people do you supervise or teach?")
         .max(5000),
     note: z.string().trim().max(1000).optional(),
 });
@@ -72,7 +72,7 @@ export async function requestLecturerAccess(
                 journalId,
                 type: "RESEARCH_TOOLKIT",
                 title: "Lecturer toolkit access requested",
-                message: `${user.name} (${data.position}, ${data.department}, ${data.institution}) asks for free toolkit access for about ${data.studentCount} students. Grant it with their email: ${user.email}.`,
+                message: `${user.name} (${data.position}, ${data.department}, ${data.institution}) asks for free toolkit access for about ${data.studentCount} students or researchers. Grant it with their email: ${user.email}.`,
                 link: "/admin/research-toolkit",
             });
         });

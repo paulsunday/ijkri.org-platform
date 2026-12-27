@@ -1074,7 +1074,7 @@ export default async function PublicArticlePage({
               heading={
                 keywordNames.length > 0
                   ? `Researching ${keywordNames.slice(0, 2).join(" and ")}?`
-                  : "Writing a project on this subject?"
+                  : "Researching this subject?"
               }
               body={
                 canRead

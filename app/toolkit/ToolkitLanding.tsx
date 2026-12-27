@@ -11,7 +11,7 @@ export const TOOLKIT_FAQ = [
         answer: "Yes. Create a free account to check your topic, build topics from your variables, and preview your objectives plan. A small one-time payment unlocks the full plan, topic suggestions and topic reservation.",
     },
     {
-        question: "How do I know if my project topic is researchable?",
+        question: "How do I know if my research topic is researchable?",
         answer: "A researchable topic names a clear independent variable (the cause), a measurable dependent variable (the outcome), a population and a location, and avoids vague phrases such as \"the role of\" or \"an assessment of\". The checker flags each of these problems and tells you how to fix them.",
     },
     {
@@ -23,23 +23,23 @@ export const TOOLKIT_FAQ = [
         answer: "Yes. For questionnaire variables it sources a validated measurement scale from the literature, such as the Multifactor Leadership Questionnaire for transformational leadership. For variables that need secondary data, such as return on assets, it states the data source and formula instead. Always confirm each citation in the original paper.",
     },
     {
-        question: "Which degree levels is it for?",
-        answer: "ND, HND, BSc, PGD, MSc, MPhil and PhD students writing a research project, dissertation or thesis, especially in management, social and health sciences.",
+        question: "Who is it for?",
+        answer: "Researchers, academics and students at any level, in any country: anyone framing a research project, thesis, dissertation, grant proposal or journal article. It works best for empirical studies in management, the social sciences and health.",
     },
 ] as const;
 
 const FEATURES = [
     {
         title: "Research topic checker",
-        body: "Flags a missing independent or dependent variable, vague phrasing, unmeasurable constructs and mismatched sub-variables — before your supervisor does.",
+        body: "Flags a missing independent or dependent variable, vague phrasing, unmeasurable constructs and mismatched sub-variables — before a supervisor or reviewer does.",
     },
     {
         title: "Build a topic from your variables",
-        body: "Enter the variables you are interested in and get three well-formulated project topics, each with its variables broken into standard dimensions.",
+        body: "Enter the variables you are interested in and get three well-formulated research topics, each with its variables broken into standard dimensions.",
     },
     {
         title: "Specific objectives generator",
-        body: "Pick how many specific objectives you need. Get aligned objectives, research questions and null hypotheses for Chapter One.",
+        body: "Pick how many specific objectives you need. Get aligned objectives, research questions and null hypotheses for your introduction or Chapter One.",
     },
     {
         title: "Validated scales and secondary data",
@@ -83,7 +83,7 @@ export default function ToolkitLanding({
             applicationCategory: "EducationalApplication",
             operatingSystem: "Any",
             description:
-                "Free research topic checker and specific objectives generator for project, dissertation and thesis students.",
+                "Free research topic checker and specific objectives generator for researchers, academics and students worldwide.",
             offers: {
                 "@type": "Offer",
                 price: "0",
@@ -122,7 +122,7 @@ export default function ToolkitLanding({
 
                 <div className="relative mx-auto max-w-4xl px-6 py-20 text-center lg:px-8">
                     <p className="text-sm font-semibold uppercase tracking-[0.28em] text-amber-400">
-                        Free for students
+                        Free for researchers
                     </p>
 
                     <h1 className="mt-5 text-4xl font-bold tracking-tight sm:text-5xl">
@@ -130,7 +130,7 @@ export default function ToolkitLanding({
                     </h1>
 
                     <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-slate-300">
-                        Check your project topic in seconds, then turn your
+                        Check your research topic in seconds, then turn your
                         variables into specific objectives, research
                         questions and hypotheses — with validated scales
                         from the literature. Built by the International
@@ -157,7 +157,7 @@ export default function ToolkitLanding({
 
             <section className="mx-auto max-w-6xl px-6 py-16 lg:px-8">
                 <h2 className="text-center text-3xl font-bold">
-                    Everything you need for Chapter One
+                    Everything you need to frame your study
                 </h2>
 
                 <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -262,7 +262,7 @@ export default function ToolkitLanding({
                     </h2>
 
                     <p className="mt-2 text-amber-900">
-                        Find out free before your proposal defence.
+                        Find out free before your proposal review or journal submission.
                     </p>
 
                     <Link
@@ -283,11 +283,11 @@ export default function ToolkitLanding({
 
                 <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 text-center">
                     <h2 className="text-xl font-bold">
-                        Lecturers and project supervisors
+                        Supervisors, lecturers and research leads
                     </h2>
 
                     <p className="mt-2 text-slate-600">
-                        Get the full workbench free to guide your students
+                        Get the full workbench free to guide your students and research teams
                         through topic formulation.
                     </p>
 
@@ -295,7 +295,7 @@ export default function ToolkitLanding({
                         href="/toolkit/lecturers"
                         className="mt-4 inline-block rounded-lg border border-slate-950 px-6 py-3 font-semibold text-slate-950 hover:bg-slate-50"
                     >
-                        Request lecturer access
+                        Request free access
                     </Link>
                 </div>
             </section>
