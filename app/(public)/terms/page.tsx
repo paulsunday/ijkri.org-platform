@@ -211,13 +211,10 @@ export default async function TermsPage() {
       </section>
 
       <section className="mx-auto max-w-4xl px-6 py-16 lg:px-8">
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm leading-7 text-amber-900">
-          These terms describe the platform&apos;s intended operation in
-          plain language. They are not a substitute for formal legal
-          advice; the publisher should have this document reviewed by
-          qualified legal counsel for the jurisdictions in which it
-          operates before relying on it as a binding legal agreement.
-        </div>
+        <p className="text-lg leading-8 text-slate-700">
+          These terms describe, in plain language, how the IJKRI
+          platform operates and the rules that apply when you use it.
+        </p>
 
         <div className="mt-12 space-y-12">
           {sections.map((section) => (

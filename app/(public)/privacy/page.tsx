@@ -115,14 +115,10 @@ export default async function PrivacyPage() {
       </section>
 
       <section className="mx-auto max-w-4xl px-6 py-16 lg:px-8">
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm leading-7 text-amber-900">
-          This policy describes the data practices of the IJKRI
-          platform in plain language. It is not a substitute for
-          formal legal advice; the publisher should have this policy
-          reviewed by qualified legal counsel for the jurisdictions in
-          which it operates before relying on it for regulatory
-          compliance.
-        </div>
+        <p className="text-lg leading-8 text-slate-700">
+          This policy explains, in plain language, what personal data
+          the IJKRI platform collects, why, and the choices you have.
+        </p>
 
         <h2 className="mt-12 text-2xl font-bold text-slate-950">
           Information we collect

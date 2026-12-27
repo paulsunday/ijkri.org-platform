@@ -1,3 +1,4 @@
+import { eventHasEnded } from "@/lib/events/timing";
 import { JsonLd, breadcrumbJsonLd } from "@/components/seo/JsonLd";
 import { SITE_URL } from "@/lib/seo/page-metadata";
 import Link from "next/link";
@@ -142,10 +143,7 @@ export default async function EventDetailPage({
       ngnExchangeRate: event.journal.ngnExchangeRate,
     }).length > 0;
 
-  const hasCompleted =
-    event.status === "COMPLETED" ||
-    event.status === "CANCELLED" ||
-    (event.endsAt ? event.endsAt < new Date() : event.startsAt < new Date());
+  const hasCompleted = eventHasEnded(event);
 
   const eventUrl = `${SITE_URL}/events/${event.slug}`;
 
@@ -207,7 +205,9 @@ export default async function EventDetailPage({
             </span>
 
             <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-wide text-slate-200">
-              {STATUS_LABELS[event.status] || event.status}
+              {hasCompleted && event.status !== "CANCELLED"
+                ? "Ended"
+                : STATUS_LABELS[event.status] || event.status}
             </span>
           </div>
 

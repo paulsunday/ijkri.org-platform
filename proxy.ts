@@ -1,78 +1,19 @@
 import { NextResponse } from "next/server";
 
 import { auth } from "@/auth";
-
-const PUBLIC_ROUTES = [
-  "/",
-  "/about",
-  "/agreements",
-  "/aims-scope",
-  "/archives",
-  "/articles",
-  "/author-guidelines",
-  "/call-for-papers",
-  "/careers",
-  "/community",
-  "/contact",
-  "/current-issue",
-  "/editorial-board",
-  "/events",
-  "/faq",
-  "/insights",
-  "/issues",
-  "/peer-review",
-  "/privacy",
-  // Signed invoice pay links, for payers who can't sign in.
-  "/pay",
-  "/publication-ethics",
-  "/resources",
-  "/reviewer-centre",
-  "/search",
-  "/terms",
-  "/unsubscribe",
-  "/variables",
-  "/why-ijkri",
-];
-
-/*
- * Public only at this exact path; sub-pages stay protected
- * (e.g. /toolkit is a public landing page, /toolkit/[id] is private).
- */
-const PUBLIC_EXACT_ROUTES = ["/toolkit", "/rss"];
-
-const AUTH_ROUTES = [
-  "/login",
-  "/register",
-  "/forgot-password",
-  "/reset-password",
-  "/activate-account",
-];
-
-function matchesRoute(pathname: string, route: string): boolean {
-  if (route === "/") {
-    return pathname === "/";
-  }
-
-  return pathname === route || pathname.startsWith(`${route}/`);
-}
+import { classifyRoute } from "@/lib/auth/route-access";
 
 export const proxy = auth((request) => {
   const { pathname } = request.nextUrl;
   const isAuthenticated = Boolean(request.auth?.user);
 
-  const isPublicRoute =
-    PUBLIC_EXACT_ROUTES.includes(pathname) ||
-    PUBLIC_ROUTES.some((route) => matchesRoute(pathname, route));
-
-  const isAuthenticationRoute = AUTH_ROUTES.some((route) =>
-    matchesRoute(pathname, route),
-  );
+  const access = classifyRoute(pathname);
 
   /*
    * Signed-in users should not return to login,
    * registration, activation, or password-reset pages.
    */
-  if (isAuthenticationRoute) {
+  if (access === "auth") {
     if (isAuthenticated) {
       return NextResponse.redirect(new URL("/post-login", request.url));
     }
@@ -81,16 +22,15 @@ export const proxy = auth((request) => {
   }
 
   /*
-   * Public journal pages remain accessible
-   * without authentication.
+   * Public journal pages remain accessible without authentication,
+   * and unknown addresses fall through to the 404 page.
    */
-  if (isPublicRoute) {
+  if (access !== "protected") {
     return NextResponse.next();
   }
 
   /*
-   * Every remaining matched page requires
-   * an authenticated session.
+   * Private sections require an authenticated session.
    */
   if (!isAuthenticated) {
     const loginUrl = new URL("/login", request.url);

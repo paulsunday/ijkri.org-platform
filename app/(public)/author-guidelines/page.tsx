@@ -1,6 +1,7 @@
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import Link from "next/link";
 
+import { getAccessModel } from "@/lib/journal/get-access-model";
 import { getStaticPageOverride } from "@/lib/static-pages/get-static-page";
 import { StaticPageOverrideView } from "@/components/static-pages/StaticPageOverrideView";
 
@@ -427,6 +428,8 @@ export default async function AuthorGuidelinesPage() {
   if (override) {
     return <StaticPageOverrideView override={override} />;
   }
+
+  const accessModel = await getAccessModel();
 
   return (
     <main className="bg-white text-slate-950">
@@ -1206,10 +1209,16 @@ export default async function AuthorGuidelinesPage() {
               ability to pay.
             </p>
 
+            {accessModel && (
+              <p className="mt-4 leading-8 text-slate-700">
+                {accessModel.long}
+              </p>
+            )}
+
             <p className="mt-4 leading-8 text-slate-700">
-              Current charges, exemptions and waiver arrangements
-              should be confirmed on the journal website or directly
-              with the editorial office.
+              Submission and peer review are free. Authors who cannot
+              pay a charge can contact the editorial office to ask
+              about a waiver.
             </p>
           </article>
 

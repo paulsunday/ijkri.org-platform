@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 
+import { pastEventsWhere, upcomingEventsWhere } from "@/lib/events/timing";
 import { prisma } from "@/lib/prisma";
 
 const TYPE_LABELS: Record<string, string> = {
@@ -47,10 +48,7 @@ export default async function EventsPage() {
           where: {
             journalId: journal.id,
             isPublished: true,
-            OR: [
-              { startsAt: { gte: now } },
-              { status: { in: ["UPCOMING", "ONGOING"] } },
-            ],
+            ...upcomingEventsWhere(now),
           },
           orderBy: { startsAt: "asc" },
         }),
@@ -58,8 +56,7 @@ export default async function EventsPage() {
           where: {
             journalId: journal.id,
             isPublished: true,
-            startsAt: { lt: now },
-            status: { in: ["COMPLETED", "CANCELLED"] },
+            ...pastEventsWhere(now),
           },
           orderBy: { startsAt: "desc" },
           take: PAST_EVENTS_LIMIT,

@@ -426,7 +426,7 @@ Preparing a revised manuscript:
 - Upload both the clean manuscript and any marked version requested.
 - Submit the revision before the stated deadline or request an extension.
 
-Publication charges — Any submission, processing or article-publication charge must be stated clearly before payment is requested. Editorial decisions must not depend on an author's ability to pay. Current charges, exemptions and waiver arrangements should be confirmed on the journal website or directly with the editorial office.
+Publication charges — Any submission, processing or article-publication charge must be stated clearly before payment is requested. Editorial decisions must not depend on an author's ability to pay. Authors choose open access (an article processing charge after acceptance; the article is free to read) or free publication (no charge; the article is paid to read). The current charge is stated on the FAQ and About pages. Submission and peer review are free. Authors who cannot pay a charge can contact the editorial office to ask about a waiver.
 
 Copyright and licensing — Authors must own or have permission to use all submitted material. The publication agreement will state the rights retained by authors and the licence applied to the final article. Third-party material must be identified and supported by written permission where required.
 
@@ -696,7 +696,7 @@ A: Copyright and licensing terms are set out in the journal's copyright policy, 
       "Terms governing use of the IJKRI platform. Please read these terms carefully before creating an account, submitting a manuscript, or using the platform in any other capacity.",
     body: `Last updated: August 15, 2026
 
-These terms describe the platform's intended operation in plain language. They are not a substitute for formal legal advice; the publisher should have this document reviewed by qualified legal counsel for the jurisdictions in which it operates before relying on it as a binding legal agreement.
+These terms describe, in plain language, how the IJKRI platform operates and the rules that apply when you use it.
 
 1. ACCEPTANCE OF THESE TERMS
 These Terms of Use govern your access to and use of the International Journal of Knowledge, Research and Innovation (IJKRI) platform, published by Innovare Academic Publishing. By creating an account, submitting a manuscript, reviewing a manuscript, or otherwise using the platform, you agree to these terms.
@@ -744,7 +744,7 @@ We may update these terms from time to time. Material changes will be reflected 
       "This policy explains what personal data IJKRI collects, why, and how you can exercise control over it.",
     body: `Last updated: August 15, 2026
 
-This policy describes the data practices of the IJKRI platform in plain language. It is not a substitute for formal legal advice; the publisher should have this policy reviewed by qualified legal counsel for the jurisdictions in which it operates before relying on it for regulatory compliance.
+This policy explains, in plain language, what personal data the IJKRI platform collects, why, and the choices you have.
 
 INFORMATION WE COLLECT
 Account information — Name, email address, affiliation, country, and password (stored as a salted hash, never in plain text) when you register as an author, reviewer, editor, or other platform user.
