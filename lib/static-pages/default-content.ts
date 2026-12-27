@@ -27,7 +27,7 @@ JOURNAL INFORMATION
 Journal Title: International Journal of Knowledge, Research and Innovation
 Abbreviation: IJKRI
 Publisher: Innovare Academic Publishing
-Access Model: Subscription or pay-per-article
+Access Model: Open access (APC) or free publication (paid to read)
 Review Model: Double-blind peer review
 Publication Scope: Multidisciplinary
 Publication Language: English
@@ -66,15 +66,15 @@ IJKRI uses a double-blind peer-review process. Reviewers evaluate manuscripts in
 Editors are expected to make decisions without improper influence from authors, reviewers, advertisers, sponsors or institutional interests.
 
 ACCESS AND COPYRIGHT
-Article titles, abstracts and citation details are free to view. The full text and PDF are available with a journal subscription or a one-time article purchase.
+Authors choose one of two options at submission. Open access: an article processing charge (APC) after acceptance, and the article is free for everyone to read under a CC BY licence. Free publication: no APC; the abstract is free and readers buy the full text or read it with a subscription.
 
 Copyright and reuse terms are set out in the publication agreement each author signs. Final licensing details will be stated clearly on each published article.
 
 PUBLICATION ETHICS
 IJKRI expects authors, reviewers and editors to follow recognised standards of research and publication ethics.
 
-DOI REGISTRATION
-Eligible published articles may be assigned Digital Object Identifiers after metadata review and successful registration.
+PERSISTENT LINKS
+IJKRI does not currently assign DOIs. Every article has a permanent page on ijkri.org to cite. DOIs will be announced here once the journal registers with Crossref.
 
 ABSTRACTING AND INDEXING
 Indexing applications and inclusion claims will be displayed only after confirmation by the relevant indexing service.`,
@@ -585,7 +585,7 @@ TRUST AND TRANSPARENCY
 Editorial Independence — Editorial decisions are based solely on academic merit, peer-review outcomes, and journal policy. Commercial or publisher interests do not influence acceptance or rejection decisions.
 Complaints & Appeals — Authors, reviewers, or readers may raise a reasoned complaint or appeal regarding an editorial decision or process by contacting the editorial office. Each case is reviewed on its merits; disagreement alone does not guarantee reconsideration.
 Data Availability — Authors are expected to include a data-availability statement describing whether underlying research data are publicly available, restricted, or available on reasonable request.
-Archiving — Published articles are retained on the journal platform for permanent online access, with their assigned DOI providing a stable, citable link to the published version of record.
+Archiving — Published articles are retained on the journal platform for permanent online access, and each article's ijkri.org page is the stable, citable version of record.
 Copyright & Licensing — Authors must own or have permission to use all submitted material. The publication agreement states the rights retained by authors and the licence applied to the final published article.`,
   },
 
@@ -595,8 +595,8 @@ Copyright & Licensing — Authors must own or have permission to use all submitt
       "IJKRI is a multidisciplinary, peer-reviewed journal. Here is what that means in practice for authors considering a submission.",
     body: `- Independent double-blind peer review — Every submission is assessed by qualified reviewers without revealing author or reviewer identity to each other, reducing bias in the editorial decision.
 - Transparent editorial workflow — Authors can track their manuscript through screening, review, revision, and production, with clear communication at each stage.
-- Wide online visibility — Each published article has its own indexed page with DOI and citation formats, making your work easy to find and cite.
-- DOI assignment — Accepted articles receive a Digital Object Identifier, giving your work a permanent, citable link.
+- Wide online visibility — Each published article has its own indexed page with citation formats, making your work easy to find and cite.
+- Permanent, citable links — Every article keeps a permanent page on ijkri.org. IJKRI does not assign DOIs yet; they will be announced once the journal registers with Crossref.
 - Professional article pages — Each published article gets a dedicated page with abstract, metadata, citation formats, and a downloadable PDF.
 - Structured revision and production process — Manuscripts move through copyediting, typesetting, and proofreading before publication, following a defined production workflow.
 - Multidisciplinary readership — IJKRI publishes across management, social science, technology, education, and sustainability, connecting your research with readers outside a single narrow field.
@@ -664,7 +664,7 @@ A: Yes. You can share the link to your article page and cite it using the citati
 DOI
 
 Q: Does IJKRI assign DOIs?
-A: Accepted articles receive a Digital Object Identifier (DOI), giving your work a permanent, citable link.
+A: IJKRI does not currently assign DOIs. Every article has a permanent page on ijkri.org to cite. DOIs will be announced here once the journal registers with Crossref.
 
 ACCESS
 
@@ -674,7 +674,7 @@ A: Titles, abstracts and citation details are free to view. The full text and PD
 FEES
 
 Q: What is the article processing charge (APC)?
-A: The current APC is shown at the point of acceptance and on your invoice. It covers editorial handling, production, and online hosting of your article. The APC applies only after a manuscript is accepted.
+A: The APC is stated on the FAQ and About pages and on your invoice, and is payable only after acceptance. Submission and peer review are free. Authors who choose free publication pay no APC; their article is paid to read.
 
 ETHICS
 

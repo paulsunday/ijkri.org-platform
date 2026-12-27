@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import TopicToolkitCard from "@/components/toolkit/TopicToolkitCard";
+import { describeAccessModel } from "@/lib/journal/access-model";
 
 import ArticleList, { type ArticleListItem } from "@/components/home/ArticleList";
 import IssueCover from "@/components/home/IssueCover";
@@ -139,6 +140,11 @@ export default async function PublicHomePage() {
       description: true,
       aimsScope: true,
       articlesPaid: true,
+      apcEnabled: true,
+      freePublicationEnabled: true,
+      apcAmount: true,
+      articlePrice: true,
+      currency: true,
       settings: {
         select: {
           cfpEnabled: true,
@@ -210,6 +216,7 @@ export default async function PublicHomePage() {
 
   // When the journal-wide paywall is off, every article is free to read.
   const allFree = journal?.articlesPaid === false;
+  const accessModel = journal ? describeAccessModel(journal) : null;
 
   type ArticleRow = (typeof latestArticles)[number];
 
@@ -237,7 +244,7 @@ export default async function PublicHomePage() {
   const journalFacts = [
     { label: "Publisher", value: PUBLISHER },
     { label: "Review model", value: "Double-blind peer review" },
-    { label: "Access model", value: allFree ? "Free to read" : "Subscription or pay-per-article" },
+    { label: "Access model", value: accessModel?.short ?? (allFree ? "Free to read" : "Open access or free publication") },
     ...(issnParts.length > 0 ? [{ label: "ISSN", value: issnParts.join(" · ") }] : []),
     ...(currentIssue
       ? [
@@ -293,7 +300,7 @@ export default async function PublicHomePage() {
               </li>
               <li className="flex items-center gap-1.5">
                 <span aria-hidden="true" className="h-2 w-2 rounded-full bg-amber-500" />
-                {allFree ? "Free to read" : "Subscription or pay-per-article"}
+                {accessModel?.short ?? (allFree ? "Free to read" : "Open access or free publication")}
               </li>
               {issnParts.length > 0 && (
                 <li className="flex items-center gap-1.5">

@@ -81,7 +81,7 @@ const trustPolicies = [
   {
     title: "Archiving",
     description:
-      "Published articles are retained on the journal platform for permanent online access, with their assigned DOI providing a stable, citable link to the published version of record.",
+      "Published articles are retained on the journal platform for permanent online access, and each article\u2019s ijkri.org page is the stable, citable version of record.",
   },
   {
     title: "Copyright & Licensing",

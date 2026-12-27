@@ -210,6 +210,13 @@ async function getPublishedArticle(slug: string) {
 
       submission: {
         include: {
+          // Received and accepted dates shown on the article page.
+          decisions: {
+            where: { decision: "ACCEPTED" },
+            orderBy: { createdAt: "asc" },
+            take: 1,
+            select: { createdAt: true },
+          },
           productionFiles: {
             where: {
               isFinal: true,
@@ -1180,6 +1187,20 @@ export default async function PublicArticlePage({
                     </p>
                   </>
                 )}
+
+                {article.submission?.submittedAt ? (
+                  <p>
+                    <strong>Received:</strong>{" "}
+                    {formatDate(article.submission.submittedAt)}
+                  </p>
+                ) : null}
+
+                {article.submission?.decisions[0] ? (
+                  <p>
+                    <strong>Accepted:</strong>{" "}
+                    {formatDate(article.submission.decisions[0].createdAt)}
+                  </p>
+                ) : null}
 
                 <p>
                   <strong>Published:</strong> {formatDate(article.publishedAt)}

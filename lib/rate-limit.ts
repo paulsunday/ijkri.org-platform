@@ -22,7 +22,8 @@ type RateLimitName =
   | "bank-resolve"
   | "general-api"
   | "toolkit-ai"
-  | "lecturer-access";
+  | "lecturer-access"
+  | "contact-form";
 
 type RateLimitResult = {
   success: boolean;
@@ -102,6 +103,8 @@ const limiters: Record<RateLimitName, Ratelimit | null> = {
   "toolkit-ai": createLimiter(15, "1 h", "toolkit-ai"),
 
   "lecturer-access": createLimiter(3, "1 d", "lecturer-access"),
+
+  "contact-form": createLimiter(5, "1 h", "contact-form"),
 };
 
 export async function checkRateLimit(

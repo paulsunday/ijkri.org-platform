@@ -1,6 +1,7 @@
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import Link from "next/link";
 
+import { getAccessModel } from "@/lib/journal/get-access-model";
 import { getStaticPageOverride } from "@/lib/static-pages/get-static-page";
 import { StaticPageOverrideView } from "@/components/static-pages/StaticPageOverrideView";
 
@@ -87,6 +88,9 @@ export default async function AboutPage() {
     return <StaticPageOverrideView override={override} />;
   }
 
+  // Fees and access, stated the same way on every page.
+  const access = await getAccessModel();
+
   return (
     <main className="bg-white text-slate-950">
       <section className="border-b bg-slate-950 text-white">
@@ -136,7 +140,7 @@ export default async function AboutPage() {
 
           <div className="mt-6 space-y-5 text-lg leading-8 text-slate-700">
             <p>
-              The International Journal of Advanced Research
+              The International Journal of Knowledge, Research
               and Innovation provides a platform for
               researchers, academics, professionals and policy
               practitioners to publish original research,
@@ -166,7 +170,7 @@ export default async function AboutPage() {
           </h2>
 
           <dl className="mt-6 space-y-5">
-            {journalFacts.map((fact) => (
+            {journalFacts.map((fact) => fact.label === "Access Model" && access ? { ...fact, value: access.short } : fact).map((fact) => (
               <div
                 key={fact.label}
                 className="border-b border-slate-200 pb-4 last:border-b-0 last:pb-0"
@@ -323,7 +327,8 @@ export default async function AboutPage() {
           </h2>
 
           <p className="mt-4 leading-8 text-slate-700">
-            Article titles, abstracts and citation details are free to view. The full text and PDF are available with a journal subscription or a one-time article purchase.
+            {access?.long ??
+              "Article titles, abstracts and citation details are free to view."}
           </p>
 
           <p className="mt-4 leading-8 text-slate-700">
@@ -357,13 +362,14 @@ export default async function AboutPage() {
 
           <article className="rounded-2xl border border-amber-200 bg-white p-7">
             <h2 className="text-xl font-bold">
-              DOI Registration
+              Persistent Links
             </h2>
 
             <p className="mt-4 leading-7 text-slate-700">
-              Eligible published articles may be assigned
-              Digital Object Identifiers after metadata review
-              and successful registration.
+              IJKRI does not currently assign DOIs. Every
+              article has a permanent page on ijkri.org to cite.
+              DOIs will be announced here once the journal
+              registers with Crossref.
             </p>
           </article>
 

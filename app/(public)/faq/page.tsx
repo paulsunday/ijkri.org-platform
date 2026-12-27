@@ -24,6 +24,7 @@ function toText(node: ReactNode): string {
 }
 import Link from "next/link";
 
+import { getAccessModel } from "@/lib/journal/get-access-model";
 import { getStaticPageOverride } from "@/lib/static-pages/get-static-page";
 import { StaticPageOverrideView } from "@/components/static-pages/StaticPageOverrideView";
 import type { Metadata } from "next";
@@ -179,7 +180,7 @@ const faqGroups: FaqGroup[] = [
       {
         question: "Does IJKRI assign DOIs?",
         answer:
-          "Accepted articles receive a Digital Object Identifier (DOI), giving your work a permanent, citable link.",
+          "IJKRI does not currently assign DOIs. Every article has a permanent page on ijkri.org to cite. DOIs will be announced here once the journal registers with Crossref.",
       },
     ],
   },
@@ -258,13 +259,32 @@ export default async function FaqPage() {
     return <StaticPageOverrideView override={override} />;
   }
 
+  // Fees and access answers come from the live settings, so they always
+  // match the invoice and the article pages.
+  const access = await getAccessModel();
+  const groups: FaqGroup[] = access
+    ? faqGroups.map((group) => ({
+        ...group,
+        entries: group.entries.map((entry) =>
+          entry.question === "How can readers access published articles?"
+            ? { ...entry, answer: access.long }
+            : entry.question === "What is the article processing charge (APC)?"
+              ? {
+                  ...entry,
+                  answer: `${access.fee} It covers editorial handling, production and online hosting of your article.`,
+                }
+              : entry,
+        ),
+      }))
+    : faqGroups;
+
   return (
     <main className="bg-white">
       <JsonLd
         data={{
           "@context": "https://schema.org",
           "@type": "FAQPage",
-          mainEntity: faqGroups.flatMap((group) =>
+          mainEntity: groups.flatMap((group) =>
             group.entries.map((entry) => ({
               "@type": "Question",
               name: entry.question,
@@ -298,7 +318,7 @@ export default async function FaqPage() {
           aria-label="FAQ categories"
           className="flex flex-wrap gap-2"
         >
-          {faqGroups.map((group) => (
+          {groups.map((group) => (
             <a
               key={group.category}
               href={`#${group.category.toLowerCase().replace(/\s+/g, "-")}`}
@@ -310,7 +330,7 @@ export default async function FaqPage() {
         </nav>
 
         <div className="mt-10 space-y-12">
-          {faqGroups.map((group) => (
+          {groups.map((group) => (
             <div
               key={group.category}
               id={group.category.toLowerCase().replace(/\s+/g, "-")}

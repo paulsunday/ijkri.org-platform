@@ -18,12 +18,12 @@ const reasons = [
   {
     title: "Wide online visibility",
     description:
-      "Each published article has its own indexed page with DOI and citation formats, making your work easy to find and cite.",
+      "Each published article has its own indexed page with citation formats, making your work easy to find and cite.",
   },
   {
-    title: "DOI assignment",
+    title: "Permanent, citable links",
     description:
-      "Accepted articles receive a Digital Object Identifier, giving your work a permanent, citable link.",
+      "Every article keeps a permanent page on ijkri.org. IJKRI does not assign DOIs yet; they will be announced once the journal registers with Crossref.",
   },
   {
     title: "Professional article pages",
@@ -50,7 +50,7 @@ const reasons = [
 export const metadata: Metadata = {
   title: "Why Publish With IJKRI",
   description:
-    "What the International Journal of Knowledge, Research and Innovation offers authors: peer review, DOI assignment, online visibility, and editorial support.",
+    "What the International Journal of Knowledge, Research and Innovation offers authors: peer review, online visibility, citation formats and editorial support.",
   alternates: {
     canonical: "/why-ijkri",
   },
