@@ -191,7 +191,7 @@ export default function BuildTopicForm({
                             id="location"
                             name="location"
                             defaultValue={values.location}
-                            placeholder="e.g. Enugu State"
+                            placeholder="e.g. your city, region or country"
                             className={INPUT_CLASS}
                         />
                     </div>

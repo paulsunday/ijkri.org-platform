@@ -16,7 +16,6 @@ type TopicToolkitCardProps = {
     variable?: string;
     heading?: string;
     body?: string;
-    tone?: "dark" | "light";
     className?: string;
 };
 
@@ -43,39 +42,23 @@ export default function TopicToolkitCard({
     variable,
     heading = "Need a research topic?",
     body = "Check your project topic free: the checker flags missing variables and vague wording, then writes your objectives, research questions and hypotheses.",
-    tone = "dark",
     className = "",
 }: TopicToolkitCardProps) {
-    const dark = tone === "dark";
     const prefill = seed.trim().slice(0, MAX_SEED_LENGTH);
     const builderVariable = (variable ?? prefill).trim();
 
     return (
         <aside
             aria-label="Research topic checker"
-            className={`rounded-2xl p-6 shadow-sm ${
-                dark
-                    ? "bg-slate-950 text-white"
-                    : "border border-amber-200 bg-amber-50 text-slate-950"
-            } ${className}`}
+            className={`rounded-xl border border-slate-200 border-l-4 border-l-amber-500 bg-white p-6 ${className}`}
         >
-            <p
-                className={`text-xs font-bold uppercase tracking-[0.2em] ${
-                    dark ? "text-amber-400" : "text-amber-700"
-                }`}
-            >
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-700">
                 Free topic checker
             </p>
 
-            <h2 className="mt-2 text-xl font-bold sm:text-2xl">{heading}</h2>
+            <h2 className="mt-1 text-lg font-bold text-slate-950">{heading}</h2>
 
-            <p
-                className={`mt-2 text-sm leading-6 ${
-                    dark ? "text-slate-300" : "text-slate-700"
-                }`}
-            >
-                {body}
-            </p>
+            <p className="mt-1 text-sm leading-6 text-slate-600">{body}</p>
 
             <form
                 action="/toolkit/new"
@@ -89,29 +72,21 @@ export default function TopicToolkitCard({
                     maxLength={MAX_SEED_LENGTH}
                     defaultValue={prefill}
                     placeholder="Type your working topic or variables"
-                    className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-200"
                 />
                 <button
                     type="submit"
-                    className="rounded-lg bg-amber-500 px-5 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-amber-400"
+                    className="rounded-lg bg-slate-950 px-5 py-2 text-sm font-semibold text-white transition hover:bg-slate-800"
                 >
                     Check my topic
                 </button>
             </form>
 
-            <p
-                className={`mt-3 text-sm ${
-                    dark ? "text-slate-300" : "text-slate-700"
-                }`}
-            >
+            <p className="mt-3 text-sm text-slate-600">
                 No topic yet?{" "}
                 <Link
                     href={topicBuilderHref(builderVariable)}
-                    className={`font-semibold underline underline-offset-2 ${
-                        dark
-                            ? "text-amber-300 hover:text-amber-200"
-                            : "text-amber-800 hover:text-amber-900"
-                    }`}
+                    className="font-semibold text-amber-800 underline underline-offset-2 hover:text-amber-900"
                 >
                     Build one from your variables
                 </Link>

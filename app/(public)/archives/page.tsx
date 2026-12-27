@@ -132,27 +132,27 @@ export default async function ArchivesPage() {
   return (
     <Container as="main" className="py-8 sm:py-12">
       <header className="border-b pb-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-blue-700">
+        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-800">
           Journal publications
         </p>
 
-        <h1 className="mt-3 text-4xl font-bold tracking-tight text-gray-950 sm:text-5xl">
+        <h1 className="mt-3 text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl">
           Archives
         </h1>
 
-        <p className="mt-4 max-w-3xl text-lg leading-8 text-gray-600">
+        <p className="mt-4 max-w-3xl text-lg leading-8 text-slate-600">
           Browse published volumes, issues and scholarly articles from the
           journal archive.
         </p>
       </header>
 
       {volumes.length === 0 ? (
-        <section className="mt-8 rounded-xl border border-yellow-300 bg-yellow-50 p-8">
-          <h2 className="text-xl font-semibold text-yellow-900">
+        <section className="mt-8 rounded-xl border border-amber-300 bg-amber-50 p-8">
+          <h2 className="text-xl font-semibold text-amber-900">
             No published archives available
           </h2>
 
-          <p className="mt-2 text-yellow-800">
+          <p className="mt-2 text-amber-800">
             Published volumes, issues and articles will appear here.
           </p>
         </section>
@@ -163,19 +163,19 @@ export default async function ArchivesPage() {
               key={volume.id}
               className="overflow-hidden rounded-2xl border bg-white shadow-sm"
             >
-              <header className="border-b bg-gray-50 px-6 py-6 sm:px-8">
-                <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">
+              <header className="border-b bg-slate-50 px-6 py-6 sm:px-8">
+                <p className="text-sm font-semibold uppercase tracking-wide text-amber-800">
                   {volume.journal.name}
                 </p>
 
                 <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
                   <div>
-                    <h2 className="text-2xl font-bold text-gray-950">
+                    <h2 className="text-2xl font-bold text-slate-950">
                       Volume {volume.number} ({volume.year})
                     </h2>
 
                     {volume.title && (
-                      <p className="mt-2 text-lg text-gray-700">
+                      <p className="mt-2 text-lg text-slate-700">
                         {volume.title}
                       </p>
                     )}
@@ -183,13 +183,13 @@ export default async function ArchivesPage() {
                 </div>
 
                 {volume.description && (
-                  <p className="mt-4 max-w-4xl leading-7 text-gray-600">
+                  <p className="mt-4 max-w-4xl leading-7 text-slate-600">
                     {volume.description}
                   </p>
                 )}
 
                 {(volume.journal.issnPrint || volume.journal.issnOnline) && (
-                  <div className="mt-4 flex flex-wrap gap-4 text-sm text-gray-500">
+                  <div className="mt-4 flex flex-wrap gap-4 text-sm text-slate-500">
                     {volume.journal.issnPrint && (
                       <span>Print ISSN: {volume.journal.issnPrint}</span>
                     )}
@@ -205,7 +205,7 @@ export default async function ArchivesPage() {
                 {volume.issues.map((issue) => (
                   <article
                     key={issue.id}
-                    className="rounded-xl border border-gray-200 p-5 sm:p-6"
+                    className="rounded-xl border border-slate-200 p-5 sm:p-6"
                   >
                     <div className="grid gap-6 md:grid-cols-[160px_minmax(0,1fr)]">
                       <div className="mx-auto w-full max-w-[160px] md:max-w-none">
@@ -236,31 +236,31 @@ export default async function ArchivesPage() {
                         <div className="flex flex-wrap items-start justify-between gap-4">
                           <div>
                             <div className="flex flex-wrap items-center gap-2">
-                              <h3 className="text-2xl font-bold text-gray-950">
+                              <h3 className="text-2xl font-bold text-slate-950">
                                 Volume {volume.number}, Issue {issue.number}
                               </h3>
 
                               {issue.isCurrent && (
-                                <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
+                                <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">
                                   Current Issue
                                 </span>
                               )}
                             </div>
 
                             {issue.title && (
-                              <p className="mt-2 text-lg font-medium text-gray-700">
+                              <p className="mt-2 text-lg font-medium text-slate-700">
                                 {issue.title}
                               </p>
                             )}
 
-                            <p className="mt-3 text-sm text-gray-500">
+                            <p className="mt-3 text-sm text-slate-500">
                               Published {formatDate(issue.publishedAt)}
                             </p>
                           </div>
                         </div>
 
                         {issue.description && (
-                          <p className="mt-5 leading-7 text-gray-600">
+                          <p className="mt-5 leading-7 text-slate-600">
                             {issue.description}
                           </p>
                         )}
@@ -269,12 +269,12 @@ export default async function ArchivesPage() {
                           {issue.slug ? (
                             <Link
                               href={`/issues/${issue.slug}`}
-                              className="rounded-lg bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800"
+                              className="rounded-lg bg-slate-950 px-5 py-3 font-semibold text-white hover:bg-slate-800"
                             >
                               View Complete Issue
                             </Link>
                           ) : (
-                            <span className="rounded-lg bg-gray-200 px-5 py-3 font-semibold text-gray-500">
+                            <span className="rounded-lg bg-slate-200 px-5 py-3 font-semibold text-slate-500">
                               Issue page unavailable
                             </span>
                           )}
@@ -284,7 +284,7 @@ export default async function ArchivesPage() {
                               href={issue.fullIssuePdf}
                               target="_blank"
                               rel="noreferrer"
-                              className="rounded-lg border border-red-200 bg-red-50 px-5 py-3 font-semibold text-red-700 hover:bg-red-100"
+                              className="rounded-lg border border-slate-300 bg-white px-5 py-3 font-semibold text-slate-900 hover:border-slate-950"
                             >
                               Download Complete Issue
                             </a>
@@ -295,7 +295,7 @@ export default async function ArchivesPage() {
 
                     {issue.articles.length > 0 && (
                       <div className="mt-8 border-t pt-6">
-                        <h4 className="text-sm font-bold uppercase tracking-wide text-gray-500">
+                        <h4 className="text-sm font-bold uppercase tracking-wide text-slate-500">
                           Articles in this issue
                         </h4>
 
@@ -316,23 +316,23 @@ export default async function ArchivesPage() {
                                 className="py-5 first:pt-0 last:pb-0"
                               >
                                 {article.category && (
-                                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-blue-700">
+                                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-amber-800">
                                     {article.category.name}
                                   </p>
                                 )}
 
                                 <Link
                                   href={`/articles/${article.slug}`}
-                                  className="text-lg font-semibold leading-7 text-gray-950 hover:text-blue-700"
+                                  className="text-lg font-semibold leading-7 text-slate-950 hover:text-amber-800"
                                 >
                                   {article.title}
                                 </Link>
 
-                                <p className="mt-2 text-sm text-gray-600">
+                                <p className="mt-2 text-sm text-slate-600">
                                   {authors || "Author information unavailable"}
                                 </p>
 
-                                <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-500">
+                                <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-500">
                                   {pageRange && <span>{pageRange}</span>}
 
                                   {article.doi && (
@@ -345,7 +345,7 @@ export default async function ArchivesPage() {
                                 <div className="mt-4 flex flex-wrap gap-4 text-sm">
                                   <Link
                                     href={`/articles/${article.slug}`}
-                                    className="font-semibold text-blue-700 hover:underline"
+                                    className="font-semibold text-amber-800 hover:underline"
                                   >
                                     View Article
                                   </Link>
@@ -355,7 +355,7 @@ export default async function ArchivesPage() {
                                       href={articlePdfPath(article.slug)}
                                       target="_blank"
                                       rel="noreferrer"
-                                      className="font-semibold text-blue-700 hover:underline"
+                                      className="font-semibold text-amber-800 hover:underline"
                                     >
                                       Download PDF
                                     </a>
@@ -366,7 +366,7 @@ export default async function ArchivesPage() {
                                       href={`https://doi.org/${article.doi}`}
                                       target="_blank"
                                       rel="noreferrer"
-                                      className="font-semibold text-blue-700 hover:underline"
+                                      className="font-semibold text-amber-800 hover:underline"
                                     >
                                       Open DOI
                                     </a>

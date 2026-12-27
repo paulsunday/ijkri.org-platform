@@ -10,10 +10,10 @@ export function StaticPageOverrideView({
       <h1 className="text-4xl font-bold">{override.title}</h1>
 
       {override.tagline && (
-        <p className="mt-3 text-lg text-gray-600">{override.tagline}</p>
+        <p className="mt-3 text-lg text-slate-600">{override.tagline}</p>
       )}
 
-      <div className="mt-8 whitespace-pre-wrap text-lg leading-8 text-gray-700">
+      <div className="mt-8 whitespace-pre-wrap text-lg leading-8 text-slate-700">
         {override.body}
       </div>
     </main>

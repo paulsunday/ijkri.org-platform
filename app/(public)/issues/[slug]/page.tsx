@@ -195,7 +195,7 @@ export default async function PublicIssuePage({
       <nav className="mb-8">
         <Link
           href="/archives"
-          className="text-sm font-semibold text-blue-700 hover:underline"
+          className="text-sm font-semibold text-amber-800 hover:underline"
         >
           ← Back to Archives
         </Link>
@@ -229,29 +229,29 @@ export default async function PublicIssuePage({
           </div>
 
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-blue-700">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-amber-800">
               {issue.journal.name}
             </p>
 
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              <h1 className="text-3xl font-bold tracking-tight text-gray-950 sm:text-4xl">
+              <h1 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
                 Volume {issue.volume.number}, Issue {issue.number}
               </h1>
 
               {issue.isCurrent && (
-                <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
+                <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">
                   Current Issue
                 </span>
               )}
             </div>
 
             {issue.title && (
-              <p className="mt-3 text-xl font-medium text-gray-700">
+              <p className="mt-3 text-xl font-medium text-slate-700">
                 {issue.title}
               </p>
             )}
 
-            <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-gray-600">
+            <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600">
               <span>Published {formatDate(issue.publishedAt)}</span>
 
               {issue.journal.issnPrint && (
@@ -264,7 +264,7 @@ export default async function PublicIssuePage({
             </div>
 
             {issue.description && (
-              <p className="mt-6 max-w-4xl leading-8 text-gray-600">
+              <p className="mt-6 max-w-4xl leading-8 text-slate-600">
                 {issue.description}
               </p>
             )}
@@ -275,7 +275,7 @@ export default async function PublicIssuePage({
                   href={issue.fullIssuePdf}
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-lg bg-red-700 px-5 py-3 font-semibold text-white hover:bg-red-800"
+                  className="rounded-lg bg-slate-950 px-5 py-3 font-semibold text-white hover:bg-slate-800"
                 >
                   Download Complete Issue PDF
                 </a>
@@ -283,7 +283,7 @@ export default async function PublicIssuePage({
 
               <Link
                 href="/archives"
-                className="rounded-lg border border-blue-700 px-5 py-3 font-semibold text-blue-700 hover:bg-blue-50"
+                className="rounded-lg border border-amber-600 px-5 py-3 font-semibold text-amber-800 hover:bg-amber-50"
               >
                 Browse Other Issues
               </Link>
@@ -293,16 +293,16 @@ export default async function PublicIssuePage({
       </section>
 
       {issue.editorial && (
-        <section className="mt-8 rounded-2xl border border-blue-100 bg-blue-50 p-6 sm:p-8">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-blue-700">
+        <section className="mt-8 rounded-2xl border border-amber-100 bg-amber-50 p-6 sm:p-8">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-amber-800">
             Editorial
           </p>
 
-          <h2 className="mt-3 text-2xl font-bold text-blue-950">
+          <h2 className="mt-3 text-2xl font-bold text-amber-950">
             Editor&apos;s Note
           </h2>
 
-          <div className="mt-5 whitespace-pre-wrap leading-8 text-blue-950">
+          <div className="mt-5 whitespace-pre-wrap leading-8 text-amber-950">
             {issue.editorial}
           </div>
         </section>
@@ -310,8 +310,8 @@ export default async function PublicIssuePage({
 
       <section className="mt-10">
         {issue.articles.length === 0 ? (
-          <div className="mt-6 rounded-xl border border-yellow-300 bg-yellow-50 p-6">
-            <p className="font-semibold text-yellow-900">
+          <div className="mt-6 rounded-xl border border-amber-300 bg-amber-50 p-6">
+            <p className="font-semibold text-amber-900">
               No published articles are available in this issue.
             </p>
           </div>
@@ -332,25 +332,25 @@ export default async function PublicIssuePage({
                   <div className="grid gap-4">
                     <div className="min-w-0">
                       {article.category && (
-                        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-700">
+                        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-amber-800">
                           {article.category.name}
                         </p>
                       )}
 
-                      <h3 className="mt-2 text-xl font-bold leading-8 text-gray-950">
+                      <h3 className="mt-2 text-xl font-bold leading-8 text-slate-950">
                         <Link
                           href={`/articles/${article.slug}`}
-                          className="hover:text-blue-700"
+                          className="hover:text-amber-800"
                         >
                           {article.title}
                         </Link>
                       </h3>
 
-                      <p className="mt-3 text-sm leading-6 text-gray-600">
+                      <p className="mt-3 text-sm leading-6 text-slate-600">
                         {authors || "Author information unavailable"}
                       </p>
 
-                      <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-gray-500">
+                      <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-500">
                         {pageRange && <span>{pageRange}</span>}
 
                         {article.publishedAt && (
@@ -367,7 +367,7 @@ export default async function PublicIssuePage({
                       <div className="mt-5 flex flex-wrap gap-4 text-sm">
                         <Link
                           href={`/articles/${article.slug}`}
-                          className="font-semibold text-blue-700 hover:underline"
+                          className="font-semibold text-amber-800 hover:underline"
                         >
                           View Article
                         </Link>
@@ -377,7 +377,7 @@ export default async function PublicIssuePage({
                             href={articlePdfPath(article.slug)}
                             target="_blank"
                             rel="noreferrer"
-                            className="font-semibold text-blue-700 hover:underline"
+                            className="font-semibold text-amber-800 hover:underline"
                           >
                             Download PDF
                           </a>
@@ -388,7 +388,7 @@ export default async function PublicIssuePage({
                             href={`https://doi.org/${article.doi}`}
                             target="_blank"
                             rel="noreferrer"
-                            className="font-semibold text-blue-700 hover:underline"
+                            className="font-semibold text-amber-800 hover:underline"
                           >
                             Open DOI
                           </a>

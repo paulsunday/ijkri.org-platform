@@ -715,35 +715,35 @@ export default async function PublicArticlePage({
           <nav className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
             <Link
               href="/"
-              className="font-medium text-slate-600 hover:text-blue-700"
+              className="font-medium text-slate-600 hover:text-amber-800"
             >
               Journal Home
             </Link>
 
             <Link
               href="/current-issue"
-              className="font-medium text-slate-600 hover:text-blue-700"
+              className="font-medium text-slate-600 hover:text-amber-800"
             >
               Current Issue
             </Link>
 
             <Link
               href="/archives"
-              className="font-medium text-slate-600 hover:text-blue-700"
+              className="font-medium text-slate-600 hover:text-amber-800"
             >
               Archives
             </Link>
 
             <Link
               href="/about"
-              className="font-medium text-slate-600 hover:text-blue-700"
+              className="font-medium text-slate-600 hover:text-amber-800"
             >
               About the Journal
             </Link>
 
             <Link
               href="/author-guidelines"
-              className="font-medium text-slate-600 hover:text-blue-700"
+              className="font-medium text-slate-600 hover:text-amber-800"
             >
               Author Guidelines
             </Link>
@@ -755,7 +755,7 @@ export default async function PublicArticlePage({
         <div className="mb-8">
           <Link
             href="/current-issue"
-            className="inline-flex items-center text-sm font-semibold text-blue-700 hover:underline"
+            className="inline-flex items-center text-sm font-semibold text-amber-800 hover:underline"
           >
             ← Back to Current Issue
           </Link>
@@ -776,7 +776,7 @@ export default async function PublicArticlePage({
             <header className="overflow-hidden rounded-2xl border bg-white shadow-sm">
               <div className="border-b bg-slate-900 px-7 py-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-200">
+                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-200">
                     {article.category?.name || "Research Article"}
                   </p>
 
@@ -790,7 +790,7 @@ export default async function PublicArticlePage({
               </div>
 
               <div className="px-7 py-8 md:px-10 md:py-10">
-                <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">
+                <p className="text-sm font-semibold uppercase tracking-wide text-amber-800">
                   {article.journal.name}
                 </p>
 
@@ -807,7 +807,7 @@ export default async function PublicArticlePage({
                       >
                         <a
                           href={`#author-${author.id}`}
-                          className="text-lg font-semibold text-blue-800 hover:underline"
+                          className="text-lg font-semibold text-amber-900 hover:underline"
                         >
                           {author.fullName}
                         </a>
@@ -839,7 +839,7 @@ export default async function PublicArticlePage({
                         (
                         <a
                           href={`mailto:${correspondingAuthor.email}`}
-                          className="font-medium text-blue-700 hover:underline"
+                          className="font-medium text-amber-800 hover:underline"
                         >
                           {correspondingAuthor.email}
                         </a>
@@ -874,7 +874,7 @@ export default async function PublicArticlePage({
                         href={`https://doi.org/${article.doi}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-medium text-blue-700 hover:underline"
+                        className="font-medium text-amber-800 hover:underline"
                       >
                         {article.doi}
                       </a>
@@ -907,11 +907,11 @@ export default async function PublicArticlePage({
 
               {isHtmlContent(article.abstract) ? (
                 <div
-                  className="article-body-content mt-4 break-words text-gray-700"
+                  className="article-body-content mt-4 break-words text-slate-700"
                   dangerouslySetInnerHTML={{ __html: article.abstract }}
                 />
               ) : (
-                <div className="mt-4 whitespace-pre-wrap break-words leading-7 text-gray-700">
+                <div className="mt-4 whitespace-pre-wrap break-words leading-7 text-slate-700">
                   {article.abstract}
                 </div>
               )}
@@ -954,7 +954,7 @@ export default async function PublicArticlePage({
                             </h3>
 
                             {index === 0 && (
-                              <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-800">
+                              <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900">
                                 First Author
                               </span>
                             )}
@@ -992,7 +992,7 @@ export default async function PublicArticlePage({
                                 </span>{" "}
                                 <a
                                   href={`mailto:${author.email}`}
-                                  className="font-medium text-blue-700 hover:underline"
+                                  className="font-medium text-amber-800 hover:underline"
                                 >
                                   {author.email}
                                 </a>
@@ -1008,7 +1008,7 @@ export default async function PublicArticlePage({
                                   href={`https://orcid.org/${cleanOrcid}`}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="font-medium text-blue-700 hover:underline"
+                                  className="font-medium text-amber-800 hover:underline"
                                 >
                                   {cleanOrcid}
                                 </a>
@@ -1046,7 +1046,7 @@ export default async function PublicArticlePage({
                     <Link
                       key={keyword}
                       href={`/search?q=${encodeURIComponent(keyword)}`}
-                      className="rounded-full bg-blue-50 px-4 py-2 text-sm font-medium text-blue-800 hover:bg-blue-100 hover:underline"
+                      className="rounded-full bg-amber-50 px-4 py-2 text-sm font-medium text-amber-900 hover:bg-amber-100 hover:underline"
                     >
                       {keyword}
                     </Link>
@@ -1089,7 +1089,7 @@ export default async function PublicArticlePage({
             >
               <h2 className="text-2xl font-semibold">Cite This Article</h2>
 
-              <p className="mt-2 text-sm text-gray-600">
+              <p className="mt-2 text-sm text-slate-600">
                 Select a citation format.
               </p>
 
@@ -1111,7 +1111,7 @@ export default async function PublicArticlePage({
                       <p className="break-words">{reference.citation}</p>
 
                       {reference.doi && (
-                        <p className="mt-1 break-all text-blue-700">
+                        <p className="mt-1 break-all text-amber-800">
                           DOI: {reference.doi}
                         </p>
                       )}
@@ -1121,7 +1121,7 @@ export default async function PublicArticlePage({
                           href={reference.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mt-1 block text-blue-700 hover:underline"
+                          className="mt-1 block text-amber-800 hover:underline"
                         >
                           View source
                         </a>
@@ -1136,16 +1136,16 @@ export default async function PublicArticlePage({
               <section className="rounded-xl border bg-white p-6 shadow-sm">
                 <h2 className="text-2xl font-semibold">Related Articles</h2>
 
-                <ul className="mt-4 divide-y divide-gray-200">
+                <ul className="mt-4 divide-y divide-slate-200">
                   {relatedArticles.map((related) => (
                     <li key={related.id} className="py-4">
                       <Link
                         href={`/articles/${related.slug}`}
-                        className="font-semibold text-blue-800 hover:underline"
+                        className="font-semibold text-amber-900 hover:underline"
                       >
                         {related.title}
                       </Link>
-                      <p className="mt-1 text-sm text-gray-600">
+                      <p className="mt-1 text-sm text-slate-600">
                         {related.authors.map((author) => author.fullName).join(", ")}
                       </p>
                     </li>
@@ -1154,7 +1154,7 @@ export default async function PublicArticlePage({
               </section>
             )}
 
-            <section className="rounded-xl border bg-gray-50 p-6">
+            <section className="rounded-xl border bg-slate-50 p-6">
               <h2 className="text-xl font-semibold">Publication Information</h2>
 
               <div className="mt-4 grid gap-4 md:grid-cols-2">

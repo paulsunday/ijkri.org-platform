@@ -145,7 +145,6 @@ export default async function PublicHomePage() {
           cfpTitle: true,
           cfpMessage: true,
           cfpDeadline: true,
-          submissionOpen: true,
         },
       },
     },
@@ -233,7 +232,6 @@ export default async function PublicHomePage() {
   ].filter(Boolean);
 
   const settings = journal?.settings;
-  const submissionOpen = settings?.submissionOpen ?? true;
   const cfpDeadline = formatDate(settings?.cfpDeadline);
 
   const journalFacts = [
@@ -315,12 +313,6 @@ export default async function PublicHomePage() {
             >
               Submit Manuscript
             </Link>
-            <Link
-              href="/toolkit"
-              className="inline-flex items-center justify-center rounded-lg border-2 border-amber-500 bg-white px-4 py-1.5 text-sm font-bold text-amber-900 transition hover:bg-amber-50"
-            >
-              Check your topic (free)
-            </Link>
             <ShareJournalButton title={journalName} url={siteUrl} />
           </div>
         </div>
@@ -329,34 +321,10 @@ export default async function PublicHomePage() {
       <div className="mx-auto grid max-w-7xl gap-8 px-6 py-10 lg:grid-cols-[minmax(0,1fr)_320px]">
         {/* Main column */}
         <div className="min-w-0 space-y-12">
-          {/* Ready to submit */}
-          <div className="flex flex-col gap-4 rounded-xl border border-amber-200 bg-amber-50 px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-slate-800">
-              <span className="font-bold">Ready to submit?</span>{" "}
-              {submissionOpen
-                ? "Start a new submission or continue one in progress."
-                : "Submissions are currently paused. Check the call for papers for the next window."}
-            </p>
-            <div className="flex shrink-0 flex-wrap gap-3">
-              <Link
-                href="/author/submit"
-                className="rounded-lg bg-slate-950 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
-              >
-                Start a submission
-              </Link>
-              <Link
-                href="/author/dashboard"
-                className="rounded-lg border border-slate-950 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-white"
-              >
-                My submissions
-              </Link>
-            </div>
-          </div>
-
           {/* Topic Workbench */}
           <TopicToolkitCard
             heading="Will your project topic pass?"
-            body="Type your working topic and the free checker flags a missing variable, vague phrasing and unmeasurable constructs, then writes your specific objectives, research questions and hypotheses. No topic yet? Build one from your variables."
+            body="Type your working topic and the free checker flags a missing variable, vague phrasing and unmeasurable constructs, then writes your specific objectives, research questions and hypotheses."
           />
 
           {/* Journal overview */}

@@ -65,7 +65,7 @@ export default function MobileNav({
       )}
 
       <div className="hidden lg:block">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-7 gap-y-3 px-6 py-4 text-sm font-semibold text-slate-700">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-6 py-3 text-sm font-semibold text-slate-700">
           {navigation.map((item) => (
             <Link
               key={item.href}
@@ -75,13 +75,6 @@ export default function MobileNav({
               {item.label}
             </Link>
           ))}
-
-          <Link
-            href="/reviewer/apply"
-            className="ml-auto rounded-full border border-amber-300 bg-amber-50 px-4 py-2 text-amber-800 transition hover:bg-amber-100"
-          >
-            Become a Reviewer
-          </Link>
         </div>
       </div>
     </>

@@ -85,7 +85,7 @@ export default async function SubscribePage({
                     Subscribe to {journal.name}
                 </h1>
 
-                <p className="mt-2 text-gray-600">
+                <p className="mt-2 text-slate-600">
                     A subscription gives you full-text access
                     to every article published in this
                     journal.
@@ -100,7 +100,7 @@ export default async function SubscribePage({
             )}
 
             {payment === "pending" && (
-                <div className="rounded-lg bg-yellow-50 p-4 text-sm text-yellow-800">
+                <div className="rounded-lg bg-amber-50 p-4 text-sm text-amber-800">
                     {message ||
                         "Your payment is still being processed."}
                 </div>
@@ -124,7 +124,7 @@ export default async function SubscribePage({
                             journal.subscriptionAmount,
                             journal.currency,
                         )}
-                        <span className="text-sm font-normal text-gray-500">
+                        <span className="text-sm font-normal text-slate-500">
                             {" "}
                             / month
                         </span>
@@ -132,13 +132,13 @@ export default async function SubscribePage({
                 </div>
 
                 {isActiveSubscription ? (
-                    <div className="mt-6 rounded-lg bg-blue-50 p-4 text-sm text-blue-800">
+                    <div className="mt-6 rounded-lg bg-amber-50 p-4 text-sm text-amber-900">
                         Your subscription is active until{" "}
                         {formatDate(subscription.expiresAt)}
                         .
                     </div>
                 ) : (
-                    <p className="mt-4 text-sm text-gray-600">
+                    <p className="mt-4 text-sm text-slate-600">
                         {subscription?.status === "EXPIRED"
                             ? "Your previous subscription has expired. Renew below to regain access."
                             : "Get unlimited access to full-text PDFs for as long as your subscription is active."}
@@ -150,7 +150,7 @@ export default async function SubscribePage({
                         href={`/login?callbackUrl=${encodeURIComponent(
                             `/subscribe/${journalSlug}`,
                         )}`}
-                        className="mt-6 block w-full rounded-lg bg-blue-700 px-6 py-3 text-center font-semibold text-white hover:bg-blue-800"
+                        className="mt-6 block w-full rounded-lg bg-slate-950 px-6 py-3 text-center font-semibold text-white hover:bg-slate-800"
                     >
                         Log in to subscribe
                     </Link>
@@ -176,7 +176,7 @@ export default async function SubscribePage({
 
                             <button
                                 type="submit"
-                                className="w-full rounded-lg bg-blue-700 px-6 py-3 font-semibold text-white hover:bg-blue-800"
+                                className="w-full rounded-lg bg-slate-950 px-6 py-3 font-semibold text-white hover:bg-slate-800"
                             >
                                 Subscribe now
                             </button>

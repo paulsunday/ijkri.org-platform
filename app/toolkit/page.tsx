@@ -29,7 +29,6 @@ export const metadata: Metadata = {
         "research questions and hypotheses",
         "validated scales",
         "project topics for final year students",
-        "Nigeria",
     ],
     alternates: { canonical: "/toolkit" },
     openGraph: {

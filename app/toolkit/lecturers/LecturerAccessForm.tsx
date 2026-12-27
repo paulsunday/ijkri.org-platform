@@ -42,7 +42,7 @@ export default function LecturerAccessForm() {
                     <label htmlFor="institution" className="mb-2 block font-semibold">
                         Institution *
                     </label>
-                    <input id="institution" name="institution" required maxLength={200} className={INPUT_CLASS} placeholder="e.g. University of Nigeria, Nsukka" />
+                    <input id="institution" name="institution" required maxLength={200} className={INPUT_CLASS} placeholder="e.g. your university or college" />
                 </div>
 
                 <div>

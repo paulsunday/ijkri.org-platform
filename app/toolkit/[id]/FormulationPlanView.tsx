@@ -35,7 +35,7 @@ function MeasurementCell({ proxy }: { proxy: VariableProxy }) {
             <span
                 className={`mb-1 inline-block rounded px-1.5 py-0.5 text-xs font-semibold ${
                     type === "SECONDARY_DATA"
-                        ? "bg-sky-100 text-sky-900"
+                        ? "bg-slate-100 text-slate-900"
                         : "bg-slate-100 text-slate-700"
                 }`}
             >

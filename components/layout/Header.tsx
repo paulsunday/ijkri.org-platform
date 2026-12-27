@@ -100,7 +100,7 @@ export default async function Header() {
       </div>
 
       <div className="mx-auto max-w-7xl px-6">
-        <div className="flex min-h-24 flex-wrap items-center justify-between gap-5 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-3 lg:flex-nowrap">
           <Link
             href="/"
             className="flex min-w-0 items-center gap-4"
@@ -111,7 +111,7 @@ export default async function Header() {
               width={90}
               height={90}
               priority
-              className="h-16 w-16 rounded-lg object-contain sm:h-20 sm:w-20"
+              className="h-14 w-14 rounded-lg object-contain"
             />
 
             <div className="min-w-0">
@@ -123,16 +123,13 @@ export default async function Header() {
                 International Journal of Knowledge, Research and Innovation
               </p>
 
-              <p className="mt-1 hidden text-xs font-semibold uppercase tracking-[0.18em] text-amber-700 lg:block">
-                Knowledge · Research · Innovation
-              </p>
             </div>
           </Link>
 
           <form
             action="/search"
             role="search"
-            className="order-last flex w-full lg:order-none lg:w-auto lg:max-w-sm lg:flex-1"
+            className="order-last flex w-full lg:order-none lg:w-auto lg:max-w-xs lg:flex-1"
           >
             <label htmlFor="site-search" className="sr-only">
               Search IJKRI articles
@@ -152,7 +149,7 @@ export default async function Header() {
             </button>
           </form>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex shrink-0 flex-wrap items-center gap-3">
             {user && isSuperAdmin(user) && <AdminQuickNav />}
 
             {user && <NotificationBell />}
@@ -161,14 +158,14 @@ export default async function Header() {
               <>
                 <Link
                   href="/account"
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-800 transition hover:border-slate-950 hover:bg-slate-50"
+                  className="px-1 text-sm font-semibold text-slate-700 transition hover:text-slate-950"
                 >
                   My Account
                 </Link>
 
                 <Link
                   href={dashboardPath ?? "/account"}
-                  className="rounded-lg bg-slate-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800"
+                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-800 transition hover:border-slate-950"
                 >
                   Dashboard
                 </Link>
@@ -177,26 +174,19 @@ export default async function Header() {
               <>
                 <Link
                   href="/login"
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-800 transition hover:border-slate-950 hover:bg-slate-50"
+                  className="px-1 text-sm font-semibold text-slate-700 transition hover:text-slate-950"
                 >
-                  Login
+                  Log in
                 </Link>
 
                 <Link
                   href="/register"
-                  className="rounded-lg bg-slate-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800"
+                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-800 transition hover:border-slate-950"
                 >
                   Register
                 </Link>
               </>
             )}
-
-            <Link
-              href="/toolkit"
-              className="rounded-lg border-2 border-amber-500 bg-amber-50 px-4 py-1.5 text-sm font-bold text-amber-900 transition hover:bg-amber-100"
-            >
-              Check your topic (free)
-            </Link>
 
             <Link
               href="/author/submit"

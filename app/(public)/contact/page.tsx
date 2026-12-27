@@ -444,7 +444,7 @@ export default function ContactPage() {
             </button>
           </form>
 
-          <div className="mt-6 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm leading-6 text-blue-900">
+          <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
             The form interface is ready. Its database action and email
             notification will be connected in the next backend step.
           </div>

@@ -175,7 +175,7 @@ export default async function SearchPage({
           Search Articles
         </h1>
 
-        <p className="mt-3 text-gray-600">
+        <p className="mt-3 text-slate-600">
           Search published research by title, author, abstract,
           keyword or DOI.
         </p>
@@ -205,7 +205,7 @@ export default async function SearchPage({
 
           <button
             type="submit"
-            className="rounded-lg bg-blue-700 px-6 py-3 font-semibold text-white hover:bg-blue-800"
+            className="rounded-lg bg-slate-950 px-6 py-3 font-semibold text-white hover:bg-slate-800"
           >
             Search
           </button>
@@ -220,19 +220,18 @@ export default async function SearchPage({
         />
       ) : (
         <TopicToolkitCard
-          tone="light"
           heading="Looking for a project topic?"
         />
       )}
 
       {!query ? (
         <>
-          <section className="rounded-xl border border-blue-200 bg-blue-50 p-8">
-            <h2 className="text-xl font-semibold text-blue-900">
+          <section className="rounded-xl border border-amber-200 bg-amber-50 p-8">
+            <h2 className="text-xl font-semibold text-amber-950">
               Start your search
             </h2>
 
-            <p className="mt-2 text-blue-800">
+            <p className="mt-2 text-amber-900">
               Enter a research topic, author, article title,
               keyword or DOI.
             </p>
@@ -240,11 +239,11 @@ export default async function SearchPage({
 
           {topicKeywords.length > 0 && (
             <section className="rounded-xl border bg-white p-6 shadow-sm">
-              <h2 className="text-xl font-semibold text-gray-900">
+              <h2 className="text-xl font-semibold text-slate-900">
                 Browse by Research Topic
               </h2>
 
-              <p className="mt-2 text-gray-600">
+              <p className="mt-2 text-slate-600">
                 Keywords used most often across published articles.
               </p>
 
@@ -255,7 +254,7 @@ export default async function SearchPage({
                     href={`/search?q=${encodeURIComponent(
                       keyword.name,
                     )}`}
-                    className="rounded-full bg-blue-50 px-4 py-2 text-sm font-medium text-blue-800 hover:bg-blue-100"
+                    className="rounded-full bg-amber-50 px-4 py-2 text-sm font-medium text-amber-900 hover:bg-amber-100"
                   >
                     {keyword.name}
                   </Link>
@@ -265,16 +264,16 @@ export default async function SearchPage({
           )}
         </>
       ) : articles.length === 0 ? (
-        <section className="rounded-xl border border-yellow-300 bg-yellow-50 p-8">
-          <h2 className="text-xl font-semibold text-yellow-900">
+        <section className="rounded-xl border border-amber-300 bg-amber-50 p-8">
+          <h2 className="text-xl font-semibold text-amber-900">
             No results found
           </h2>
 
-          <p className="mt-2 text-yellow-800">
+          <p className="mt-2 text-amber-800">
             No published article matched “{query}”.
           </p>
 
-          <p className="mt-2 text-sm text-yellow-700">
+          <p className="mt-2 text-sm text-amber-700">
             Try fewer words or a broader search term.
           </p>
         </section>
@@ -285,7 +284,7 @@ export default async function SearchPage({
               Search Results
             </h2>
 
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-slate-500">
               Results for “{query}”
             </p>
           </div>
@@ -302,16 +301,16 @@ export default async function SearchPage({
               >
                 <Link
                   href={`/articles/${article.slug}`}
-                  className="text-2xl font-semibold text-gray-900 hover:text-blue-700"
+                  className="text-2xl font-semibold text-slate-900 hover:text-amber-800"
                 >
                   {article.title}
                 </Link>
 
-                <p className="mt-3 text-gray-700">
+                <p className="mt-3 text-slate-700">
                   {authors || "Author information unavailable"}
                 </p>
 
-                <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-500">
+                <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-500">
                   <span>{article.journal.name}</span>
 
                   {article.issue && (
@@ -333,14 +332,14 @@ export default async function SearchPage({
                       href={`https://doi.org/${article.doi}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="break-all font-medium text-blue-700 hover:underline"
+                      className="break-all font-medium text-amber-800 hover:underline"
                     >
                       {article.doi}
                     </a>
                   </p>
                 )}
 
-                <p className="mt-5 line-clamp-4 leading-7 text-gray-600">
+                <p className="mt-5 line-clamp-4 leading-7 text-slate-600">
                   {article.abstract}
                 </p>
 
@@ -352,7 +351,7 @@ export default async function SearchPage({
                         href={`/search?q=${encodeURIComponent(
                           articleKeyword.keyword.name,
                         )}`}
-                        className="rounded-full bg-blue-50 px-3 py-1 text-sm text-blue-800 hover:bg-blue-100"
+                        className="rounded-full bg-amber-50 px-3 py-1 text-sm text-amber-900 hover:bg-amber-100"
                       >
                         {articleKeyword.keyword.name}
                       </Link>
@@ -363,7 +362,7 @@ export default async function SearchPage({
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Link
                     href={`/articles/${article.slug}`}
-                    className="rounded-lg bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800"
+                    className="rounded-lg bg-slate-950 px-5 py-3 font-semibold text-white hover:bg-slate-800"
                   >
                     View Article
                   </Link>
@@ -373,7 +372,7 @@ export default async function SearchPage({
                       href={articlePdfPath(article.slug)}
                       target="_blank"
                       rel="noreferrer"
-                      className="rounded-lg border border-blue-700 px-5 py-3 font-semibold text-blue-700 hover:bg-blue-50"
+                      className="rounded-lg border border-amber-600 px-5 py-3 font-semibold text-amber-800 hover:bg-amber-50"
                     >
                       Download PDF
                     </a>

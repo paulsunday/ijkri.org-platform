@@ -42,18 +42,6 @@ export default function CallForPapersPopup({
     return () => clearTimeout(timer);
   }, [dismissKey]);
 
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [open]);
-
   function dismiss() {
     setOpen(false);
 
@@ -68,71 +56,61 @@ export default function CallForPapersPopup({
     return null;
   }
 
+  // A small card in the corner rather than a modal, so it never blocks
+  // the page.
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
+    <aside
+      role="complementary"
       aria-labelledby="cfp-popup-title"
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) {
-          dismiss();
-        }
-      }}
+      className="fixed bottom-4 right-4 z-[100] w-[calc(100%-2rem)] max-w-sm rounded-xl border border-slate-200 bg-white p-5 shadow-xl"
     >
-      <div className="relative w-full max-w-lg overflow-hidden rounded-2xl bg-slate-950 text-white shadow-2xl">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(245,158,11,0.22),transparent_45%)]" />
+      <button
+        type="button"
+        onClick={dismiss}
+        aria-label="Close"
+        className="absolute top-3 right-3 flex h-7 w-7 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+      >
+        <XIcon className="h-4 w-4" />
+      </button>
+
+      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-700">
+        Call for Papers
+      </p>
+
+      <h2
+        id="cfp-popup-title"
+        className="mt-1 pr-6 text-base font-bold text-slate-950"
+      >
+        {title}
+      </h2>
+
+      <p className="mt-1 line-clamp-3 text-sm leading-6 text-slate-600">
+        {message}
+      </p>
+
+      {deadlineLabel && (
+        <p className="mt-2 text-sm font-semibold text-slate-800">
+          Deadline: {deadlineLabel}
+        </p>
+      )}
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Link
+          href={buttonUrl}
+          onClick={dismiss}
+          className="rounded-lg bg-slate-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800"
+        >
+          {buttonText}
+        </Link>
 
         <button
           type="button"
           onClick={dismiss}
-          aria-label="Close"
-          className="absolute top-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
+          className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-slate-950"
         >
-          <XIcon className="h-4 w-4" />
+          Not now
         </button>
-
-        <div className="relative p-8">
-          <p className="text-sm font-semibold uppercase tracking-[0.28em] text-amber-400">
-            Call for Papers
-          </p>
-
-          <h2
-            id="cfp-popup-title"
-            className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl"
-          >
-            {title}
-          </h2>
-
-          <p className="mt-4 leading-7 text-slate-300">
-            {message}
-          </p>
-
-          {deadlineLabel && (
-            <p className="mt-4 text-sm font-semibold text-amber-400">
-              Submission deadline: {deadlineLabel}
-            </p>
-          )}
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link
-              href={buttonUrl}
-              onClick={dismiss}
-              className="rounded-lg bg-amber-500 px-6 py-3 font-semibold text-slate-950 transition hover:bg-amber-400"
-            >
-              {buttonText}
-            </Link>
-
-            <button
-              type="button"
-              onClick={dismiss}
-              className="rounded-lg border border-white/25 px-6 py-3 font-semibold text-white transition hover:border-white hover:bg-white/10"
-            >
-              Maybe later
-            </button>
-          </div>
-        </div>
       </div>
-    </div>
+    </aside>
   );
 }

@@ -6,11 +6,11 @@ type SidebarWidgetProps = {
   footer?: ReactNode;
 };
 
-/** Boxed sidebar panel with IJKRI's dark header bar and amber accent. */
+/** Boxed sidebar panel with a light header. */
 export default function SidebarWidget({ title, children, footer }: SidebarWidgetProps) {
   return (
     <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-      <h2 className="border-l-4 border-amber-500 bg-slate-950 px-4 py-3 text-base font-bold text-white">
+      <h2 className="border-b border-slate-200 px-4 py-3 text-base font-bold text-slate-950">
         {title}
       </h2>
 

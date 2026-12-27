@@ -110,7 +110,7 @@ export default async function SubmitManuscriptPage({
             name="keywords"
             maxLength={600}
             className="w-full rounded-lg border p-3"
-            placeholder="e.g. digital transformation, SMEs, Nigeria"
+            placeholder="e.g. digital transformation, SMEs, innovation"
           />
 
           <p className="mt-1 text-sm text-gray-500">

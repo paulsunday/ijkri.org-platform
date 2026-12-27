@@ -33,7 +33,7 @@ export default function ShareJournalButton({ title, url }: ShareJournalButtonPro
     <button
       type="button"
       onClick={handleShare}
-      className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-slate-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
+      className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 transition hover:border-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
     >
       <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4 fill-current">
         <path d="M15 13.2c-.8 0-1.5.3-2 .8L7.9 11a3 3 0 0 0 0-2l5-2.9a3 3 0 1 0-.9-1.7L7 7.3a3 3 0 1 0 0 5.4l5 2.9A3 3 0 1 0 15 13.2Z" />

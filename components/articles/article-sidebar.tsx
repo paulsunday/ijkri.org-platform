@@ -22,7 +22,7 @@ export default function ArticleSidebar({
 
             <div className="rounded-xl border bg-white shadow-sm overflow-hidden">
 
-                <div className="aspect-[3/4] bg-gradient-to-br from-blue-900 to-slate-800 flex items-center justify-center p-6">
+                <div className="aspect-[3/4] bg-gradient-to-br from-amber-600 to-slate-800 flex items-center justify-center p-6">
 
                     <div className="text-center text-white">
 
@@ -104,7 +104,7 @@ export default function ArticleSidebar({
                                 DOI
                             </dt>
 
-                            <dd className="mt-1 break-all text-blue-700">
+                            <dd className="mt-1 break-all text-amber-800">
                                 {doi}
                             </dd>
                         </div>

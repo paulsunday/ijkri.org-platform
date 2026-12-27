@@ -155,7 +155,7 @@ export function UpdateArticleForm({
           maxLength={600}
           defaultValue={article.keywords}
           disabled={fieldsDisabled}
-          placeholder="e.g. digital transformation, SMEs, Nigeria"
+          placeholder="e.g. digital transformation, SMEs, innovation"
           className="w-full rounded-lg border bg-white p-3 disabled:opacity-50"
         />
 

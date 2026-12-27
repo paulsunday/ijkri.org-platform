@@ -193,7 +193,7 @@ export default async function PayInvoicePage({
 
                         <button
                             type="submit"
-                            className="rounded-lg bg-green-700 px-6 py-3 font-semibold text-white hover:bg-green-800"
+                            className="rounded-lg bg-slate-950 px-6 py-3 font-semibold text-white hover:bg-slate-800"
                         >
                             Pay with Paystack
                         </button>

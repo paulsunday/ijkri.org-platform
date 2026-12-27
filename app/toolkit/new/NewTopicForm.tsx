@@ -58,7 +58,7 @@ export default function NewTopicForm({
                     minLength={15}
                     rows={4}
                     defaultValue={state.values.topicText}
-                    placeholder='e.g. "Effect of green human resource management practices on employee retention among commercial banks in Enugu State"'
+                    placeholder='e.g. "Effect of green human resource management practices on employee retention among commercial bank employees"'
                     className="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
                 />
             </div>

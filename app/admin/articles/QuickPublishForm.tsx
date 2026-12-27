@@ -164,7 +164,7 @@ export function QuickPublishForm({
             required
             rows={3}
             disabled={busy}
-            placeholder={"Jane Doe* | University of Lagos | Nigeria | jane@unilag.edu.ng | 0000-0002-1825-0097\nJohn Smith | University of Ghana | Ghana"}
+            placeholder={"Jane Doe* | University of Example | United Kingdom | jane@example.edu | 0000-0002-1825-0097\nJohn Smith | Example University | Canada"}
             className={`${inputClass} mt-1 font-mono`}
           />
         </label>

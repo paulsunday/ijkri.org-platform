@@ -213,7 +213,7 @@
 
 .rich-text-editor-content a,
 .article-body-content a {
-  color: #1d4ed8;
+  color: #92400e; /* amber-800, the site link colour */
   text-decoration: underline;
 }
 

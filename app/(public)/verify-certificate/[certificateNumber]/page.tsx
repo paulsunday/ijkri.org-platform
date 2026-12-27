@@ -37,8 +37,8 @@ export default async function VerifyCertificatePage({ params }: Props) {
           This certificate has been revoked and is no longer valid.
         </div>
       ) : (
-        <div className="mt-8 rounded-xl border border-emerald-300 bg-emerald-50 p-6">
-          <span className="inline-flex rounded-full bg-emerald-600 px-3 py-1 text-sm font-semibold text-white">
+        <div className="mt-8 rounded-xl border border-green-300 bg-green-50 p-6">
+          <span className="inline-flex rounded-full bg-green-600 px-3 py-1 text-sm font-semibold text-white">
             Valid Certificate
           </span>
 

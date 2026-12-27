@@ -195,7 +195,7 @@ export default function NotificationBell() {
               <button
                 type="button"
                 onClick={handleMarkAllRead}
-                className="text-xs font-semibold text-blue-700 hover:underline"
+                className="text-xs font-semibold text-amber-800 hover:underline"
               >
                 Mark all as read
               </button>
@@ -204,11 +204,11 @@ export default function NotificationBell() {
 
           <div className="max-h-96 overflow-y-auto">
             {!loaded ? (
-              <p className="p-6 text-center text-sm text-gray-500">
+              <p className="p-6 text-center text-sm text-slate-500">
                 Loading…
               </p>
             ) : notifications.length === 0 ? (
-              <p className="p-6 text-center text-sm text-gray-500">
+              <p className="p-6 text-center text-sm text-slate-500">
                 No notifications yet.
               </p>
             ) : (
@@ -216,7 +216,7 @@ export default function NotificationBell() {
                 {notifications.map((notification) => (
                   <li
                     key={notification.id}
-                    className={notification.isRead ? "" : "bg-blue-50/60"}
+                    className={notification.isRead ? "" : "bg-amber-50/60"}
                   >
                     <Link
                       href={notification.link || "/notifications"}
@@ -231,7 +231,7 @@ export default function NotificationBell() {
                       <div className="flex items-start gap-2">
                         {!notification.isRead && (
                           <span
-                            className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-blue-600"
+                            className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-slate-950"
                             aria-hidden="true"
                           />
                         )}
@@ -241,11 +241,11 @@ export default function NotificationBell() {
                             {notification.title}
                           </p>
 
-                          <p className="mt-0.5 line-clamp-2 break-words text-xs text-gray-600">
+                          <p className="mt-0.5 line-clamp-2 break-words text-xs text-slate-600">
                             {notification.message}
                           </p>
 
-                          <p className="mt-1 text-xs text-gray-400">
+                          <p className="mt-1 text-xs text-slate-400">
                             {formatRelativeTime(notification.createdAt)}
                           </p>
                         </div>
@@ -260,7 +260,7 @@ export default function NotificationBell() {
           <Link
             href="/notifications"
             onClick={() => setOpen(false)}
-            className="block border-t p-3 text-center text-sm font-semibold text-blue-700 hover:bg-slate-50"
+            className="block border-t p-3 text-center text-sm font-semibold text-amber-800 hover:bg-slate-50"
           >
             View all notifications
           </Link>

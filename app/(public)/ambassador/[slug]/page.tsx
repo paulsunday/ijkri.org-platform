@@ -282,7 +282,7 @@ export default async function AmbassadorProfilePage({ params }: Props) {
               href={application.googleScholarUrl}
               target="_blank"
               rel="noreferrer noopener"
-              className="text-sm font-semibold text-blue-700 hover:underline"
+              className="text-sm font-semibold text-amber-800 hover:underline"
             >
               Google Scholar Profile →
             </a>

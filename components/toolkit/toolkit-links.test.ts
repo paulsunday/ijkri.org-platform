@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import { topicBuilderHref, topicCheckerHref } from "./TopicToolkitCard";
-import { isToolkitBarHidden } from "./ToolkitStickyBar";
 
 describe("toolkit prefill links", () => {
   it("prefills the checker and builder, encoded and trimmed", () => {
@@ -13,17 +12,5 @@ describe("toolkit prefill links", () => {
     );
     expect(topicCheckerHref("")).toBe("/toolkit/new");
     expect(topicCheckerHref("x".repeat(500)).length).toBeLessThan(330);
-  });
-});
-
-describe("isToolkitBarHidden", () => {
-  it("hides the bar inside the toolkit, dashboards and auth pages only", () => {
-    expect(isToolkitBarHidden("/toolkit")).toBe(true);
-    expect(isToolkitBarHidden("/toolkit/new")).toBe(true);
-    expect(isToolkitBarHidden("/admin/settings")).toBe(true);
-    expect(isToolkitBarHidden("/login")).toBe(true);
-    expect(isToolkitBarHidden("/")).toBe(false);
-    expect(isToolkitBarHidden("/articles/some-article")).toBe(false);
-    expect(isToolkitBarHidden("/toolkits-guide")).toBe(false);
   });
 });

@@ -70,7 +70,7 @@ export function RegisterForm({
       {referralCode && (
         <>
           <input type="hidden" name="referralCode" value={referralCode} />
-          <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-900">
+          <div className="rounded-lg border border-green-200 bg-green-50 p-4 text-sm font-medium text-green-900">
             You were referred by a journal reviewer. Your account will be linked
             to their referral.
           </div>
@@ -235,7 +235,7 @@ export function RegisterForm({
               autoComplete="tel"
               defaultValue={values.phone}
               className={inputClass}
-              placeholder="+234 803 000 0000"
+              placeholder="Include your country code, e.g. +44 20 7946 0000"
             />
           </div>
         </div>

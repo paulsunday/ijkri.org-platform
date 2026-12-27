@@ -53,30 +53,30 @@ export default async function CurrentIssuePage() {
     return (
       <main className="mx-auto max-w-6xl px-6 py-12">
         <header>
-          <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">
+          <p className="text-sm font-semibold uppercase tracking-wide text-amber-800">
             Latest Publication
           </p>
 
           <h1 className="mt-2 text-4xl font-bold">Current Issue</h1>
 
-          <p className="mt-3 text-gray-600">
+          <p className="mt-3 text-slate-600">
             View the latest published issue and articles.
           </p>
         </header>
 
-        <section className="mt-8 rounded-xl border border-yellow-300 bg-yellow-50 p-8">
-          <h2 className="text-xl font-semibold text-yellow-900">
+        <section className="mt-8 rounded-xl border border-amber-300 bg-amber-50 p-8">
+          <h2 className="text-xl font-semibold text-amber-900">
             No published issue is available
           </h2>
 
-          <p className="mt-2 text-yellow-800">
+          <p className="mt-2 text-amber-800">
             The journal has not yet published an issue. Once an issue containing
             published articles is published, it will appear here automatically.
           </p>
 
           <Link
             href="/archives"
-            className="mt-5 inline-block font-semibold text-blue-700 hover:underline"
+            className="mt-5 inline-block font-semibold text-amber-800 hover:underline"
           >
             Browse the archives
           </Link>

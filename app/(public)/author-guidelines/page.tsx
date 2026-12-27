@@ -981,18 +981,18 @@ export default async function AuthorGuidelinesPage() {
         </div>
 
         <div className="mt-10 grid gap-8 lg:grid-cols-2">
-          <article className="rounded-2xl border border-blue-200 bg-blue-50 p-8">
-            <h3 className="text-2xl font-bold text-blue-950">
+          <article className="rounded-2xl border border-amber-200 bg-amber-50 p-8">
+            <h3 className="text-2xl font-bold text-amber-950">
               Ethical approval and informed consent
             </h3>
 
-            <p className="mt-4 leading-8 text-blue-900">
+            <p className="mt-4 leading-8 text-amber-950">
               Research involving human participants, identifiable
               personal data, clinical material or animals must comply
               with applicable ethical and legal standards.
             </p>
 
-            <ul className="mt-6 space-y-4 leading-7 text-blue-900">
+            <ul className="mt-6 space-y-4 leading-7 text-amber-950">
               <li>
                 Identify the approving ethics committee or review
                 board.
@@ -1018,18 +1018,18 @@ export default async function AuthorGuidelinesPage() {
             </ul>
           </article>
 
-          <article className="rounded-2xl border border-green-200 bg-green-50 p-8">
-            <h3 className="text-2xl font-bold text-green-950">
+          <article className="rounded-2xl border border-slate-200 bg-slate-50 p-8">
+            <h3 className="text-2xl font-bold text-slate-950">
               Research data and reproducibility
             </h3>
 
-            <p className="mt-4 leading-8 text-green-900">
+            <p className="mt-4 leading-8 text-slate-700">
               Authors should retain accurate research records and
               provide sufficient methodological information to permit
               evaluation and, where appropriate, replication.
             </p>
 
-            <ul className="mt-6 space-y-4 leading-7 text-green-900">
+            <ul className="mt-6 space-y-4 leading-7 text-slate-700">
               <li>
                 Include a data-availability statement.
               </li>
@@ -1156,12 +1156,12 @@ export default async function AuthorGuidelinesPage() {
           ))}
         </div>
 
-        <div className="mt-12 rounded-2xl border border-purple-200 bg-purple-50 p-8">
-          <h3 className="text-2xl font-bold text-purple-950">
+        <div className="mt-12 rounded-2xl border border-slate-200 bg-slate-50 p-8">
+          <h3 className="text-2xl font-bold text-slate-950">
             Preparing a revised manuscript
           </h3>
 
-          <ul className="mt-6 grid gap-4 leading-7 text-purple-900 md:grid-cols-2">
+          <ul className="mt-6 grid gap-4 leading-7 text-slate-900 md:grid-cols-2">
             <li className="rounded-lg bg-white p-4">
               Address every editor and reviewer comment.
             </li>
