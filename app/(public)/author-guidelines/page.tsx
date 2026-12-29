@@ -8,11 +8,11 @@ import { StaticPageOverrideView } from "@/components/static-pages/StaticPageOver
 const manuscriptTypes = [
   {
     title: "Original Research Article",
-    wordGuide: "5,000–8,000 words",
+    wordGuide: "2,000–8,000 words",
     description:
       "Reports original empirical or theoretical research with a clearly defined problem, rigorous methodology, substantial analysis and a meaningful contribution to knowledge.",
     structure:
-      "Abstract, keywords, introduction, literature review, methodology, results, discussion, conclusion and references.",
+      "Structured abstract, keywords, 1. Introduction, 2. Literature Review and Hypotheses, 3. Methodology, 4. Results, 5. Discussion, 6. Conclusion and Recommendations, declarations and references.",
   },
   {
     title: "Review Article",
@@ -83,9 +83,8 @@ const preparationSections = [
     number: "03",
     title: "Abstract",
     items: [
-      "Use a structured or unstructured abstract depending on the manuscript type.",
-      "The abstract should normally contain 150–300 words.",
-      "State the purpose, method, principal findings, implications and conclusion.",
+      "Use a structured abstract of 150–300 words with these headings: Purpose; Design/methodology/approach; Findings; Research limitations/implications; Practical implications; Originality/value.",
+      "Conceptual and review papers may combine headings that do not apply, but should keep the same order.",
       "Do not include citations, unexplained abbreviations, tables or figures.",
       "Ensure the abstract accurately reflects the content of the manuscript.",
     ],
@@ -237,7 +236,7 @@ const formattingRequirements = [
   {
     label: "Headings",
     value:
-      "Use a clear and consistent hierarchy. Do not number headings unnecessarily unless required by the discipline.",
+      "Number main sections and subsections: 1. Introduction, 2. Literature Review and Hypotheses, 3. Methodology (3.1 Measures, 3.2 Analysis), 4. Results, 5. Discussion, 6. Conclusion and Recommendations. References and declarations are not numbered.",
   },
   {
     label: "Language",

@@ -213,7 +213,7 @@ Essential submission conditions:
 MANUSCRIPT TYPES CONSIDERED
 Word ranges are general guides and may vary by discipline, research design and complexity. References, tables and supplementary material may be excluded from the main word count where appropriate.
 
-Original Research Article (5,000–8,000 words) — Reports original empirical or theoretical research with a clearly defined problem, rigorous methodology, substantial analysis and a meaningful contribution to knowledge. Structure: Abstract, keywords, introduction, literature review, methodology, results, discussion, conclusion and references.
+Original Research Article (2,000–8,000 words) — Reports original empirical or theoretical research with a clearly defined problem, rigorous methodology, substantial analysis and a meaningful contribution to knowledge. Structure: Structured abstract, keywords, 1. Introduction, 2. Literature Review and Hypotheses, 3. Methodology, 4. Results, 5. Discussion, 6. Conclusion and Recommendations, declarations and references.
 
 Review Article (6,000–10,000 words) — Provides a critical and well-structured synthesis of existing literature, identifies gaps and proposes directions for future research. Structure: Abstract, keywords, introduction, review method, thematic synthesis, discussion, research gaps, conclusion and references.
 
@@ -243,9 +243,8 @@ The exact organisation may differ by manuscript type, but the following elements
 - Use neutral wording such as "previous research" instead of "our previous study" where anonymity may be compromised.
 
 03. Abstract
-- Use a structured or unstructured abstract depending on the manuscript type.
-- The abstract should normally contain 150–300 words.
-- State the purpose, method, principal findings, implications and conclusion.
+- Use a structured abstract of 150–300 words with these headings: Purpose; Design/methodology/approach; Findings; Research limitations/implications; Practical implications; Originality/value.
+- Conceptual and review papers may combine headings that do not apply, but should keep the same order.
 - Do not include citations, unexplained abbreviations, tables or figures.
 - Ensure the abstract accurately reflects the content of the manuscript.
 
@@ -325,7 +324,7 @@ Line spacing: Double spacing for the main text, references, tables and figure ca
 Alignment: Use left alignment for headings and justified or left-aligned body text consistently.
 Paragraphs: Use consistent paragraph indentation or spacing. Do not separate every sentence with a blank line.
 Page numbers: Number all pages consecutively, beginning with the title page.
-Headings: Use a clear and consistent hierarchy. Do not number headings unnecessarily unless required by the discipline.
+Headings: Number main sections and subsections: 1. Introduction, 2. Literature Review and Hypotheses, 3. Methodology (3.1 Measures, 3.2 Analysis), 4. Results, 5. Discussion, 6. Conclusion and Recommendations. References and declarations are not numbered.
 Language: Manuscripts must be written in clear academic English. British or American spelling may be used, but usage must remain consistent.
 Abbreviations: Define each abbreviation at first use and avoid unnecessary abbreviations.
 Units: Use internationally recognised units, preferably SI units, and define uncommon measurements.
