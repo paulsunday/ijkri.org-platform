@@ -115,6 +115,7 @@ export function AddSubmissionAuthorForm({
           name="fullName"
           type="text"
           required
+          placeholder="Surname, Given Name"
           disabled={pending}
           className="w-full rounded-lg border p-2 disabled:opacity-50"
         />

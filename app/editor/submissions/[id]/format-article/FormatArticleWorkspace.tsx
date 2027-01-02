@@ -217,7 +217,7 @@ export default function FormatArticleWorkspace({
                         >
                             <input
                                 className="w-full rounded border p-2 text-sm"
-                                placeholder="Full name"
+                                placeholder="Surname, Given Name"
                                 value={author.fullName}
                                 onChange={(event) =>
                                     updateAuthor(index, {

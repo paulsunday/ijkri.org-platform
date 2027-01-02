@@ -240,12 +240,17 @@ export function UpdateArticleForm({
           <input
             id={`pdfUrl-${article.id}`}
             name="pdfUrl"
-            type="url"
+            type="text"
             defaultValue={article.pdfUrl || ""}
-            placeholder="https://..."
+            placeholder="https://... or /api/production-files/..."
             disabled={fieldsDisabled}
             className="w-full rounded-lg border bg-white p-3 disabled:opacity-50"
           />
+
+          <p className="mt-1 text-sm text-gray-500">
+            A full https:// link, or an internal /api/... path (what
+            &quot;Replace PDF File&quot; below stores automatically).
+          </p>
         </div>
       </div>
 
@@ -600,8 +605,13 @@ export function UpdateArticleAuthorsForm({
                 name={`fullName-${author.id}`}
                 defaultValue={author.fullName}
                 required
+                placeholder="Surname, Given Name"
                 className="w-full rounded-lg border bg-white p-2"
               />
+              <span className="mt-1 block text-xs text-gray-500">
+                Use &quot;Surname, Given Name&quot; (e.g. &quot;Claessens, Lieve&quot;)
+                so citations show the surname correctly.
+              </span>
             </label>
 
             <label className="text-sm">

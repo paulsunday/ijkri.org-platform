@@ -158,7 +158,7 @@ export function QuickPublishForm({
         </label>
 
         <label className="block text-sm font-semibold">
-          Authors * <span className="font-normal text-gray-500">(one per line: Name | Affiliation | Country | email | ORCID — add * after the corresponding author&apos;s name)</span>
+          Authors * <span className="font-normal text-gray-500">(one per line: Surname, Given Name | Affiliation | Country | email | ORCID — add * after the corresponding author&apos;s name)</span>
           <textarea
             name="authors"
             required

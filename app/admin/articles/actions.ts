@@ -303,7 +303,13 @@ export async function updateArticle(
         }
     }
 
-    if (pdfUrl) {
+    // Internal downloads (e.g. from "Replace PDF File") are stored as a
+    // relative /api/... path rather than an absolute URL; a leading "//"
+    // is rejected since browsers treat that as protocol-relative.
+    const isInternalPdfPath =
+        pdfUrl.startsWith("/") && !pdfUrl.startsWith("//");
+
+    if (pdfUrl && !isInternalPdfPath) {
         try {
             const parsedUrl = new URL(pdfUrl);
 
@@ -314,7 +320,9 @@ export async function updateArticle(
                 throw new Error();
             }
         } catch {
-            throw new Error("Enter a valid PDF URL.");
+            throw new Error(
+                "Enter a valid PDF URL: a full https:// link, or an internal /api/... path.",
+            );
         }
     }
 

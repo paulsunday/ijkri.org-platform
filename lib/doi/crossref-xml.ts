@@ -1,6 +1,7 @@
 import { randomUUID } from "crypto";
 
 import { escapeXml } from "@/lib/xml/escape-xml";
+import { parseAuthorName } from "@/lib/citations/shared";
 
 export type CrossrefArticleAuthor = {
     fullName: string;
@@ -53,34 +54,20 @@ const ORCID_ID_PATTERN =
     /^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/;
 
 /*
- * Article author names are stored surname-first across this
- * platform (see the same convention in
- * app/(public)/articles/[slug]/page.tsx's formatApaAuthorName).
- * Crossref requires given_name/surname as separate elements.
+ * Crossref requires given_name/surname as separate elements, so the
+ * name is split the same way the citation formatters do (see
+ * lib/citations/shared.ts's parseAuthorName) to keep the DOI record in
+ * step with what readers see on the article page.
  */
 function splitAuthorName(fullName: string): {
     surname: string;
     givenName: string;
 } {
-    const parts = fullName.trim().split(/\s+/).filter(Boolean);
-
-    if (parts.length === 0) {
-        return {
-            surname: "Unknown",
-            givenName: "",
-        };
-    }
-
-    if (parts.length === 1) {
-        return {
-            surname: parts[0],
-            givenName: "",
-        };
-    }
+    const { surname, givenNames } = parseAuthorName(fullName);
 
     return {
-        surname: parts[0],
-        givenName: parts.slice(1).join(" "),
+        surname: surname || "Unknown",
+        givenName: givenNames.join(" "),
     };
 }
 

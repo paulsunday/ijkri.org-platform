@@ -166,7 +166,9 @@ export default async function SubmitManuscriptPage({
 
           <p className="text-sm text-gray-600">
             Enter all authors exactly as they should appear in the published article.
-            The first author should be the corresponding author.
+            The first author should be the corresponding author. Write each name as
+            &quot;Surname, Given Name&quot; (e.g. &quot;Claessens, Lieve&quot;) so citations
+            show the surname correctly.
           </p>
 
           {/* Author 1 */}
@@ -186,7 +188,7 @@ export default async function SubmitManuscriptPage({
                 name="authorName[]"
                 required
                 className="w-full rounded-lg border p-3"
-                placeholder="John Doe"
+                placeholder="Doe, John"
               />
             </div>
 

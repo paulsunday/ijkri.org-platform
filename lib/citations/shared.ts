@@ -1,19 +1,35 @@
 import type { ArticleCitationData, CitationAuthor } from "./types";
 
 /**
- * Article authors are stored surname-first (e.g. "Kala-Dokubo Esther
- * Boma"), never "First Last". Every formatter goes through this parser
- * rather than guessing at name order.
+ * Article authors are entered as "Surname, Given Names" (e.g.
+ * "Kala-Dokubo, Esther Boma" or "Claessens, Lieve") wherever the name
+ * order would otherwise be ambiguous. When a comma is present it always
+ * wins; without one, the first word is taken as the surname. Every
+ * formatter goes through this parser rather than guessing at name order.
  */
 export function parseAuthorName(fullName: string): {
   surname: string;
   givenNames: string[];
 } {
-  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  const trimmed = fullName.trim();
 
-  if (parts.length === 0) {
+  if (!trimmed) {
     return { surname: "", givenNames: [] };
   }
+
+  if (trimmed.includes(",")) {
+    const [surnamePart, ...rest] = trimmed.split(",");
+    const surname = surnamePart.trim();
+
+    if (surname) {
+      return {
+        surname,
+        givenNames: rest.join(",").trim().split(/\s+/).filter(Boolean),
+      };
+    }
+  }
+
+  const parts = trimmed.split(/\s+/).filter(Boolean);
 
   if (parts.length === 1) {
     return { surname: parts[0], givenNames: [] };
